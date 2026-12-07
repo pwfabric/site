@@ -115,7 +115,8 @@
               "style": {
                 "borderTop": "1px solid var(--pw-color-border)",
                 "paddingTop": "24px",
-                "marginTop": "16px"
+                "marginTop": "16px",
+                "borderRadius": "0px"
               },
               "children": [
                 {
@@ -219,7 +220,8 @@
               "style": {
                 "borderTop": "1px solid var(--pw-color-border)",
                 "paddingTop": "16px",
-                "marginTop": "16px"
+                "marginTop": "16px",
+                "borderRadius": "0px"
               },
               "children": [
                 {

@@ -29,10 +29,25 @@
             "flex": "1 1 320px",
             "minWidth": "0",
             "maxWidth": "100%",
-            "position": "relative",
-            "paddingTop": "28px"
+            "position": "relative"
           },
           "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Overview"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
             {
               "id": "copy-page",
               "type": "copy-button",
@@ -99,7 +114,8 @@
               "style": {
                 "borderTop": "1px solid var(--pw-color-border)",
                 "paddingTop": "24px",
-                "marginTop": "16px"
+                "marginTop": "16px",
+                "borderRadius": "0px"
               },
               "children": [
                 {
@@ -175,7 +191,8 @@
               "style": {
                 "borderTop": "1px solid var(--pw-color-border)",
                 "paddingTop": "16px",
-                "marginTop": "16px"
+                "marginTop": "16px",
+                "borderRadius": "0px"
               },
               "children": [
                 {

@@ -54,29 +54,48 @@ function readPage(rel) {
   return { ...meta, body }
 }
 
-/** Typographic quotes in Markdown text; fences, code spans and link addresses untouched. */
+/**
+ * Typographic quotes in Markdown text, as the old site printed them; fenced
+ * code, code spans (which may wrap onto the next line) and link addresses
+ * untouched. A quotation may wrap onto the next line too.
+ */
 function quotes(md) {
   const text = (t) =>
     t
-      .replace(/"([^"\n]*)"/g, '“$1”')
-      .replace(/(^|[\s(])'([^'\n]+)'(?=[\s.,;:!?)]|$)/gmu, '$1‘$2’')
-      .replace(/([\p{L}\p{N}])'([\p{L}\p{N}])/gu, '$1’$2')
-      .replace(/([\p{L}\p{N}])'(?=[\s.,;:!?)]|$)/gmu, '$1’')
-  let fence = false
-  return md
-    .split('\n')
-    .map((line) => {
-      if (/^```/.test(line.trim())) {
-        fence = !fence
-        return line
-      }
-      if (fence) return line
-      return line
-        .split(/(`[^`\n]*`|\]\([^)\n]*\))/)
-        .map((part, i) => (i % 2 ? part : text(part)))
-        .join('')
+      .replace(/"((?:[^"\n]|\n(?!\n))*)"/g, "“$1”")
+      .replace(/(^|[\s(])'([^'\n]+)'(?=[\s.,;:!?)]|$)/gmu, "$1‘$2’")
+      .replace(/([\p{L}\p{N}])'([\p{L}\p{N}])/gu, "$1’$2")
+      .replace(/([\p{L}\p{N}])'(?=[\s.,;:!?)]|$)/gmu, "$1’")
+      .replace(/(\u0000)'(?=\p{L})/gu, "$1’") // after a code span: `pwf dev`'s
+  // Code spans and link addresses are set aside while the quotes are set, so a
+  // quotation that holds a code span still pairs: "the user runs `pwf publish`".
+  const prose = (chunk) => {
+    const kept = []
+    const masked = chunk.replace(/`(?:[^`\n]|\n(?!\n))+`|\]\([^)\n]*\)/g, (m) => {
+      kept.push(m)
+      return `\u0000${kept.length - 1}\u0000`
     })
-    .join('\n')
+    return text(masked).replace(/\u0000(\d+)\u0000/g, (_, i) => kept[Number(i)])
+  }
+  // Runs of lines outside fences are quoted as one piece, so a code span
+  // that wraps keeps its quotes straight; fenced lines are left as written.
+  const lines = []
+  let fence = false
+  let run = []
+  const flush = () => {
+    if (run.length) lines.push(...prose(run.join("\n")).split("\n"))
+    run = []
+  }
+  for (const line of md.split("\n")) {
+    if (/^```/.test(line.trim())) {
+      flush()
+      lines.push(line)
+      fence = !fence
+    } else if (fence) lines.push(line)
+    else run.push(line)
+  }
+  flush()
+  return lines.join("\n")
 }
 
 /** h2 and h3 of the Markdown with the anchors the article gives them (GitHub's rules). */
