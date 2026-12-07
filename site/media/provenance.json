@@ -1,0 +1,28 @@
+{
+  "formatVersion": "1.0",
+  "items": [
+    {
+      "path": "media/favicon.svg",
+      "hash": "sha256:fca6f641576a7567b183cea43505f148a85badd9e8fe4b2d8f7e9bcce465514a",
+      "source": "uploaded",
+      "createdAt": "2026-12-07T12:00:00.000Z",
+      "license": "Proprietary — PhiMajor Solutions"
+    },
+    {
+      "path": "media/fonts/manrope-latin-ext-wght-normal.woff2",
+      "hash": "sha256:c184517a0e8aa8b086eeb86897d34750aeb95e881502a424d02ffec19a9c91af",
+      "source": "provided",
+      "createdAt": "2026-12-07T11:05:25.922Z",
+      "origin": "https://www.npmjs.com/package/@fontsource-variable/manrope/v/5.1.1",
+      "license": "OFL-1.1"
+    },
+    {
+      "path": "media/fonts/manrope-latin-wght-normal.woff2",
+      "hash": "sha256:14be4114dcfde74652f19f9ffae8c9bb50707e9e88bd2b1fcd86fb50224109e7",
+      "source": "provided",
+      "createdAt": "2026-12-07T11:05:25.922Z",
+      "origin": "https://www.npmjs.com/package/@fontsource-variable/manrope/v/5.1.1",
+      "license": "OFL-1.1"
+    }
+  ]
+}

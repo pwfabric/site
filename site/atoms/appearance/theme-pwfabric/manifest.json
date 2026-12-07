@@ -1,33 +1,34 @@
 {
   "id": "theme-pwfabric",
   "kind": "ui-appearance",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "category": "ui",
-  "name": "PWFabric docs",
+  "name": "PWFabric",
   "state": "experimental",
-  "description": "The look of the documentation site: ink, links, 28px body lines, tight headings.",
+  "description": "The PWFabric look, sister to the PhiWebs brand: navy ink, blue action, Manrope; dark on a deep navy ground.",
   "tags": [
     "theme",
     "appearance",
-    "light"
+    "light",
+    "dark"
   ],
   "theme": {
     "colors": {
-      "primary": "#2eb8aa",
-      "secondary": "#f3f4f6",
-      "accent": "#f3f4f6",
+      "primary": "#0055D9",
+      "secondary": "#EEF4FF",
+      "accent": "#0069FF",
       "background": "#ffffff",
       "card": "#ffffff",
-      "text": "#314158",
-      "textMuted": "#4a5565",
-      "border": "#e5e7eb",
-      "error": "#d92d20",
-      "success": "#15803d",
-      "warning": "#b45309",
-      "info": "#1d4ed8",
+      "text": "#0A1B5D",
+      "textMuted": "#475569",
+      "border": "#D7E2F5",
+      "error": "#b91c1c",
+      "success": "#047857",
+      "warning": "#a86800",
+      "info": "#0055D9",
       "textOnPrimary": "#ffffff",
-      "heading": "#0f172b",
-      "tableBorder": "#d1d5dc",
+      "heading": "#0A1B5D",
+      "tableBorder": "#D7E2F5",
       "codeFunction": "#6f42c1",
       "codeParameter": "#005cc5",
       "codeString": "#032f62",
@@ -45,13 +46,13 @@
       "radiusFull": "9999px"
     },
     "typography": {
-      "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
-      "headingFontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+      "fontFamily": "\"Manrope\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+      "headingFontFamily": "\"Manrope\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
       "monoFontFamily": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
       "baseFontSize": "16px",
       "headingWeight": "600",
       "headingLineHeight": "1.2",
-      "letterSpacing": "-0.025em",
+      "letterSpacing": "-0.02em",
       "bodyLineHeight": "1.75",
       "bodyWeight": "400",
       "bodyLetterSpacing": "0em",
@@ -100,7 +101,7 @@
       "sectionPaddingX": "clamp(1rem, 3vw, 1.5rem)"
     },
     "focus": {
-      "ringColor": "#2eb8aa",
+      "ringColor": "#0069FF",
       "ringWidth": "2px",
       "ringOffset": "2px"
     },
@@ -137,19 +138,19 @@
         "inlineCodePaddingInline": "0.25em",
         "inlineCodeRadius": "0.375em",
         "inlineCodeBorderWidth": "1px",
-        "inlineCodeBorderColor": "rgba(0, 0, 0, 0.04)",
+        "inlineCodeBorderColor": "#D7E2F5",
         "codeBlockSpaceAbove": "24px",
         "codeBlockSpaceBelow": "0px",
         "codeBlockLineHeight": "20px",
         "tableLineHeight": "24px",
         "tableCellPaddingBlock": "8px",
         "tableCellPaddingInline": "16px",
-        "inlineCodeSurface": "rgba(0, 0, 0, 0.03)"
+        "inlineCodeSurface": "#EEF4FF"
       },
       "sidebar": {
         "ink": "var(--pw-color-text-muted)",
-        "currentInk": "#218379",
-        "currentSurface": "#e7f9f7",
+        "currentInk": "#0055D9",
+        "currentSurface": "#EEF4FF",
         "groupWeight": "400",
         "itemPaddingBlock": "6px",
         "itemPaddingInline": "8px",
@@ -165,81 +166,99 @@
       },
       "breadcrumb": {
         "linkInk": "var(--pw-color-text-muted)",
-        "currentInk": "#000000"
+        "currentInk": "#0A1B5D"
       },
       "table-of-contents": {
-        "ink": "#4a5565",
-        "currentInk": "#218379",
+        "ink": "#475569",
+        "currentInk": "#0055D9",
         "entryWeight": "600",
-        "titleInk": "#000000",
-        "titleLetterSpacing": "-0.025em",
+        "titleInk": "#0A1B5D",
+        "titleLetterSpacing": "-0.02em",
         "titleSpaceBelow": "16px"
       },
       "navbar": {
         "paddingTop": "16px",
         "paddingBottom": "15px",
         "logoSize": "16px",
-        "logoInk": "#000000",
+        "logoInk": "#0A1B5D",
         "logoLetterSpacing": "-0.02em"
       }
-    }
+    },
+    "fonts": [
+      {
+        "family": "Manrope",
+        "fallback": "sans-serif",
+        "files": [
+          {
+            "src": "media/fonts/manrope-latin-ext-wght-normal.woff2",
+            "weight": "200 800",
+            "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+          },
+          {
+            "src": "media/fonts/manrope-latin-wght-normal.woff2",
+            "weight": "200 800",
+            "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+          }
+        ]
+      }
+    ]
   },
   "darkTheme": {
     "colors": {
-      "primary": "#51c8b8",
-      "secondary": "#27272a",
-      "accent": "#27272a",
-      "background": "#111111",
-      "card": "#111111",
-      "text": "#e2e8f0",
-      "textMuted": "#a1a1a1",
-      "border": "#262626",
-      "error": "#f87171",
-      "success": "#4ade80",
-      "warning": "#fbbf24",
-      "info": "#60a5fa",
-      "textOnPrimary": "#18181b",
-      "heading": "#f1f5f9",
-      "tableBorder": "#4a5565",
-      "codeSurface": "#000000",
+      "primary": "#90C6FF",
+      "secondary": "#101E4B",
+      "accent": "#101E4B",
+      "background": "#081440",
+      "card": "#101E4B",
+      "text": "#FFFFFF",
+      "textMuted": "#C5D2EE",
+      "border": "#30436F",
+      "error": "#fca5a5",
+      "success": "#6ee7b7",
+      "warning": "#fcd34d",
+      "info": "#90C6FF",
+      "textOnPrimary": "#0A1B5D",
+      "heading": "#FFFFFF",
+      "tableBorder": "#30436F",
+      "codeSurface": "#101E4B",
       "codeFunction": "#b392f0",
       "codeParameter": "#79b8ff",
       "codeString": "#9ecbff",
       "codeNumber": "#79b8ff"
     },
     "focus": {
-      "ringColor": "#51c8b8"
+      "ringColor": "#90C6FF"
     },
     "blocks": {
       "prose": {
-        "inlineCodeBorderColor": "rgba(255, 255, 255, 0.1)",
-        "inlineCodeSurface": "rgba(255, 255, 255, 0.1)"
+        "inlineCodeBorderColor": "#30436F",
+        "inlineCodeSurface": "#101E4B"
       },
       "sidebar": {
-        "currentInk": "#51c8b8",
-        "currentSurface": "rgba(167, 226, 216, 0.1)"
+        "currentInk": "#90C6FF",
+        "currentSurface": "#101E4B"
       },
       "breadcrumb": {
-        "currentInk": "#f3f4f6"
+        "currentInk": "#FFFFFF"
       },
       "table-of-contents": {
-        "ink": "#99a1af",
-        "currentInk": "#51c8b8",
-        "titleInk": "#ffffff"
+        "ink": "#C5D2EE",
+        "currentInk": "#90C6FF",
+        "titleInk": "#FFFFFF"
       },
       "navbar": {
-        "logoInk": "#ffffff"
+        "logoInk": "#FFFFFF"
       }
     }
   },
   "knowledge": {
-    "purpose": "pwfabric.com: the documentation look",
+    "purpose": "pwfabric.com: the PWFabric documentation look",
     "useCases": [
       "The PWFabric documentation site"
     ],
     "composesWith": [],
     "antiPatterns": [
-      "Any other app: it copies one site"
+      "Small cyan text on a light ground (cyan is an accent only)"
     ]
   }
 }

@@ -1,3 +1,6 @@
 {
-  "use": "theme-pwfabric"
+  "use": "theme-pwfabric",
+  "brand": {
+    "favicon": "media/favicon.svg"
+  }
 }
