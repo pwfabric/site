@@ -2,6 +2,9 @@
  * Readies the build (out/) for GitHub Pages at https://pwfabric.com.
  * Run after `pwf build site --router path --out out`.
  *
+ * - Search (scripts/search.mjs): search/<lang>.json from the page documents,
+ *   search.js, and the script tag in every document. First, so the copies
+ *   below carry it too.
  * - Every old address keeps answering. The engine writes each page as
  *   `<page>/index.html` and names it `/<page>/` (links, canonical address,
  *   sitemap); the site was served at `/<page>` until now. A copy of each page
@@ -18,6 +21,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSy
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { llmsFullTxt, llmsTxt, ORIGIN, pages } from './llms.mjs'
+import { writeSearch } from './search.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const OUT = join(ROOT, 'out')
@@ -25,6 +29,8 @@ const PUBLIC = join(ROOT, 'public')
 if (!existsSync(join(OUT, 'index.html'))) throw new Error('pages: out/index.html not found; run pwf build first')
 
 const list = pages()
+const indexes = writeSearch(OUT, list)
+
 for (const page of list) {
   const file = join(OUT, page.route, 'index.html')
   if (!existsSync(file)) throw new Error(`pages: ${page.route || '/'} has no document in out/`)
@@ -53,3 +59,4 @@ const copy = (from, to) => {
 copy(PUBLIC, OUT)
 
 console.log(`pages: ${list.length} pages, each also at its old address (<page>.html); sitemap.xml, llms.txt, llms-full.txt, public/ written to out/`)
+for (const i of indexes) console.log(`search: ${i.file}, ${i.pages} pages, ${i.sections} sections, ${(i.bytes / 1024).toFixed(0)} KB; search.js in every page document`)

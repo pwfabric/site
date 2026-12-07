@@ -39,6 +39,9 @@ jobs:
       - name: Every receipt carries its page's Markdown
         run: pnpm check:content
 
+      - name: The search index and script helpers
+        run: pnpm test
+
       - name: Validate the app
         run: pnpm validate
 
@@ -53,3 +56,6 @@ jobs:
 
       - name: The custom domain ships with the build
         run: test "$(cat out/CNAME)" = "pwfabric.com"
+
+      - name: The search ships with the build
+        run: test -s out/search/en.json && test -s out/search.js && grep -q 'src="/search.js"' out/index.html
