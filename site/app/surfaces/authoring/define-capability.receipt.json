@@ -1,0 +1,317 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "authoring-define-capability",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "defineCapability()",
+  "description": "Author a capability — a stable id, a typed input/output contract, an executor and an optional configuration schema — with the fluent CapabilityBuilder.",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Authoring",
+                    "href": "/authoring"
+                  },
+                  {
+                    "label": "defineCapability()"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-button",
+              "props": {
+                "value": "# `defineCapability()`\n\n`defineCapability()` returns a fluent `CapabilityBuilder`. You chain the\ncapability's identity, its contract and its executor, then call `.build()` to\nget a `Capability` object. The function and the class live in\n`@pwfabric/contracts` and are re-exported by `@pwfabric/core` and by the\nauthoring package; the contract and configuration builders are imported from `core`.\n\n```ts\nimport { defineCapability } from '@pwfabric/authoring'\nimport { defineContract, objectSchema } from '@pwfabric/core'\n\nexport const SearchCapability = defineCapability<{ query: string }, { hits: string[] }>()\n  .id('app/search')\n  .version('1.0.0')\n  .name('Full-text search')\n  .description('Searches the indexed content for a query.')\n  .state('stable')\n  .contract(\n    defineContract()\n      .id('app/search.query')\n      .name('Search query')\n      .input(objectSchema<{ query: string }>())\n      .output(objectSchema<{ hits: string[] }>())\n      .build(),\n  )\n  .execute(async (input, ctx) => {\n    ctx.logger.info('search', { query: input.query })\n    return { hits: [] }\n  })\n  .build()\n```\n\n## Signature\n\n```ts\nfunction defineCapability<TInput = unknown, TOutput = unknown>(): CapabilityBuilder<TInput, TOutput>\n```\n\n`.contract()` re-types the builder from the contract's input and output, so\nthe type parameters on `defineCapability` are optional.\n\nSource: `packages/contracts/src/capability/builder.ts` (`defineCapability`, `CapabilityBuilder`).\n\n## Builder methods\n\n### Required before `.build()`\n\n| Method | Purpose |\n|---|---|\n| `.id(id)` | Stable capability id, e.g. `'app/search'` |\n| `.name(name)` | Display name |\n| `.contract(contract)` | The typed input/output contract, from `defineContract()` |\n| `.execute(fn)` | `(input, ctx) => Promise<output>` — the implementation |\n\n`.build()` throws `Capability ID is required`, `Capability name is required`,\n`Capability contract is required` or `Capability executor is required` when\none is missing; nothing else is checked at build time.\n\n### Optional metadata\n\n| Method | Default | Purpose |\n|---|---|---|\n| `.version(semver)` | `'0.1.0'` | Parsed into `{ major, minor, patch }`; an unparsable string falls back to the contracts' initial version |\n| `.description(text)` | — | Free text |\n| `.state(state)` | `'draft'` | `'draft'` · `'alpha'` · `'beta'` · `'stable'` · `'deprecated'` |\n| `.domain(domainId)` | — | Grouping domain, a `DomainId` (make one with `domainId()` from `@pwfabric/contracts`) |\n| `.tags(tags)` | — | Free-form tags |\n| `.timeout(ms)` | — | Recorded on `metadata.timeout` |\n| `.retryable(value = true)` | — | Recorded on `metadata.retryable` |\n| `.idempotent(value = true)` | — | Recorded on `metadata.idempotent` |\n\n### Wiring\n\n| Method | Purpose |\n|---|---|\n| `.dependsOn(id)` | Appends to `dependencies`; call one per dependency |\n| `.configSchema(schema)` | A `ConfigSchema` from `defineConfigSchema()` |\n\nSource: `packages/contracts/src/capability/builder.ts`,\n`packages/contracts/src/fabric/capability.ts` (`CapabilityState`, `CapabilityMetadata`).\n\n## What `.build()` returns\n\nA `Capability` with:\n\n| Member | Type |\n|---|---|\n| `id` | `CapabilityId` |\n| `version` | `SemanticVersion` — `{ major, minor, patch, prerelease? }` |\n| `contract` | `Contract<TInput, TOutput>` |\n| `dependencies` | `readonly CapabilityId[]` |\n| `metadata` | `{ name, state, description?, domain?, tags?, timeout?, retryable?, idempotent? }` |\n| `configSchema` | `ConfigSchema?` — only if you set one |\n| `execute(input, ctx)` | Calls your executor directly |\n\nThe built object does not validate input or output itself: `execute` hands\n`input` to your function as-is. The contract carries `validateInput()` and\n`validateOutput()` for whoever runs the capability to call.\n\nSource: `packages/contracts/src/capability/builder.ts` (`SimpleCapability`),\n`packages/core/src/contract-builder.ts` (`SimpleContract`).\n\n## The execution context\n\nYour executor's second argument is an `ExecutionContext`:\n\n| Member | Meaning |\n|---|---|\n| `traceId`, `spanId`, `parentSpanId?` | Correlation ids |\n| `fabricId`, `manifestationId?` | Where the call runs |\n| `startedAt`, `timeout?` | Timing |\n| `data` | `Record<string, unknown>` passed through the execution |\n| `logger` | `debug` / `info` / `warn` / `error` `(message, data?)` |\n| `invoke(capabilityId, input)` | Runs a dependency, named by a `CapabilityId` (`capabilityId()` from `@pwfabric/contracts`); resolves to `{ success: true, data }` or `{ success: false, error }` |\n| `child(spanId)` | A nested context |\n\nDependencies you declared with `.dependsOn()` are the ones you call through\n`ctx.invoke()`:\n\n```ts\nimport { capabilityId } from '@pwfabric/contracts'\n\ndefineCapability()\n  .id('app/checkout')\n  .name('Checkout flow')\n  .dependsOn('platform/persistence')\n  .dependsOn('app/payments')\n  .contract(/* … */)\n  .execute(async (input, ctx) => {\n    const paid = await ctx.invoke(capabilityId('app/payments'), { amount: input.total })\n    if (!paid.success) throw new Error(paid.error.message)\n    return { orderId: '…' }\n  })\n  .build()\n```\n\nSource: `packages/contracts/src/fabric/execution.ts`\n(`ExecutionContext`, `ExecutionLogger`, `ExecutionResult`).\n\n## Contracts and schemas\n\n`defineContract()` is the same kind of builder: `.id()`, `.name()`,\n`.version()`, `.description()`, `.state()`, `.tags()`, `.input(schema)`,\n`.output(schema)`, `.build()`. Build throws without an id or a name. Input and\noutput default to `anySchema()`.\n\nTwo schema constructors ship with `core`:\n\n| Constructor | What it checks |\n|---|---|\n| `anySchema<T>()` | Nothing; every value passes |\n| `objectSchema<T>()` | That the value is a non-null object. Fields are **not** checked; the type parameter is for inference only |\n\nSource: `packages/core/src/contract-builder.ts`\n(`ContractBuilder`, `anySchema`, `objectSchema`).\n\n## Configuration schema\n\nA capability that needs values from whoever installs it declares a\n`ConfigSchema`:\n\n```ts\nimport { defineCapability } from '@pwfabric/authoring'\nimport { defineConfigSchema } from '@pwfabric/core'\n\ndefineCapability()\n  .id('integrations/payments')\n  .name('Payments')\n  .configSchema(\n    defineConfigSchema()\n      .field('publishableKey', (f) => f.string().required().label('Publishable key'))\n      .field('webhookSecret', (f) => f.string().required().sensitive().label('Webhook secret'))\n      .field('currency', (f) => f.select(['USD', 'EUR', 'GBP']).default('USD').label('Currency'))\n      .build(),\n  )\n  .contract(/* … */)\n  .execute(/* … */)\n  .build()\n```\n\n`FieldBuilder` methods: `string()`, `number()`, `boolean()`,\n`select(options)`, `multiSelect(options)`, `url()`, `email()`, `json()`,\n`required()`, `default(value)`, `label(text)`, `description(text)`,\n`sensitive()`, `min(n)`, `max(n)`, `pattern(source, message?)` (a regular expression as a string). Fields can be\ngrouped with `.group(name, (g) => g.field(…))`.\n\nSource: `packages/core/src/config-schema-builder.ts`\n(`FieldBuilder`, `ConfigSchemaBuilder`, `defineConfigSchema`).\n\n## Shipping the capability\n\nIn a pwpack source tree a capability is `capabilities/<name>/handler.ts` with\na `manifest.json` beside it (`kind: \"capability\"`; the manifest's `config`\nfield is derived from your `configSchema` at build). Like a block it is\nbundled to an ES module and travels by hash. See\n[How a block reaches a page](/authoring#how-a-block-reaches-a-page) for the\nmanifest and bundle shapes, which are shared.\n\nSource: `packages/contracts/src/fabric/atom.ts`\n(`ATOM_KIND_META.capability.pathConvention`, `AtomFileManifest.config`).\n\n## See also\n\n- [`defineBlock()`](/authoring/define-block) — author a single block type\n- [`defineFactory()`](/authoring/define-factory) — generate a block tree from configuration\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed",
+                "size": "md"
+              },
+              "style": {
+                "borderRadius": "6px",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# `defineCapability()`\n\n`defineCapability()` returns a fluent `CapabilityBuilder`. You chain the\ncapability’s identity, its contract and its executor, then call `.build()` to\nget a `Capability` object. The function and the class live in\n`@pwfabric/contracts` and are re-exported by `@pwfabric/core` and by the\nauthoring package; the contract and configuration builders are imported from `core`.\n\n```ts\nimport { defineCapability } from '@pwfabric/authoring'\nimport { defineContract, objectSchema } from '@pwfabric/core'\n\nexport const SearchCapability = defineCapability<{ query: string }, { hits: string[] }>()\n  .id('app/search')\n  .version('1.0.0')\n  .name('Full-text search')\n  .description('Searches the indexed content for a query.')\n  .state('stable')\n  .contract(\n    defineContract()\n      .id('app/search.query')\n      .name('Search query')\n      .input(objectSchema<{ query: string }>())\n      .output(objectSchema<{ hits: string[] }>())\n      .build(),\n  )\n  .execute(async (input, ctx) => {\n    ctx.logger.info('search', { query: input.query })\n    return { hits: [] }\n  })\n  .build()\n```\n\n## Signature\n\n```ts\nfunction defineCapability<TInput = unknown, TOutput = unknown>(): CapabilityBuilder<TInput, TOutput>\n```\n\n`.contract()` re-types the builder from the contract’s input and output, so\nthe type parameters on `defineCapability` are optional.\n\nSource: `packages/contracts/src/capability/builder.ts` (`defineCapability`, `CapabilityBuilder`).\n\n## Builder methods\n\n### Required before `.build()`\n\n| Method | Purpose |\n|---|---|\n| `.id(id)` | Stable capability id, e.g. `'app/search'` |\n| `.name(name)` | Display name |\n| `.contract(contract)` | The typed input/output contract, from `defineContract()` |\n| `.execute(fn)` | `(input, ctx) => Promise<output>` — the implementation |\n\n`.build()` throws `Capability ID is required`, `Capability name is required`,\n`Capability contract is required` or `Capability executor is required` when\none is missing; nothing else is checked at build time.\n\n### Optional metadata\n\n| Method | Default | Purpose |\n|---|---|---|\n| `.version(semver)` | `'0.1.0'` | Parsed into `{ major, minor, patch }`; an unparsable string falls back to the contracts’ initial version |\n| `.description(text)` | — | Free text |\n| `.state(state)` | `'draft'` | `'draft'` · `'alpha'` · `'beta'` · `'stable'` · `'deprecated'` |\n| `.domain(domainId)` | — | Grouping domain, a `DomainId` (make one with `domainId()` from `@pwfabric/contracts`) |\n| `.tags(tags)` | — | Free-form tags |\n| `.timeout(ms)` | — | Recorded on `metadata.timeout` |\n| `.retryable(value = true)` | — | Recorded on `metadata.retryable` |\n| `.idempotent(value = true)` | — | Recorded on `metadata.idempotent` |\n\n### Wiring\n\n| Method | Purpose |\n|---|---|\n| `.dependsOn(id)` | Appends to `dependencies`; call one per dependency |\n| `.configSchema(schema)` | A `ConfigSchema` from `defineConfigSchema()` |\n\nSource: `packages/contracts/src/capability/builder.ts`,\n`packages/contracts/src/fabric/capability.ts` (`CapabilityState`, `CapabilityMetadata`).\n\n## What `.build()` returns\n\nA `Capability` with:\n\n| Member | Type |\n|---|---|\n| `id` | `CapabilityId` |\n| `version` | `SemanticVersion` — `{ major, minor, patch, prerelease? }` |\n| `contract` | `Contract<TInput, TOutput>` |\n| `dependencies` | `readonly CapabilityId[]` |\n| `metadata` | `{ name, state, description?, domain?, tags?, timeout?, retryable?, idempotent? }` |\n| `configSchema` | `ConfigSchema?` — only if you set one |\n| `execute(input, ctx)` | Calls your executor directly |\n\nThe built object does not validate input or output itself: `execute` hands\n`input` to your function as-is. The contract carries `validateInput()` and\n`validateOutput()` for whoever runs the capability to call.\n\nSource: `packages/contracts/src/capability/builder.ts` (`SimpleCapability`),\n`packages/core/src/contract-builder.ts` (`SimpleContract`).\n\n## The execution context\n\nYour executor’s second argument is an `ExecutionContext`:\n\n| Member | Meaning |\n|---|---|\n| `traceId`, `spanId`, `parentSpanId?` | Correlation ids |\n| `fabricId`, `manifestationId?` | Where the call runs |\n| `startedAt`, `timeout?` | Timing |\n| `data` | `Record<string, unknown>` passed through the execution |\n| `logger` | `debug` / `info` / `warn` / `error` `(message, data?)` |\n| `invoke(capabilityId, input)` | Runs a dependency, named by a `CapabilityId` (`capabilityId()` from `@pwfabric/contracts`); resolves to `{ success: true, data }` or `{ success: false, error }` |\n| `child(spanId)` | A nested context |\n\nDependencies you declared with `.dependsOn()` are the ones you call through\n`ctx.invoke()`:\n\n```ts\nimport { capabilityId } from '@pwfabric/contracts'\n\ndefineCapability()\n  .id('app/checkout')\n  .name('Checkout flow')\n  .dependsOn('platform/persistence')\n  .dependsOn('app/payments')\n  .contract(/* … */)\n  .execute(async (input, ctx) => {\n    const paid = await ctx.invoke(capabilityId('app/payments'), { amount: input.total })\n    if (!paid.success) throw new Error(paid.error.message)\n    return { orderId: '…' }\n  })\n  .build()\n```\n\nSource: `packages/contracts/src/fabric/execution.ts`\n(`ExecutionContext`, `ExecutionLogger`, `ExecutionResult`).\n\n## Contracts and schemas\n\n`defineContract()` is the same kind of builder: `.id()`, `.name()`,\n`.version()`, `.description()`, `.state()`, `.tags()`, `.input(schema)`,\n`.output(schema)`, `.build()`. Build throws without an id or a name. Input and\noutput default to `anySchema()`.\n\nTwo schema constructors ship with `core`:\n\n| Constructor | What it checks |\n|---|---|\n| `anySchema<T>()` | Nothing; every value passes |\n| `objectSchema<T>()` | That the value is a non-null object. Fields are **not** checked; the type parameter is for inference only |\n\nSource: `packages/core/src/contract-builder.ts`\n(`ContractBuilder`, `anySchema`, `objectSchema`).\n\n## Configuration schema\n\nA capability that needs values from whoever installs it declares a\n`ConfigSchema`:\n\n```ts\nimport { defineCapability } from '@pwfabric/authoring'\nimport { defineConfigSchema } from '@pwfabric/core'\n\ndefineCapability()\n  .id('integrations/payments')\n  .name('Payments')\n  .configSchema(\n    defineConfigSchema()\n      .field('publishableKey', (f) => f.string().required().label('Publishable key'))\n      .field('webhookSecret', (f) => f.string().required().sensitive().label('Webhook secret'))\n      .field('currency', (f) => f.select(['USD', 'EUR', 'GBP']).default('USD').label('Currency'))\n      .build(),\n  )\n  .contract(/* … */)\n  .execute(/* … */)\n  .build()\n```\n\n`FieldBuilder` methods: `string()`, `number()`, `boolean()`,\n`select(options)`, `multiSelect(options)`, `url()`, `email()`, `json()`,\n`required()`, `default(value)`, `label(text)`, `description(text)`,\n`sensitive()`, `min(n)`, `max(n)`, `pattern(source, message?)` (a regular expression as a string). Fields can be\ngrouped with `.group(name, (g) => g.field(…))`.\n\nSource: `packages/core/src/config-schema-builder.ts`\n(`FieldBuilder`, `ConfigSchemaBuilder`, `defineConfigSchema`).\n\n## Shipping the capability\n\nIn a pwpack source tree a capability is `capabilities/<name>/handler.ts` with\na `manifest.json` beside it (`kind: \"capability\"`; the manifest’s `config`\nfield is derived from your `configSchema` at build). Like a block it is\nbundled to an ES module and travels by hash. See\n[How a block reaches a page](/authoring#how-a-block-reaches-a-page) for the\nmanifest and bundle shapes, which are shared.\n\nSource: `packages/contracts/src/fabric/atom.ts`\n(`ATOM_KIND_META.capability.pathConvention`, `AtomFileManifest.config`).\n\n## See also\n\n- [`defineBlock()`](/authoring/define-block) — author a single block type\n- [`defineFactory()`](/authoring/define-factory) — generate a block tree from configuration\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on November 16, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← defineFactory()",
+                    "href": "/authoring/define-factory",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "id": "next",
+                  "type": "link",
+                  "props": {
+                    "text": "Self-hosting →",
+                    "href": "/self-host",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "Signature",
+                    "href": "#signature",
+                    "level": 2
+                  },
+                  {
+                    "label": "Builder methods",
+                    "href": "#builder-methods",
+                    "level": 2
+                  },
+                  {
+                    "label": "Required before .build()",
+                    "href": "#required-before-build",
+                    "level": 3
+                  },
+                  {
+                    "label": "Optional metadata",
+                    "href": "#optional-metadata",
+                    "level": 3
+                  },
+                  {
+                    "label": "Wiring",
+                    "href": "#wiring",
+                    "level": 3
+                  },
+                  {
+                    "label": "What .build() returns",
+                    "href": "#what-build-returns",
+                    "level": 2
+                  },
+                  {
+                    "label": "The execution context",
+                    "href": "#the-execution-context",
+                    "level": 2
+                  },
+                  {
+                    "label": "Contracts and schemas",
+                    "href": "#contracts-and-schemas",
+                    "level": 2
+                  },
+                  {
+                    "label": "Configuration schema",
+                    "href": "#configuration-schema",
+                    "level": 2
+                  },
+                  {
+                    "label": "Shipping the capability",
+                    "href": "#shipping-the-capability",
+                    "level": 2
+                  },
+                  {
+                    "label": "See also",
+                    "href": "#see-also",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CdefineCapability()%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/authoring/define-capability.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "to-top",
+                  "type": "back-to-top",
+                  "props": {
+                    "label": "Scroll to top"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}

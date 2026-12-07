@@ -1,0 +1,283 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "upgrading-to-3-5",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "Upgrading to 3.5",
+  "description": "What changes for a block, an app and a pack moving to PWFabric 3.5 — position keys on the block wrapper, the app icon's forms, and Foundation 2.0's navbar.",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Upgrading to 3.5"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-button",
+              "props": {
+                "value": "# Upgrading to 3.5\n\n3.5 adds app layouts, apps in several languages, a title template, plurals and\nthe visitor's light or dark choice. None of these need a change to an existing\napp. Three things do: where a block's position keys apply, the forms the app\nicon may take, and, for apps on Foundation 2.0, the navbar's `sticky` prop.\n`pwf validate` reports the icon; the other two are visible on the page.\n\n## 1. Position keys apply to the block wrapper\n\n`position`, `top`, `right`, `bottom`, `left`, `inset`, `zIndex` and\n`alignSelf` in a block's `style` now apply to the element the renderer wraps\nthe block in, not to the block's own root. A fixed or sticky block is now\npositioned against the page, as its author meant, and not inside a wrapper\nthat ignored it.\n\nOne case changes how a page looks: a sticky block inside a row whose items\nstretch (a two-column `grid` or `stack`, a sidebar beside the content). A\nstretched wrapper is as tall as the row, so it has no room to stick. Give the\nblock `alignSelf: \"start\"`:\n\n```json\n{ \"id\": \"toc\", \"type\": \"toc\", \"style\": { \"position\": \"sticky\", \"top\": \"1rem\", \"alignSelf\": \"start\" } }\n```\n\nA fixed navbar (`position: \"fixed\"`) needs nothing more; a fixed navbar inside\na stretched row takes `alignSelf: \"start\"` too.\n\n## 2. The app icon\n\n`brand.favicon` in `app/definitions/appearance.json` is one of:\n\n- a media file of the app, `media/<file>` (served as `pwpack/media/<file>`);\n- a file of `public/` (`public/favicon.ico`, or as served, `favicon.ico`);\n- an absolute `https://` address.\n\nAnything else is an error in `pwf validate` and `pwf build`\n(`FAVICON_INVALID`): an `http://` address (mixed content, which the browser\nblocks), a file the app does not have, and the served form\n`pwpack/media/<file>`, for which the message names the file to write instead,\n`media/<file>`. Documents now link the icon with its type\n(`<link rel=\"icon\" type=\"image/png\">`).\n\n## 3. Foundation 2.0: the navbar has no `sticky`\n\nFoundation 2.0 removes the navbar's `sticky` prop. Make a navbar stay at the\ntop with its block style:\n\n```json\n{ \"id\": \"nav\", \"type\": \"navbar\", \"style\": { \"position\": \"sticky\", \"top\": 0, \"zIndex\": 100 } }\n```\n\nInside a stretched row, add `alignSelf: \"start\"` (section 1).\n\n## 4. Fonts are the app's own files\n\nThe engine knows no font service: a family a theme names is loaded only from\nthe app's own WOFF2 files, listed in the theme's `fonts`\n(`media/fonts/<file>.woff2`). A family named with no files is drawn in its\nfallback, and `pwf validate` warns (`FONT_FILES_MISSING`). Migrate each family\nonce, for example from its Fontsource package:\n\n```sh\npwf font add Inter --from npm:@fontsource/inter --weight 400 --weight 700\n```\n\n`--from` also takes a local `.woff2` file or folder, or an `https://` address.\nThe command copies the files and their licence into `media/fonts/`, records\nthem in `media/provenance.json` and declares them in the theme; the build then\nserves them hashed, preloads the body font and draws a metric-matched stand-in\nuntil it arrives. A block can no longer declare a `font` origin, and\n`@pwfabric/contracts/webfonts` (the old webfont allow-list) is removed. When a\nfont file's metrics cannot be read, its stand-in is the plain local font and\n`pwf validate` warns (`FONT_METRICS_UNREADABLE`): the text may move when the\nfont arrives.\n\n## Also new in 3.5\n\nNothing here needs a change; each is described in the specification.\n\n- **App layout**: `app/layout.receipt.json` wraps every page, its one\n  `{ \"type\": \"pw:page\" }` slot holding the page; a page opts out with\n  `\"layout\": false`. Its blocks stay mounted from page to page.\n- **Apps in several languages**: `locales` and `defaultLocale` in the plan,\n  `app/messages/<lang>.json`, a receipt's `path` per locale, `t('<id>')` in\n  receipts, one document per page per locale, `hreflang` and one sitemap.\n- **Title template**: `titleTemplate` in the plan (`\"%s · Acme Bakery\"`).\n- **Plurals** in messages: `{n, plural, one {# item} other {# items}}`.\n- **The visitor's colour scheme**: `context.colorScheme` and\n  `context.setColorScheme` for a light or dark switch.\n- A plan's `public/` files, scripts behind consent, headers and redirects.\n- `pwf validate` now refuses a pinned pack that is not cached\n  (`PIN_NOT_CACHED`), as `pwf build` does, with the same fix: `pwf add <id>@<version>`.\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed",
+                "size": "md"
+              },
+              "style": {
+                "borderRadius": "var(--pw-border-radius-sm)",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# Upgrading to 3.5\n\n3.5 adds app layouts, apps in several languages, a title template, plurals and\nthe visitor’s light or dark choice. None of these need a change to an existing\napp. Three things do: where a block’s position keys apply, the forms the app\nicon may take, and, for apps on Foundation 2.0, the navbar’s `sticky` prop.\n`pwf validate` reports the icon; the other two are visible on the page.\n\n## 1. Position keys apply to the block wrapper\n\n`position`, `top`, `right`, `bottom`, `left`, `inset`, `zIndex` and\n`alignSelf` in a block’s `style` now apply to the element the renderer wraps\nthe block in, not to the block’s own root. A fixed or sticky block is now\npositioned against the page, as its author meant, and not inside a wrapper\nthat ignored it.\n\nOne case changes how a page looks: a sticky block inside a row whose items\nstretch (a two-column `grid` or `stack`, a sidebar beside the content). A\nstretched wrapper is as tall as the row, so it has no room to stick. Give the\nblock `alignSelf: \"start\"`:\n\n```json\n{ \"id\": \"toc\", \"type\": \"toc\", \"style\": { \"position\": \"sticky\", \"top\": \"1rem\", \"alignSelf\": \"start\" } }\n```\n\nA fixed navbar (`position: \"fixed\"`) needs nothing more; a fixed navbar inside\na stretched row takes `alignSelf: \"start\"` too.\n\n## 2. The app icon\n\n`brand.favicon` in `app/definitions/appearance.json` is one of:\n\n- a media file of the app, `media/<file>` (served as `pwpack/media/<file>`);\n- a file of `public/` (`public/favicon.ico`, or as served, `favicon.ico`);\n- an absolute `https://` address.\n\nAnything else is an error in `pwf validate` and `pwf build`\n(`FAVICON_INVALID`): an `http://` address (mixed content, which the browser\nblocks), a file the app does not have, and the served form\n`pwpack/media/<file>`, for which the message names the file to write instead,\n`media/<file>`. Documents now link the icon with its type\n(`<link rel=\"icon\" type=\"image/png\">`).\n\n## 3. Foundation 2.0: the navbar has no `sticky`\n\nFoundation 2.0 removes the navbar’s `sticky` prop. Make a navbar stay at the\ntop with its block style:\n\n```json\n{ \"id\": \"nav\", \"type\": \"navbar\", \"style\": { \"position\": \"sticky\", \"top\": 0, \"zIndex\": 100 } }\n```\n\nInside a stretched row, add `alignSelf: \"start\"` (section 1).\n\n## 4. Fonts are the app’s own files\n\nThe engine knows no font service: a family a theme names is loaded only from\nthe app’s own WOFF2 files, listed in the theme’s `fonts`\n(`media/fonts/<file>.woff2`). A family named with no files is drawn in its\nfallback, and `pwf validate` warns (`FONT_FILES_MISSING`). Migrate each family\nonce, for example from its Fontsource package:\n\n```sh\npwf font add Inter --from npm:@fontsource/inter --weight 400 --weight 700\n```\n\n`--from` also takes a local `.woff2` file or folder, or an `https://` address.\nThe command copies the files and their licence into `media/fonts/`, records\nthem in `media/provenance.json` and declares them in the theme; the build then\nserves them hashed, preloads the body font and draws a metric-matched stand-in\nuntil it arrives. A block can no longer declare a `font` origin, and\n`@pwfabric/contracts/webfonts` (the old webfont allow-list) is removed. When a\nfont file’s metrics cannot be read, its stand-in is the plain local font and\n`pwf validate` warns (`FONT_METRICS_UNREADABLE`): the text may move when the\nfont arrives.\n\n## Also new in 3.5\n\nNothing here needs a change; each is described in the specification.\n\n- **App layout**: `app/layout.receipt.json` wraps every page, its one\n  `{ \"type\": \"pw:page\" }` slot holding the page; a page opts out with\n  `\"layout\": false`. Its blocks stay mounted from page to page.\n- **Apps in several languages**: `locales` and `defaultLocale` in the plan,\n  `app/messages/<lang>.json`, a receipt’s `path` per locale, `t('<id>')` in\n  receipts, one document per page per locale, `hreflang` and one sitemap.\n- **Title template**: `titleTemplate` in the plan (`\"%s · Acme Bakery\"`).\n- **Plurals** in messages: `{n, plural, one {# item} other {# items}}`.\n- **The visitor’s colour scheme**: `context.colorScheme` and\n  `context.setColorScheme` for a light or dark switch.\n- A plan’s `public/` files, scripts behind consent, headers and redirects.\n- `pwf validate` now refuses a pinned pack that is not cached\n  (`PIN_NOT_CACHED`), as `pwf build` does, with the same fix: `pwf add <id>@<version>`.\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on November 22, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← Visitor sign-in",
+                    "href": "/self-host/session",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "id": "next",
+                  "type": "link",
+                  "props": {
+                    "text": "Upgrading to 3.0 →",
+                    "href": "/upgrading-to-3",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "1. Position keys apply to the block wrapper",
+                    "href": "#1-position-keys-apply-to-the-block-wrapper",
+                    "level": 2
+                  },
+                  {
+                    "label": "2. The app icon",
+                    "href": "#2-the-app-icon",
+                    "level": 2
+                  },
+                  {
+                    "label": "3. Foundation 2.0: the navbar has no sticky",
+                    "href": "#3-foundation-20-the-navbar-has-no-sticky",
+                    "level": 2
+                  },
+                  {
+                    "label": "4. Fonts are the app’s own files",
+                    "href": "#4-fonts-are-the-apps-own-files",
+                    "level": 2
+                  },
+                  {
+                    "label": "Also new in 3.5",
+                    "href": "#also-new-in-35",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CUpgrading%20to%203.5%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/upgrading-to-3-5.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "to-top",
+                  "type": "back-to-top",
+                  "props": {
+                    "label": "Scroll to top"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}

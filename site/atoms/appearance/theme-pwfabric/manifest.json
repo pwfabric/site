@@ -1,0 +1,245 @@
+{
+  "id": "theme-pwfabric",
+  "kind": "ui-appearance",
+  "version": "0.1.0",
+  "category": "ui",
+  "name": "PWFabric docs",
+  "state": "experimental",
+  "description": "The look of the documentation site: ink, links, 28px body lines, tight headings.",
+  "tags": [
+    "theme",
+    "appearance",
+    "light"
+  ],
+  "theme": {
+    "colors": {
+      "primary": "#2eb8aa",
+      "secondary": "#f3f4f6",
+      "accent": "#f3f4f6",
+      "background": "#ffffff",
+      "card": "#ffffff",
+      "text": "#314158",
+      "textMuted": "#4a5565",
+      "border": "#e5e7eb",
+      "error": "#d92d20",
+      "success": "#15803d",
+      "warning": "#b45309",
+      "info": "#1d4ed8",
+      "textOnPrimary": "#ffffff",
+      "heading": "#0f172b",
+      "tableBorder": "#d1d5dc",
+      "codeFunction": "#6f42c1",
+      "codeParameter": "#005cc5",
+      "codeString": "#032f62",
+      "codeNumber": "#005cc5",
+      "codeSurface": "#ffffff"
+    },
+    "border": {
+      "radius": "8px",
+      "width": "1px",
+      "style": "solid",
+      "radiusLarge": "12px",
+      "radiusSmall": "6px",
+      "radiusXl": "16px",
+      "radius2xl": "16px",
+      "radiusFull": "9999px"
+    },
+    "typography": {
+      "fontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+      "headingFontFamily": "ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+      "monoFontFamily": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+      "baseFontSize": "16px",
+      "headingWeight": "600",
+      "headingLineHeight": "1.2",
+      "letterSpacing": "-0.025em",
+      "bodyLineHeight": "1.75",
+      "bodyWeight": "400",
+      "bodyLetterSpacing": "0em",
+      "fontSizeXs": "12px",
+      "fontSizeSm": "14px",
+      "fontSizeLg": "18px",
+      "fontSizeXl": "20px",
+      "fontSize2xl": "24px",
+      "fontSize3xl": "30px",
+      "fontSize4xl": "36px",
+      "headingWeightH1": "700",
+      "headingLineHeightH1": "40px",
+      "headingLineHeightH2": "36px",
+      "headingLineHeightH3": "32px"
+    },
+    "spacing": {
+      "base": "1rem",
+      "xs": "0.25rem",
+      "sm": "0.5rem",
+      "md": "1rem",
+      "lg": "1.5rem",
+      "xl": "2rem",
+      "xxl": "3rem"
+    },
+    "shadows": {
+      "card": "0 1px 2px 0 rgba(0,0,0,.05)",
+      "button": "none",
+      "sm": "0 1px 2px 0 rgba(0,0,0,.05)",
+      "md": "0 4px 6px -1px rgba(0,0,0,.08), 0 2px 4px -2px rgba(0,0,0,.06)",
+      "lg": "0 10px 15px -3px rgba(0,0,0,.08), 0 4px 6px -4px rgba(0,0,0,.06)",
+      "xl": "0 20px 25px -5px rgba(0,0,0,.08), 0 8px 10px -6px rgba(0,0,0,.06)"
+    },
+    "motion": {
+      "durationFast": "150ms",
+      "durationNormal": "200ms",
+      "durationSlow": "300ms",
+      "easing": "cubic-bezier(0.4, 0, 0.2, 1)",
+      "easingBounce": "cubic-bezier(0.68, -0.55, 0.27, 1.55)"
+    },
+    "layout": {
+      "gap": "0px",
+      "padding": "0px",
+      "containerMaxWidth": "1440px",
+      "gridGap": "24px",
+      "sectionPaddingY": "clamp(2.5rem, 5vw, 4rem)",
+      "sectionPaddingX": "clamp(1rem, 3vw, 1.5rem)"
+    },
+    "focus": {
+      "ringColor": "#2eb8aa",
+      "ringWidth": "2px",
+      "ringOffset": "2px"
+    },
+    "zIndex": {
+      "sticky": 150,
+      "nav": 200,
+      "dropdown": 300,
+      "drawer": 400,
+      "modal": 500,
+      "toast": 540
+    },
+    "blocks": {
+      "prose": {
+        "h1SpaceAbove": "0px",
+        "h1SpaceBelow": "0px",
+        "h2SpaceAbove": "40px",
+        "h2SpaceBelow": "0px",
+        "h2RuleWidth": "1px",
+        "h2RuleGap": "4px",
+        "h3SpaceAbove": "32px",
+        "h3SpaceBelow": "0px",
+        "h4SpaceAbove": "32px",
+        "h4SpaceBelow": "0px",
+        "paragraphSpaceAbove": "20px",
+        "paragraphSpaceBelow": "0px",
+        "listSpaceAbove": "20px",
+        "listSpaceBelow": "0px",
+        "listIndent": "24px",
+        "listItemSpaceAbove": "8px",
+        "listItemSpaceBelow": "8px",
+        "listLineHeight": "24px",
+        "inlineCodeFontSize": "0.9em",
+        "inlineCodePaddingBlock": "0.12em",
+        "inlineCodePaddingInline": "0.25em",
+        "inlineCodeRadius": "0.375em",
+        "inlineCodeBorderWidth": "1px",
+        "inlineCodeBorderColor": "rgba(0, 0, 0, 0.04)",
+        "codeBlockSpaceAbove": "24px",
+        "codeBlockSpaceBelow": "0px",
+        "codeBlockLineHeight": "20px",
+        "tableLineHeight": "24px",
+        "tableCellPaddingBlock": "8px",
+        "tableCellPaddingInline": "16px",
+        "inlineCodeSurface": "rgba(0, 0, 0, 0.03)"
+      },
+      "sidebar": {
+        "ink": "var(--pw-color-text-muted)",
+        "currentInk": "#218379",
+        "currentSurface": "#e7f9f7",
+        "groupWeight": "400",
+        "itemPaddingBlock": "6px",
+        "itemPaddingInline": "8px",
+        "itemRadius": "4px",
+        "lineHeight": "20px",
+        "rowGap": "4px",
+        "depthIndent": "0px",
+        "nestIndent": "12px",
+        "nestPadding": "12px",
+        "nestSpaceAbove": "4px",
+        "nestRuleWidth": "1px",
+        "edgeWidth": "0px"
+      },
+      "breadcrumb": {
+        "linkInk": "var(--pw-color-text-muted)",
+        "currentInk": "#000000"
+      },
+      "table-of-contents": {
+        "ink": "#4a5565",
+        "currentInk": "#218379",
+        "entryWeight": "600",
+        "titleInk": "#000000",
+        "titleLetterSpacing": "-0.025em",
+        "titleSpaceBelow": "16px"
+      },
+      "navbar": {
+        "paddingTop": "16px",
+        "paddingBottom": "15px",
+        "logoSize": "16px",
+        "logoInk": "#000000",
+        "logoLetterSpacing": "-0.02em"
+      }
+    }
+  },
+  "darkTheme": {
+    "colors": {
+      "primary": "#51c8b8",
+      "secondary": "#27272a",
+      "accent": "#27272a",
+      "background": "#111111",
+      "card": "#111111",
+      "text": "#e2e8f0",
+      "textMuted": "#a1a1a1",
+      "border": "#262626",
+      "error": "#f87171",
+      "success": "#4ade80",
+      "warning": "#fbbf24",
+      "info": "#60a5fa",
+      "textOnPrimary": "#18181b",
+      "heading": "#f1f5f9",
+      "tableBorder": "#4a5565",
+      "codeSurface": "#000000",
+      "codeFunction": "#b392f0",
+      "codeParameter": "#79b8ff",
+      "codeString": "#9ecbff",
+      "codeNumber": "#79b8ff"
+    },
+    "focus": {
+      "ringColor": "#51c8b8"
+    },
+    "blocks": {
+      "prose": {
+        "inlineCodeBorderColor": "rgba(255, 255, 255, 0.1)",
+        "inlineCodeSurface": "rgba(255, 255, 255, 0.1)"
+      },
+      "sidebar": {
+        "currentInk": "#51c8b8",
+        "currentSurface": "rgba(167, 226, 216, 0.1)"
+      },
+      "breadcrumb": {
+        "currentInk": "#f3f4f6"
+      },
+      "table-of-contents": {
+        "ink": "#99a1af",
+        "currentInk": "#51c8b8",
+        "titleInk": "#ffffff"
+      },
+      "navbar": {
+        "logoInk": "#ffffff"
+      }
+    }
+  },
+  "knowledge": {
+    "purpose": "pwfabric.com: the documentation look",
+    "useCases": [
+      "The PWFabric documentation site"
+    ],
+    "composesWith": [],
+    "antiPatterns": [
+      "Any other app: it copies one site"
+    ]
+  }
+}

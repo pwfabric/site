@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "not-found",
+  "version": "1.0.0",
+  "kind": "surface",
+  "blocks": [
+    {
+      "id": "article",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "align": "center",
+        "justify": "center",
+        "padding": 0,
+        "keepRow": true,
+        "landmark": "main"
+      },
+      "style": {
+        "minHeight": "calc(100vh - 89px)"
+      },
+      "children": [
+        {
+          "id": "code",
+          "type": "heading",
+          "props": {
+            "text": "404",
+            "level": "h1"
+          },
+          "style": {
+            "fontSize": "24px",
+            "fontWeight": "500",
+            "lineHeight": "49px",
+            "margin": "0 20px 0 0",
+            "paddingRight": "23px",
+            "borderRight": "1px solid color-mix(in srgb, var(--pw-color-text) 30%, transparent)",
+            "flex": "0 0 auto",
+            "width": "auto"
+          }
+        },
+        {
+          "id": "message",
+          "type": "text",
+          "props": {
+            "content": "This page could not be found.",
+            "fontSize": 14,
+            "lineHeight": 3.5
+          },
+          "style": {
+            "flex": "0 0 auto",
+            "width": "auto"
+          }
+        }
+      ]
+    }
+  ]
+}

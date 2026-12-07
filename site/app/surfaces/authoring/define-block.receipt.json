@@ -1,0 +1,332 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "authoring-define-block",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "defineBlock()",
+  "description": "Author a custom block — a stable type, its props declared once in the manifest, a TypeScript props interface and a React component — and validate it with validateBlockDefinition().",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Authoring",
+                    "href": "/authoring"
+                  },
+                  {
+                    "label": "defineBlock()"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-button",
+              "props": {
+                "value": "# `defineBlock()`\n\n`defineBlock()` turns an options object into a frozen block definition. A\nblock has a stable `type`, a display `name`, the `props` it takes (the same\nlist its `manifest.json` declares in `definition.props`), optional\n`defaultProps` for a newly placed instance, and a React `component` that\nrenders it. The props' TypeScript type is an interface you write.\n\nA block's props are declared once, as data: each prop's name, default and\nshape. There is no schema in the block module and no validation library: the\nruntime reads the declarations itself, and a block that imports `zod` is\nrefused (see [Moving from a zod schema](#moving-from-a-zod-schema)).\n\n## Start from the CLI\n\nA block lives in a pack (or an app) folder. `pwf` writes both, so the\nmanifest and the component below start from a valid skeleton:\n\n```bash\npwf create --pack my-blocks --requires foundation-1.0.0.pwpack\ncd my-blocks\npwf add block data/pricing-card\n```\n\n[`pwf create --pack`](/cli#pwf-create---pack) writes an empty pack standing on\n[foundation](/packs); [`pwf add block`](/cli#pwf-add-block) writes\n`atoms/blocks/data/pricing-card/manifest.json` (no props yet, a `knowledge`\nskeleton) and a `component.tsx` that renders from its props. Declare each prop\nin the manifest, read it in the component, then `pwf validate` and `pwf pack`.\nThe rest of this page is what goes into those two files.\n\n```json\n{\n  \"id\": \"data.pricing-card\",\n  \"kind\": \"block\",\n  \"version\": \"1.0.0\",\n  \"name\": \"Pricing Card\",\n  \"state\": \"stable\",\n  \"definition\": {\n    \"props\": [\n      { \"name\": \"title\", \"type\": \"string\", \"default\": \"Basic\", \"jsonSchema\": { \"type\": \"string\" }, \"copy\": true },\n      { \"name\": \"price\", \"type\": \"number\", \"default\": 9.99, \"jsonSchema\": { \"type\": \"number\", \"minimum\": 0 } },\n      { \"name\": \"currency\", \"type\": \"string\", \"default\": \"USD\", \"jsonSchema\": { \"type\": \"string\", \"minLength\": 3, \"maxLength\": 3 } },\n      { \"name\": \"features\", \"type\": \"string[]\", \"default\": [], \"jsonSchema\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } }, \"copy\": true },\n      { \"name\": \"highlighted\", \"type\": \"boolean\", \"default\": false, \"jsonSchema\": { \"type\": \"boolean\" } }\n    ],\n    \"defaultProps\": { \"title\": \"Basic\", \"price\": 9.99, \"features\": [\"Feature 1\", \"Feature 2\"] },\n    \"canHaveChildren\": false\n  }\n}\n```\n\n```tsx\nimport { defineBlock } from '@pwfabric/authoring'\n\ninterface PricingCardProps extends Record<string, unknown> {\n  readonly title: string\n  readonly price: number\n  readonly currency: string\n  readonly features: readonly string[]\n  readonly highlighted: boolean\n}\n\nexport const PricingCard = defineBlock<PricingCardProps>({\n  type: 'pricing-card',\n  name: 'Pricing Card',\n  category: 'data',\n  icon: '💳',\n  props: [\n    { name: 'title', default: 'Basic', jsonSchema: { type: 'string' }, copy: true },\n    { name: 'price', default: 9.99, jsonSchema: { type: 'number', minimum: 0 } },\n    { name: 'currency', default: 'USD', jsonSchema: { type: 'string', minLength: 3, maxLength: 3 } },\n    { name: 'features', default: [], jsonSchema: { type: 'array', items: { type: 'string' } }, copy: true },\n    { name: 'highlighted', default: false, jsonSchema: { type: 'boolean' } },\n  ],\n  defaultProps: { title: 'Basic', price: 9.99, features: ['Feature 1', 'Feature 2'] },\n  component: ({ props }) => (\n    <div className={props.highlighted ? 'border-2 border-primary' : 'border'}>\n      <h3>{props.title}</h3>\n      <p>{props.currency} {props.price}</p>\n      <ul>{props.features.map((f, i) => <li key={i}>{f}</li>)}</ul>\n    </div>\n  ),\n})\n```\n\nIn a pwpack the manifest is what the host reads: `pwf build` copies its\n`definition.props` into the app's `blocks/manifest.json`, and the renderer\napplies them before the bundle renders. The `props` you pass to\n`defineBlock()` are the same list, for a registry that renders the block in\nyour own React tree (see [Rendering a block locally](/authoring#rendering-a-block-locally)).\nThe component reads `props.currency` and gets `'USD'` when the placed block\nleft it out; it needs no `?? 'USD'` of its own.\n\n## Signature\n\n```ts\nfunction defineBlock<TProps extends Record<string, unknown> = Record<string, unknown>>(\n  options: CustomBlockOptions<TProps>\n): CustomBlockDefinition<TProps>\n```\n\nThe result is `Object.freeze`d. `TProps` is the TypeScript view of the props,\nwritten by you: the component's `props` is `TProps`, and `defaultProps` is\n`Partial<TProps>`. Nothing infers it from the declarations and nothing checks\nit at run time; the declarations are what the runtime applies. An `interface`\nmust extend `Record<string, unknown>` to satisfy the constraint (a `type`\nalias satisfies it as is). A prop with a declared default can be typed as\nrequired, since the component always receives it.\n\nSource: `packages/authoring/src/define-block.ts` (`defineBlock`),\n`packages/authoring/src/types.ts` (`CustomBlockOptions`, `CustomBlockDefinition`).\n\n## Options\n\nThe TypeScript type requires three fields: `type`, `name`, `component`. At\nrun time only `type` is enforced by throwing; the others degrade so that one\nmalformed block cannot blank a page. The rejection of a bad `name` is the\ngate's job, see [Validating a definition](#validating-a-definition).\n\n| Field | Type | Run-time behaviour |\n|---|---|---|\n| `type` | `string` | **Throws** unless a string of 2–50 characters matching `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`, and not one of the reserved first-party types below |\n| `name` | `string` | Coerced to `type` with a warning unless a string of 1–100 characters |\n| `component` | `(props) => ReactNode` | Missing → a visible dashed placeholder reading `Block \"<type>\" has no component` |\n| `props` | `readonly BlockPropDescriptor[]` | The declared props (see [Props](#props)). Missing → `[]`: props pass to the component as written |\n| `defaultProps` | `Partial<TProps>` | The props a **new** instance starts with when an editor places the block. Missing → `{}`. A value that does not fit its declaration is warned, never thrown |\n\n`defaultProps` is not a second set of defaults: a prop missing from a placed\nblock takes its declared `default`, whatever `defaultProps` says. Use it for\nstarting content (a sample title, two sample features), not for fallbacks.\n\nReserved types (the first-party names `defineBlock` refuses): `container`,\n`grid`, `text`, `heading`, `button`, `image`, `form`, `input`, `link`,\n`icon`, `badge`, `code`, `divider`, `list`, `table`, `avatar`, `tooltip`,\n`accordion`, `tabs`, `dropdown`, `modal`.\n\n### Optional fields\n\n| Field | Type | Default | Meaning |\n|---|---|---|---|\n| `category` | `BlockCategory` | `'content'` | Grouping label. The union is `layout` · `panel` · `text` · `data` · `control` · `media` · `form` · `feedback` · `overlay` · `container` · `integration`; the fallback `'content'` is not one of them, so pass a category explicitly |\n| `icon` | `string` | `'◆'` | Glyph shown in pickers and outlines |\n| `canHaveChildren` | `boolean` | `false` | Whether the block accepts nested blocks |\n| `allowedChildren` | `readonly string[]` | any | Child `type`s permitted when `canHaveChildren` is true; enforced by `validateBlock` |\n| `allowedParents` | `readonly string[]` | any | Parent `type`s this block may sit in; carried on the definition, not checked by this package |\n| `traits` | `readonly string[]` | — | Open trait vocabulary the block declares (kebab-case) |\n| `allowedChildTraits` | `readonly string[]` | — | A child passes if it carries any of these traits; containers only |\n| `maxInstances` | `number` | unlimited | Per-surface instance cap; carried on the definition |\n\nSource: `packages/authoring/src/define-block.ts`\n(`validateBlockType`, `coerceBlockName`, `warnOnPropsMismatch`, `placeholderComponent`),\n`packages/authoring/src/types.ts` (`CustomBlockOptions`),\n`packages/core/src/blocks/types.ts` (`BlockCategory`).\n\n## Props\n\nEach entry of `props` (and of the manifest's `definition.props`) is a\n`BlockPropDescriptor`:\n\n| Field | Type | Meaning |\n|---|---|---|\n| `name` | `string` | The prop's name |\n| `type` | `string?` | For people: the type as TypeScript would write it (`\"sm\" \\| \"md\"`). No check reads it |\n| `default` | `unknown?` | The value the block gets when the placed block does not set the prop. Wins over `jsonSchema.default` |\n| `required` | `boolean?` | `true`: a placed block must set it (there is no default to fall back on) |\n| `jsonSchema` | `PropShape?` | The prop's shape, in the JSON-Schema subset below. Absent: any value, unchecked |\n| `bindable` | `boolean?` | `false`: the prop takes a literal only, and a `{{…}}` in it renders as written. Absent means bindable |\n| `copy` | `boolean?` | `true`: the prop is words a visitor reads, the app's to write in its own language |\n| `description` | `string?` | For people and tools |\n\nA shape (`PropShape`) reads these JSON-Schema keywords and no others:\n\n| Applies to | Keywords |\n|---|---|\n| any value | `type` (one JSON type or a list: `string`, `number`, `integer`, `boolean`, `object`, `array`, `null`), `enum`, `const`, `default`, `anyOf`, `oneOf` |\n| numbers | `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum` |\n| strings | `minLength`, `maxLength`, `pattern` (a `u`-flag RegExp), `format` (`email`, `uri`, `url`, `uuid`, `date`, `date-time`, `color`; another format is not checked) |\n| arrays | `items` (the shape of every item), `minItems`, `maxItems` |\n| objects | `properties`, `required`, `additionalProperties` (`false`, or the shape of every other member) |\n| people and tools | `description`, `title`, `examples` (not checked) |\n\n`pwf validate` warns (`BLOCK_PROP_DECLARATION`) on a keyword outside this\nlist, a `type` that is not a JSON type, a `pattern` that is not a valid\nRegExp, or a default that does not fit its own shape.\n\n### What the runtime does with them\n\nBefore a block renders, the renderer applies its declarations\n(`applyBlockProps`):\n\n- a missing prop gets its default (`default`, else `jsonSchema.default`); a\n  missing member of an object prop, or of an array item, gets the default its\n  own shape declares;\n- a value of the wrong JSON type is coerced where that loses nothing: `\"24\"`\n  → `24`, `\"true\"` → `true`, `24` → `\"24\"`;\n- a value that still does not fit its shape is kept as written (coerced as\n  far as it goes) and reported under `pwf dev`, never replaced by the default;\n- a `null` where the shape takes no `null` counts as missing;\n- a prop the declarations do not name passes through untouched.\n\nIt never throws. A prop that does not fit is a developer warning, printed\nonce per block type, prop and problem when the page runs under `pwf dev`;\na visitor sees nothing. Receipts are judged earlier: `pwf validate` and\n`pwf build` check every placed block against its manifest and warn on an\nundeclared prop (`BLOCK_PROP_UNKNOWN`), the wrong JSON type\n(`BLOCK_PROP_TYPE`), a value outside its `enum` (`BLOCK_PROP_ENUM`), a value\nthat breaks the rest of its shape (`BLOCK_PROP_SHAPE`), and a `{{…}}` in a\nprop declared `bindable: false` (`BLOCK_PROP_NOT_BINDABLE`).\n\n### A block the app gives the renderer\n\nThe declarations are applied the same way wherever the block's code comes\nfrom. A block's definition is its descriptor: the `blocks/manifest.json` entry\n(`DynamicBlockDescriptor`) whose `definition` is the manifest's. Its code is\neither **loaded** from the descriptor's `moduleUrl`, or **given**: an app that\nbundles its blocks passes them to the renderer as `components`, by block type.\nA given component is drawn as given (its module is not loaded) and gets its\nprops exactly as a loaded one does: defaults, coercion and `bindable: false`\nall come from the descriptor.\n\nSo an app that bundles its blocks passes both: the descriptors through\n`DynamicArtifactProvider` (or the `dynamicBlocks` option of\n`@pwfabric/embed`) and the code as `components`.\n\n```tsx\nimport { BlockSurfaceRenderer, DynamicArtifactProvider } from '@pwfabric/runtime'\nimport descriptors from './build/blocks/manifest.json'\nimport { NavbarBlock } from './blocks/navbar/component'\n\nexport function Page({ surface }) {\n  return (\n    <DynamicArtifactProvider dynamicBlocks={descriptors}>\n      <BlockSurfaceRenderer surface={surface} components={{ navbar: NavbarBlock }} />\n    </DynamicArtifactProvider>\n  )\n}\n```\n\nThe app does not apply a block's props itself: wrapping a component in\n`applyBlockProps` is not needed. Of a descriptor whose block is given, the\nrenderer reads `blockType` and `definition` only. A block type with no\ndescriptor has no declarations and gets its props as written.\n\nSource: `packages/contracts/src/fabric/block-prop.ts`\n(`BlockPropDescriptor`, `PropShape`, `applyBlockProps`, `checkPropValue`, `propShapeProblems`),\n`packages/runtime/src/render/block-props.ts` (`blockPropsForRender`),\n`packages/runtime/src/render/renderer.tsx` (`renderBlock`),\n`packages/cli/src/commands/validate.ts`.\n\n## The component\n\nYour component receives one object:\n\n| Prop | Type | Meaning |\n|---|---|---|\n| `props` | `TProps` | The placed block's props with the declarations applied: defaults filled in, values coerced, a value that does not fit kept as written |\n| `blockId` | `string` | The instance id |\n| `children` | `ReactNode?` | Rendered nested blocks, for container blocks |\n| `context` | `CustomBlockContext?` | `theme` (`'light'` or `'dark'`), `viewport` (a breakpoint name), `appHref(path)` (an app page's address in the host's router form), and an optional `onEvent` |\n\n`context` is a narrowed view of the renderer's block context: capabilities,\nthe image adapter and the base path are platform internals and are not passed\nthrough.\n\n```tsx\ninterface FeatureGridProps extends Record<string, unknown> {\n  readonly columns: number\n}\n\ndefineBlock<FeatureGridProps>({\n  type: 'feature-grid',\n  name: 'Feature Grid',\n  category: 'layout',\n  canHaveChildren: true,\n  allowedChildren: ['feature-card', 'text', 'heading'],\n  props: [{ name: 'columns', default: 3, jsonSchema: { type: 'integer', minimum: 1, maximum: 6 } }],\n  component: ({ props, children, context }) => (\n    <div data-theme={context?.theme} style={{ display: 'grid', gridTemplateColumns: `repeat(${props.columns}, 1fr)` }}>\n      {children}\n    </div>\n  ),\n})\n```\n\nA placed block with `columns: \"4\"` renders with `4`; one with `columns: 9`\nkeeps `9`, and `pwf dev` prints why (`pwf validate` reports it as `BLOCK_PROP_SHAPE`).\n\nSource: `packages/authoring/src/types.ts`\n(`CustomBlockComponentProps`, `CustomBlockContext`),\n`packages/authoring/src/registry.ts` (`createBlockComponentWrapper`).\n\n### Where the block sits\n\nThe renderer draws each placed block inside a wrapper (`data-block-wrapper`),\nand the layout keys of the block's `style` (margins, `maxWidth`, the flex and\ngrid item keys, `position`, `zIndex`, `alignSelf`) go to that wrapper, which\nis the item of the parent's grid or flex row (the\n[specification](https://github.com/pwfabric/spec), receipt §2). Everything\nelse in `style` goes to the component's root. Two consequences:\n\n- To make a block fill its cell (cards of equal height in a row), give it\n  `\"style\": { \"height\": \"100%\" }`, and let the component's root take the\n  height: a root that sets its own height ignores it.\n- `alignSelf` moves the cell within its parent, not the block within the\n  cell: `alignSelf: \"stretch\"` on a card that does not fill its cell changes\n  nothing; `height: \"100%\"` does.\n\n## Validating a definition\n\n`validateBlockDefinition()` is the single place the field policy lives. It is\nmeant for a publish or install gate (a host's gate calls it; the engine itself\ndoes not). It reports, it never throws.\n\n```ts\nimport { validateBlockDefinition } from '@pwfabric/authoring'\n\nconst issues = validateBlockDefinition({ type: 'pricing-card', name: 'Pricing Card' })\n// [] when clean\n\nfor (const issue of issues) {\n  console.log(issue.severity, issue.field, issue.code, issue.message)\n}\n```\n\n| `field` | `code` | `severity` | When |\n|---|---|---|---|\n| `type` | `BLOCK_TYPE_NOT_STRING` | `error` | not a string |\n| `type` | `BLOCK_TYPE_LENGTH` | `error` | outside 2–50 characters |\n| `type` | `BLOCK_TYPE_FORMAT` | `error` | not kebab-case |\n| `name` | `BLOCK_NAME_INVALID` | `warning` | not a string of 1–100 characters; falls back to `type` |\n\nAn `error` is an identity problem and a gate rejects it; a `warning` is\ncosmetic and passes. The reserved-type list is checked by `defineBlock()`\nitself (it throws), not by this function.\n\nSource: `packages/authoring/src/define-block.ts`\n(`validateBlockDefinition`, `BlockDefinitionIssue`).\n\n## Validating instances\n\nOnce you have a definition, the validation helpers check blocks against its\ndeclared props.\n\n```ts\nimport { validateBlock, validateBlockTree, formatValidationErrors } from '@pwfabric/authoring'\nimport { DEFAULT_BLOCK_LAYOUT } from '@pwfabric/contracts'\n\nconst result = validateBlock(\n  { id: 'b1', type: 'pricing-card', props: { title: 'Pro', price: 'free', features: [] }, layout: DEFAULT_BLOCK_LAYOUT },\n  PricingCard,\n)\n// result.valid === false\n// result.errors → [{ code: 'VALIDATION_ERROR', path: 'price', message: 'price: expected number, got string \"free\"' }]\nconsole.log(formatValidationErrors(result.errors))\n```\n\n`validateBlock` returns `{ valid, block?, errors }`. It checks values as\nwritten, without the runtime's coercion, so `price: \"24\"` is reported here\neven though it would render as `24`. On success `block` carries the props\nwith the declared defaults applied. Error codes: `TYPE_MISMATCH`,\n`VALIDATION_ERROR` (one per problem, with `path`; a `required` prop with no\ndefault that is missing reads `is required`), `CHILDREN_NOT_ALLOWED`,\n`INVALID_CHILD_TYPE` (path `children.<childId>`). `validateBlockTree(blocks,\nregistry)` walks nested children and returns a flat error list with paths\nlike `blocks[0].children[2].price`; a block type the registry does not know is\nskipped, since it may be first-party.\n\n`validateProps(props, descriptors)` checks a props object against a list of\ndeclarations directly, and `validatePropsWithDefaults(props, descriptors)`\nreturns the props the block would render with (it never fails).\n\n`createBlockInstance(definition, id, props?, children?)` is the constructive\ncounterpart: it merges `props` over `defaultProps`, checks the result against\nthe declarations, applies them, and **throws** on a value that does not fit or\non children given to a block whose `canHaveChildren` is false.\n\nSource: `packages/authoring/src/validation.ts`,\n`packages/authoring/src/define-block.ts` (`createBlockInstance`).\n\n## Moving from a zod schema\n\nBefore 3.0 a block declared its props twice: a zod `schema` in the block\nmodule and the descriptors of its manifest. 3.0 keeps the manifest only.\nA block source that imports `zod` is an error in `pwf validate`\n(`BLOCK_IMPORTS_ZOD`) and in `pwf build` (the compiler's `ZOD_IMPORT`).\n\n```bash\npwf migrate blocks ./my-pack --check   # report only; exit 1 when a manifest would change\npwf migrate blocks ./my-pack           # write the merged definition.props\n```\n\nFor each block folder (a `manifest.json` of kind `block` beside its entry),\nthe command reads the zod schema (the definition's `schema`, or an exported\n`*PropsSchema`) and the manifest's `definition.props`, reports every\ndisagreement (`only-in-schema`, `only-in-manifest`, `type`, `default`,\n`enum`, `required`, `unrepresentable`) and writes the merged list: shape,\ndefault and required from the schema, which is what rendered until now;\n`bindable`, `copy`, `description` and the `type` string from the manifest.\n`--json` prints the raw result per block. Only the block module's top-level\ncode runs; React and the engine are inert stand-ins.\n\nThen, in each block: delete the `zod` import and the schema, replace\n`schema` with `props` (the same list as the manifest) and a `TProps`\ninterface, drop any `?? fallback` the declared defaults now cover, and run\n`pwf validate`.\n\nSource: `packages/cli/src/commands/migrate.ts`,\n`packages/cli/src/commands/lib/migrate-blocks.ts`.\n\n## Shipping the block\n\nA block leaves your machine as pwpack source — `atoms/blocks/<category>/<name>/component.tsx`\nwith a `manifest.json` beside it — and arrives on a page as a hash-pinned ES\nmodule listed in the app's `blocks/manifest.json`. Both shapes are in\n[How a block reaches a page](/authoring#how-a-block-reaches-a-page).\n\n## See also\n\n- [`defineFactory()`](/authoring/define-factory) — generate a block tree from typed configuration\n- [`defineCapability()`](/authoring/define-capability) — declare a behaviour with a typed contract\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed",
+                "size": "md"
+              },
+              "style": {
+                "borderRadius": "6px",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# `defineBlock()`\n\n`defineBlock()` turns an options object into a frozen block definition. A\nblock has a stable `type`, a display `name`, the `props` it takes (the same\nlist its `manifest.json` declares in `definition.props`), optional\n`defaultProps` for a newly placed instance, and a React `component` that\nrenders it. The props’ TypeScript type is an interface you write.\n\nA block’s props are declared once, as data: each prop’s name, default and\nshape. There is no schema in the block module and no validation library: the\nruntime reads the declarations itself, and a block that imports `zod` is\nrefused (see [Moving from a zod schema](#moving-from-a-zod-schema)).\n\n## Start from the CLI\n\nA block lives in a pack (or an app) folder. `pwf` writes both, so the\nmanifest and the component below start from a valid skeleton:\n\n```bash\npwf create --pack my-blocks --requires foundation-1.0.0.pwpack\ncd my-blocks\npwf add block data/pricing-card\n```\n\n[`pwf create --pack`](/cli#pwf-create---pack) writes an empty pack standing on\n[foundation](/packs); [`pwf add block`](/cli#pwf-add-block) writes\n`atoms/blocks/data/pricing-card/manifest.json` (no props yet, a `knowledge`\nskeleton) and a `component.tsx` that renders from its props. Declare each prop\nin the manifest, read it in the component, then `pwf validate` and `pwf pack`.\nThe rest of this page is what goes into those two files.\n\n```json\n{\n  \"id\": \"data.pricing-card\",\n  \"kind\": \"block\",\n  \"version\": \"1.0.0\",\n  \"name\": \"Pricing Card\",\n  \"state\": \"stable\",\n  \"definition\": {\n    \"props\": [\n      { \"name\": \"title\", \"type\": \"string\", \"default\": \"Basic\", \"jsonSchema\": { \"type\": \"string\" }, \"copy\": true },\n      { \"name\": \"price\", \"type\": \"number\", \"default\": 9.99, \"jsonSchema\": { \"type\": \"number\", \"minimum\": 0 } },\n      { \"name\": \"currency\", \"type\": \"string\", \"default\": \"USD\", \"jsonSchema\": { \"type\": \"string\", \"minLength\": 3, \"maxLength\": 3 } },\n      { \"name\": \"features\", \"type\": \"string[]\", \"default\": [], \"jsonSchema\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } }, \"copy\": true },\n      { \"name\": \"highlighted\", \"type\": \"boolean\", \"default\": false, \"jsonSchema\": { \"type\": \"boolean\" } }\n    ],\n    \"defaultProps\": { \"title\": \"Basic\", \"price\": 9.99, \"features\": [\"Feature 1\", \"Feature 2\"] },\n    \"canHaveChildren\": false\n  }\n}\n```\n\n```tsx\nimport { defineBlock } from '@pwfabric/authoring'\n\ninterface PricingCardProps extends Record<string, unknown> {\n  readonly title: string\n  readonly price: number\n  readonly currency: string\n  readonly features: readonly string[]\n  readonly highlighted: boolean\n}\n\nexport const PricingCard = defineBlock<PricingCardProps>({\n  type: 'pricing-card',\n  name: 'Pricing Card',\n  category: 'data',\n  icon: '💳',\n  props: [\n    { name: 'title', default: 'Basic', jsonSchema: { type: 'string' }, copy: true },\n    { name: 'price', default: 9.99, jsonSchema: { type: 'number', minimum: 0 } },\n    { name: 'currency', default: 'USD', jsonSchema: { type: 'string', minLength: 3, maxLength: 3 } },\n    { name: 'features', default: [], jsonSchema: { type: 'array', items: { type: 'string' } }, copy: true },\n    { name: 'highlighted', default: false, jsonSchema: { type: 'boolean' } },\n  ],\n  defaultProps: { title: 'Basic', price: 9.99, features: ['Feature 1', 'Feature 2'] },\n  component: ({ props }) => (\n    <div className={props.highlighted ? 'border-2 border-primary' : 'border'}>\n      <h3>{props.title}</h3>\n      <p>{props.currency} {props.price}</p>\n      <ul>{props.features.map((f, i) => <li key={i}>{f}</li>)}</ul>\n    </div>\n  ),\n})\n```\n\nIn a pwpack the manifest is what the host reads: `pwf build` copies its\n`definition.props` into the app’s `blocks/manifest.json`, and the renderer\napplies them before the bundle renders. The `props` you pass to\n`defineBlock()` are the same list, for a registry that renders the block in\nyour own React tree (see [Rendering a block locally](/authoring#rendering-a-block-locally)).\nThe component reads `props.currency` and gets `'USD'` when the placed block\nleft it out; it needs no `?? 'USD'` of its own.\n\n## Signature\n\n```ts\nfunction defineBlock<TProps extends Record<string, unknown> = Record<string, unknown>>(\n  options: CustomBlockOptions<TProps>\n): CustomBlockDefinition<TProps>\n```\n\nThe result is `Object.freeze`d. `TProps` is the TypeScript view of the props,\nwritten by you: the component’s `props` is `TProps`, and `defaultProps` is\n`Partial<TProps>`. Nothing infers it from the declarations and nothing checks\nit at run time; the declarations are what the runtime applies. An `interface`\nmust extend `Record<string, unknown>` to satisfy the constraint (a `type`\nalias satisfies it as is). A prop with a declared default can be typed as\nrequired, since the component always receives it.\n\nSource: `packages/authoring/src/define-block.ts` (`defineBlock`),\n`packages/authoring/src/types.ts` (`CustomBlockOptions`, `CustomBlockDefinition`).\n\n## Options\n\nThe TypeScript type requires three fields: `type`, `name`, `component`. At\nrun time only `type` is enforced by throwing; the others degrade so that one\nmalformed block cannot blank a page. The rejection of a bad `name` is the\ngate’s job, see [Validating a definition](#validating-a-definition).\n\n| Field | Type | Run-time behaviour |\n|---|---|---|\n| `type` | `string` | **Throws** unless a string of 2–50 characters matching `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`, and not one of the reserved first-party types below |\n| `name` | `string` | Coerced to `type` with a warning unless a string of 1–100 characters |\n| `component` | `(props) => ReactNode` | Missing → a visible dashed placeholder reading `Block \"<type>\" has no component` |\n| `props` | `readonly BlockPropDescriptor[]` | The declared props (see [Props](#props)). Missing → `[]`: props pass to the component as written |\n| `defaultProps` | `Partial<TProps>` | The props a **new** instance starts with when an editor places the block. Missing → `{}`. A value that does not fit its declaration is warned, never thrown |\n\n`defaultProps` is not a second set of defaults: a prop missing from a placed\nblock takes its declared `default`, whatever `defaultProps` says. Use it for\nstarting content (a sample title, two sample features), not for fallbacks.\n\nReserved types (the first-party names `defineBlock` refuses): `container`,\n`grid`, `text`, `heading`, `button`, `image`, `form`, `input`, `link`,\n`icon`, `badge`, `code`, `divider`, `list`, `table`, `avatar`, `tooltip`,\n`accordion`, `tabs`, `dropdown`, `modal`.\n\n### Optional fields\n\n| Field | Type | Default | Meaning |\n|---|---|---|---|\n| `category` | `BlockCategory` | `'content'` | Grouping label. The union is `layout` · `panel` · `text` · `data` · `control` · `media` · `form` · `feedback` · `overlay` · `container` · `integration`; the fallback `'content'` is not one of them, so pass a category explicitly |\n| `icon` | `string` | `'◆'` | Glyph shown in pickers and outlines |\n| `canHaveChildren` | `boolean` | `false` | Whether the block accepts nested blocks |\n| `allowedChildren` | `readonly string[]` | any | Child `type`s permitted when `canHaveChildren` is true; enforced by `validateBlock` |\n| `allowedParents` | `readonly string[]` | any | Parent `type`s this block may sit in; carried on the definition, not checked by this package |\n| `traits` | `readonly string[]` | — | Open trait vocabulary the block declares (kebab-case) |\n| `allowedChildTraits` | `readonly string[]` | — | A child passes if it carries any of these traits; containers only |\n| `maxInstances` | `number` | unlimited | Per-surface instance cap; carried on the definition |\n\nSource: `packages/authoring/src/define-block.ts`\n(`validateBlockType`, `coerceBlockName`, `warnOnPropsMismatch`, `placeholderComponent`),\n`packages/authoring/src/types.ts` (`CustomBlockOptions`),\n`packages/core/src/blocks/types.ts` (`BlockCategory`).\n\n## Props\n\nEach entry of `props` (and of the manifest’s `definition.props`) is a\n`BlockPropDescriptor`:\n\n| Field | Type | Meaning |\n|---|---|---|\n| `name` | `string` | The prop’s name |\n| `type` | `string?` | For people: the type as TypeScript would write it (`\"sm\" \\| \"md\"`). No check reads it |\n| `default` | `unknown?` | The value the block gets when the placed block does not set the prop. Wins over `jsonSchema.default` |\n| `required` | `boolean?` | `true`: a placed block must set it (there is no default to fall back on) |\n| `jsonSchema` | `PropShape?` | The prop’s shape, in the JSON-Schema subset below. Absent: any value, unchecked |\n| `bindable` | `boolean?` | `false`: the prop takes a literal only, and a `{{…}}` in it renders as written. Absent means bindable |\n| `copy` | `boolean?` | `true`: the prop is words a visitor reads, the app’s to write in its own language |\n| `description` | `string?` | For people and tools |\n\nA shape (`PropShape`) reads these JSON-Schema keywords and no others:\n\n| Applies to | Keywords |\n|---|---|\n| any value | `type` (one JSON type or a list: `string`, `number`, `integer`, `boolean`, `object`, `array`, `null`), `enum`, `const`, `default`, `anyOf`, `oneOf` |\n| numbers | `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum` |\n| strings | `minLength`, `maxLength`, `pattern` (a `u`-flag RegExp), `format` (`email`, `uri`, `url`, `uuid`, `date`, `date-time`, `color`; another format is not checked) |\n| arrays | `items` (the shape of every item), `minItems`, `maxItems` |\n| objects | `properties`, `required`, `additionalProperties` (`false`, or the shape of every other member) |\n| people and tools | `description`, `title`, `examples` (not checked) |\n\n`pwf validate` warns (`BLOCK_PROP_DECLARATION`) on a keyword outside this\nlist, a `type` that is not a JSON type, a `pattern` that is not a valid\nRegExp, or a default that does not fit its own shape.\n\n### What the runtime does with them\n\nBefore a block renders, the renderer applies its declarations\n(`applyBlockProps`):\n\n- a missing prop gets its default (`default`, else `jsonSchema.default`); a\n  missing member of an object prop, or of an array item, gets the default its\n  own shape declares;\n- a value of the wrong JSON type is coerced where that loses nothing: `\"24\"`\n  → `24`, `\"true\"` → `true`, `24` → `\"24\"`;\n- a value that still does not fit its shape is kept as written (coerced as\n  far as it goes) and reported under `pwf dev`, never replaced by the default;\n- a `null` where the shape takes no `null` counts as missing;\n- a prop the declarations do not name passes through untouched.\n\nIt never throws. A prop that does not fit is a developer warning, printed\nonce per block type, prop and problem when the page runs under `pwf dev`;\na visitor sees nothing. Receipts are judged earlier: `pwf validate` and\n`pwf build` check every placed block against its manifest and warn on an\nundeclared prop (`BLOCK_PROP_UNKNOWN`), the wrong JSON type\n(`BLOCK_PROP_TYPE`), a value outside its `enum` (`BLOCK_PROP_ENUM`), a value\nthat breaks the rest of its shape (`BLOCK_PROP_SHAPE`), and a `{{…}}` in a\nprop declared `bindable: false` (`BLOCK_PROP_NOT_BINDABLE`).\n\n### A block the app gives the renderer\n\nThe declarations are applied the same way wherever the block’s code comes\nfrom. A block’s definition is its descriptor: the `blocks/manifest.json` entry\n(`DynamicBlockDescriptor`) whose `definition` is the manifest’s. Its code is\neither **loaded** from the descriptor’s `moduleUrl`, or **given**: an app that\nbundles its blocks passes them to the renderer as `components`, by block type.\nA given component is drawn as given (its module is not loaded) and gets its\nprops exactly as a loaded one does: defaults, coercion and `bindable: false`\nall come from the descriptor.\n\nSo an app that bundles its blocks passes both: the descriptors through\n`DynamicArtifactProvider` (or the `dynamicBlocks` option of\n`@pwfabric/embed`) and the code as `components`.\n\n```tsx\nimport { BlockSurfaceRenderer, DynamicArtifactProvider } from '@pwfabric/runtime'\nimport descriptors from './build/blocks/manifest.json'\nimport { NavbarBlock } from './blocks/navbar/component'\n\nexport function Page({ surface }) {\n  return (\n    <DynamicArtifactProvider dynamicBlocks={descriptors}>\n      <BlockSurfaceRenderer surface={surface} components={{ navbar: NavbarBlock }} />\n    </DynamicArtifactProvider>\n  )\n}\n```\n\nThe app does not apply a block’s props itself: wrapping a component in\n`applyBlockProps` is not needed. Of a descriptor whose block is given, the\nrenderer reads `blockType` and `definition` only. A block type with no\ndescriptor has no declarations and gets its props as written.\n\nSource: `packages/contracts/src/fabric/block-prop.ts`\n(`BlockPropDescriptor`, `PropShape`, `applyBlockProps`, `checkPropValue`, `propShapeProblems`),\n`packages/runtime/src/render/block-props.ts` (`blockPropsForRender`),\n`packages/runtime/src/render/renderer.tsx` (`renderBlock`),\n`packages/cli/src/commands/validate.ts`.\n\n## The component\n\nYour component receives one object:\n\n| Prop | Type | Meaning |\n|---|---|---|\n| `props` | `TProps` | The placed block’s props with the declarations applied: defaults filled in, values coerced, a value that does not fit kept as written |\n| `blockId` | `string` | The instance id |\n| `children` | `ReactNode?` | Rendered nested blocks, for container blocks |\n| `context` | `CustomBlockContext?` | `theme` (`'light'` or `'dark'`), `viewport` (a breakpoint name), `appHref(path)` (an app page’s address in the host’s router form), and an optional `onEvent` |\n\n`context` is a narrowed view of the renderer’s block context: capabilities,\nthe image adapter and the base path are platform internals and are not passed\nthrough.\n\n```tsx\ninterface FeatureGridProps extends Record<string, unknown> {\n  readonly columns: number\n}\n\ndefineBlock<FeatureGridProps>({\n  type: 'feature-grid',\n  name: 'Feature Grid',\n  category: 'layout',\n  canHaveChildren: true,\n  allowedChildren: ['feature-card', 'text', 'heading'],\n  props: [{ name: 'columns', default: 3, jsonSchema: { type: 'integer', minimum: 1, maximum: 6 } }],\n  component: ({ props, children, context }) => (\n    <div data-theme={context?.theme} style={{ display: 'grid', gridTemplateColumns: `repeat(${props.columns}, 1fr)` }}>\n      {children}\n    </div>\n  ),\n})\n```\n\nA placed block with `columns: \"4\"` renders with `4`; one with `columns: 9`\nkeeps `9`, and `pwf dev` prints why (`pwf validate` reports it as `BLOCK_PROP_SHAPE`).\n\nSource: `packages/authoring/src/types.ts`\n(`CustomBlockComponentProps`, `CustomBlockContext`),\n`packages/authoring/src/registry.ts` (`createBlockComponentWrapper`).\n\n### Where the block sits\n\nThe renderer draws each placed block inside a wrapper (`data-block-wrapper`),\nand the layout keys of the block’s `style` (margins, `maxWidth`, the flex and\ngrid item keys, `position`, `zIndex`, `alignSelf`) go to that wrapper, which\nis the item of the parent’s grid or flex row (the\n[specification](https://github.com/pwfabric/spec), receipt §2). Everything\nelse in `style` goes to the component’s root. Two consequences:\n\n- To make a block fill its cell (cards of equal height in a row), give it\n  `\"style\": { \"height\": \"100%\" }`, and let the component’s root take the\n  height: a root that sets its own height ignores it.\n- `alignSelf` moves the cell within its parent, not the block within the\n  cell: `alignSelf: \"stretch\"` on a card that does not fill its cell changes\n  nothing; `height: \"100%\"` does.\n\n## Validating a definition\n\n`validateBlockDefinition()` is the single place the field policy lives. It is\nmeant for a publish or install gate (a host’s gate calls it; the engine itself\ndoes not). It reports, it never throws.\n\n```ts\nimport { validateBlockDefinition } from '@pwfabric/authoring'\n\nconst issues = validateBlockDefinition({ type: 'pricing-card', name: 'Pricing Card' })\n// [] when clean\n\nfor (const issue of issues) {\n  console.log(issue.severity, issue.field, issue.code, issue.message)\n}\n```\n\n| `field` | `code` | `severity` | When |\n|---|---|---|---|\n| `type` | `BLOCK_TYPE_NOT_STRING` | `error` | not a string |\n| `type` | `BLOCK_TYPE_LENGTH` | `error` | outside 2–50 characters |\n| `type` | `BLOCK_TYPE_FORMAT` | `error` | not kebab-case |\n| `name` | `BLOCK_NAME_INVALID` | `warning` | not a string of 1–100 characters; falls back to `type` |\n\nAn `error` is an identity problem and a gate rejects it; a `warning` is\ncosmetic and passes. The reserved-type list is checked by `defineBlock()`\nitself (it throws), not by this function.\n\nSource: `packages/authoring/src/define-block.ts`\n(`validateBlockDefinition`, `BlockDefinitionIssue`).\n\n## Validating instances\n\nOnce you have a definition, the validation helpers check blocks against its\ndeclared props.\n\n```ts\nimport { validateBlock, validateBlockTree, formatValidationErrors } from '@pwfabric/authoring'\nimport { DEFAULT_BLOCK_LAYOUT } from '@pwfabric/contracts'\n\nconst result = validateBlock(\n  { id: 'b1', type: 'pricing-card', props: { title: 'Pro', price: 'free', features: [] }, layout: DEFAULT_BLOCK_LAYOUT },\n  PricingCard,\n)\n// result.valid === false\n// result.errors → [{ code: 'VALIDATION_ERROR', path: 'price', message: 'price: expected number, got string \"free\"' }]\nconsole.log(formatValidationErrors(result.errors))\n```\n\n`validateBlock` returns `{ valid, block?, errors }`. It checks values as\nwritten, without the runtime’s coercion, so `price: \"24\"` is reported here\neven though it would render as `24`. On success `block` carries the props\nwith the declared defaults applied. Error codes: `TYPE_MISMATCH`,\n`VALIDATION_ERROR` (one per problem, with `path`; a `required` prop with no\ndefault that is missing reads `is required`), `CHILDREN_NOT_ALLOWED`,\n`INVALID_CHILD_TYPE` (path `children.<childId>`). `validateBlockTree(blocks,\nregistry)` walks nested children and returns a flat error list with paths\nlike `blocks[0].children[2].price`; a block type the registry does not know is\nskipped, since it may be first-party.\n\n`validateProps(props, descriptors)` checks a props object against a list of\ndeclarations directly, and `validatePropsWithDefaults(props, descriptors)`\nreturns the props the block would render with (it never fails).\n\n`createBlockInstance(definition, id, props?, children?)` is the constructive\ncounterpart: it merges `props` over `defaultProps`, checks the result against\nthe declarations, applies them, and **throws** on a value that does not fit or\non children given to a block whose `canHaveChildren` is false.\n\nSource: `packages/authoring/src/validation.ts`,\n`packages/authoring/src/define-block.ts` (`createBlockInstance`).\n\n## Moving from a zod schema\n\nBefore 3.0 a block declared its props twice: a zod `schema` in the block\nmodule and the descriptors of its manifest. 3.0 keeps the manifest only.\nA block source that imports `zod` is an error in `pwf validate`\n(`BLOCK_IMPORTS_ZOD`) and in `pwf build` (the compiler’s `ZOD_IMPORT`).\n\n```bash\npwf migrate blocks ./my-pack --check   # report only; exit 1 when a manifest would change\npwf migrate blocks ./my-pack           # write the merged definition.props\n```\n\nFor each block folder (a `manifest.json` of kind `block` beside its entry),\nthe command reads the zod schema (the definition’s `schema`, or an exported\n`*PropsSchema`) and the manifest’s `definition.props`, reports every\ndisagreement (`only-in-schema`, `only-in-manifest`, `type`, `default`,\n`enum`, `required`, `unrepresentable`) and writes the merged list: shape,\ndefault and required from the schema, which is what rendered until now;\n`bindable`, `copy`, `description` and the `type` string from the manifest.\n`--json` prints the raw result per block. Only the block module’s top-level\ncode runs; React and the engine are inert stand-ins.\n\nThen, in each block: delete the `zod` import and the schema, replace\n`schema` with `props` (the same list as the manifest) and a `TProps`\ninterface, drop any `?? fallback` the declared defaults now cover, and run\n`pwf validate`.\n\nSource: `packages/cli/src/commands/migrate.ts`,\n`packages/cli/src/commands/lib/migrate-blocks.ts`.\n\n## Shipping the block\n\nA block leaves your machine as pwpack source — `atoms/blocks/<category>/<name>/component.tsx`\nwith a `manifest.json` beside it — and arrives on a page as a hash-pinned ES\nmodule listed in the app’s `blocks/manifest.json`. Both shapes are in\n[How a block reaches a page](/authoring#how-a-block-reaches-a-page).\n\n## See also\n\n- [`defineFactory()`](/authoring/define-factory) — generate a block tree from typed configuration\n- [`defineCapability()`](/authoring/define-capability) — declare a behaviour with a typed contract\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on November 29, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← Authoring",
+                    "href": "/authoring",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "id": "next",
+                  "type": "link",
+                  "props": {
+                    "text": "defineFactory() →",
+                    "href": "/authoring/define-factory",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "Start from the CLI",
+                    "href": "#start-from-the-cli",
+                    "level": 2
+                  },
+                  {
+                    "label": "Signature",
+                    "href": "#signature",
+                    "level": 2
+                  },
+                  {
+                    "label": "Options",
+                    "href": "#options",
+                    "level": 2
+                  },
+                  {
+                    "label": "Optional fields",
+                    "href": "#optional-fields",
+                    "level": 3
+                  },
+                  {
+                    "label": "Props",
+                    "href": "#props",
+                    "level": 2
+                  },
+                  {
+                    "label": "What the runtime does with them",
+                    "href": "#what-the-runtime-does-with-them",
+                    "level": 3
+                  },
+                  {
+                    "label": "A block the app gives the renderer",
+                    "href": "#a-block-the-app-gives-the-renderer",
+                    "level": 3
+                  },
+                  {
+                    "label": "The component",
+                    "href": "#the-component",
+                    "level": 2
+                  },
+                  {
+                    "label": "Where the block sits",
+                    "href": "#where-the-block-sits",
+                    "level": 3
+                  },
+                  {
+                    "label": "Validating a definition",
+                    "href": "#validating-a-definition",
+                    "level": 2
+                  },
+                  {
+                    "label": "Validating instances",
+                    "href": "#validating-instances",
+                    "level": 2
+                  },
+                  {
+                    "label": "Moving from a zod schema",
+                    "href": "#moving-from-a-zod-schema",
+                    "level": 2
+                  },
+                  {
+                    "label": "Shipping the block",
+                    "href": "#shipping-the-block",
+                    "level": 2
+                  },
+                  {
+                    "label": "See also",
+                    "href": "#see-also",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CdefineBlock()%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/authoring/define-block.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "to-top",
+                  "type": "back-to-top",
+                  "props": {
+                    "label": "Scroll to top"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}

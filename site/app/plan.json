@@ -1,0 +1,304 @@
+{
+  "title": "PWFabric",
+  "locale": "en",
+  "messages": {
+    "notFound.title": "Page not found",
+    "notFound.body": "This address does not name a page in this app.",
+    "notFound.home": "Go to the home page",
+    "ui.retry": "Try again",
+    "ui.copy": "Copy",
+    "ui.copied": "Copied",
+    "ui.sidebar.menu": "Menu",
+    "ui.menu.open": "Open menu",
+    "ui.menu.close": "Close menu",
+    "ui.nav.main": "Main",
+    "ui.colorScheme": "Colour scheme",
+    "ui.colorScheme.light": "Light",
+    "ui.colorScheme.dark": "Dark",
+    "ui.colorScheme.system": "System",
+    "ui.tree.expand": "Expand",
+    "ui.tree.collapse": "Collapse",
+    "ui.heading.link": "Link to this section",
+    "ui.breadcrumb": "Breadcrumb",
+    "ui.toc": "On This Page",
+    "ui.backToTop": "Scroll to top",
+    "ui.copyPage": "Copy page",
+    "ui.copyFailed": "Copy failed",
+    "ui.skipToContent": "Skip to Content"
+  },
+  "intent": {
+    "purpose": "The PWFabric engine documentation site",
+    "audience": "Developers who build, run or self-host PWFabric apps and author blocks",
+    "tone": "Precise and plain",
+    "successCriteria": "A developer finds the command, contract or format they need, and its exact words"
+  },
+  "theme": {
+    "direction": "Clean and neutral",
+    "paletteHint": "theme-zinc",
+    "status": "applied"
+  },
+  "capabilities": [],
+  "media": [],
+  "customBlocks": [],
+  "surfaces": [
+    {
+      "key": "home",
+      "name": "PWFabric",
+      "isEntry": true,
+      "purpose": "The engine that renders an app — blocks, bindings, capabilities, appearance. Open source, and yours to run.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "quickstart",
+      "name": "Quick start",
+      "isEntry": false,
+      "purpose": "Three short tracks — run an exported app with pwf run, write a first block with defineBlock(), or build a PWFabric app from scratch with the pwf command line.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "cli",
+      "name": "CLI",
+      "isEntry": false,
+      "purpose": "Every pwf command and option — create, dev, build, validate, pack, add, run, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and publishing on PhiWebs.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "packs",
+      "name": "Packs",
+      "isEntry": false,
+      "purpose": "The two open packs every PWFabric app is built from — foundation, the block vocabulary with six themes, and widgets, the occasional blocks — what each carries, where to get it and how an app uses it.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "authoring",
+      "name": "Authoring",
+      "isEntry": false,
+      "purpose": "The Apache-2.0 package for writing your own blocks, factories and capabilities against the same contract the first-party ones use — what it exports, how to install it, and how a block you wrote reaches a page.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "authoring/define-block",
+      "name": "defineBlock()",
+      "isEntry": false,
+      "purpose": "Author a custom block — a stable type, its props declared once in the manifest, a TypeScript props interface and a React component — and validate it with validateBlockDefinition().",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "authoring/define-factory",
+      "name": "defineFactory()",
+      "isEntry": false,
+      "purpose": "Generate a block tree from typed configuration with defineFactory() — what build() returns, when configuration is validated, and the composition helpers.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "authoring/define-capability",
+      "name": "defineCapability()",
+      "isEntry": false,
+      "purpose": "Author a capability — a stable id, a typed input/output contract, an executor and an optional configuration schema — with the fluent CapabilityBuilder.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "self-host",
+      "name": "Self-hosting",
+      "isEntry": false,
+      "purpose": "Run a pwapp on your own static host — what the runner needs from the host, and which protocols a server must speak when the app needs data or sign-in.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "self-host/envelope",
+      "name": "The envelope",
+      "isEntry": false,
+      "purpose": "The pwapp envelope format — the JSON files a built PWFabric app is made of, how pages, routes and blocks are declared in them, and how the runner reads them.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "self-host/data",
+      "name": "Data and receipts",
+      "isEntry": false,
+      "purpose": "What a self-hosted pwapp puts on the wire when it has data — the source model the runtime expects, the exact endpoints it calls, the request and response shapes, and what your host must therefore serve or proxy.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "self-host/session",
+      "name": "Visitor sign-in",
+      "isEntry": false,
+      "purpose": "The session protocol a self-hosted pwapp runs when its pages are gated — the PKCE flow, the endpoints, where the session lives, refresh, sign-out, and what a self-host must configure.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "upgrading-to-3-5",
+      "name": "Upgrading to 3.5",
+      "isEntry": false,
+      "purpose": "What changes for a block, an app and a pack moving to PWFabric 3.5 — position keys on the block wrapper, the app icon's forms, and Foundation 2.0's navbar.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "upgrading-to-3",
+      "name": "Upgrading to 3.0",
+      "isEntry": false,
+      "purpose": "What a block author, an app author and a host change to move from PWFabric 2.x to 3.0 — manifest props without zod, app-written words and codes, auth as state, stricter records, and the static first paint.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "specification",
+      "name": "Specification",
+      "isEntry": false,
+      "purpose": "The thirteen documents that specify PWFabric's file formats and wire protocols, independently of any implementation.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "licence",
+      "name": "Licensing",
+      "isEntry": false,
+      "purpose": "Apache-2.0 for the contracts, Business Source License 1.1 for the engine — what each permits, and why the line falls there.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "faq",
+      "name": "Developer FAQ",
+      "isEntry": false,
+      "purpose": "Frequently asked technical questions about PWFabric.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "not-found",
+      "name": "404",
+      "isEntry": false,
+      "purpose": "The page an unknown address shows",
+      "keyContent": [
+        "article"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    }
+  ],
+  "packs": [
+    {
+      "id": "@pwpack/foundation"
+    }
+  ],
+  "origin": "https://pwfabric.com",
+  "titleTemplate": "%s – PWFabric"
+}

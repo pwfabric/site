@@ -1,0 +1,298 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "licence",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "Licensing",
+  "description": "Apache-2.0 for the contracts, Business Source License 1.1 for the engine — what each permits, and why the line falls there.",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Licensing"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-button",
+              "props": {
+                "value": "# Licensing\n\nPWFabric ships under two licences, and which one applies depends on which\npackage you are using.\n\n## Apache License 2.0\n\n- `@pwfabric/contracts`\n- `@pwfabric/authoring`\n- `@pwfabric/pack`\n- `@pwfabric/cli`\n\nThese are the interface: the types, schemas and authoring functions that\nanything interoperating with PWFabric has to agree on. An interface that is not\nfree to adopt is not an interface, so these carry Apache-2.0 with no additional\nconditions — including the patent grant.\n\n## Business Source License 1.1\n\n- `@pwfabric/core`\n- `@pwfabric/runtime`\n- `@pwfabric/runner`\n- `@pwfabric/embed`\n- `@pwfabric/compiler`\n\nYou may read the source, change it, build on it, and run what you build.\n\n### What the Additional Use Grant permits\n\nProduction use. Concretely, and stated this plainly on purpose:\n\n- Building applications with PWFabric and running them in production.\n- Hosting those applications **for your own customers**.\n- Self-hosting a `pwapp` — forever, on any infrastructure.\n- Modifying the engine for your own use.\n\nIf you took your app out of the service that built it and run it yourself, the\nlicence is on your side. That case is the reason the grant is written this\nwide.\n\n### What it does not permit\n\nOffering PWFabric itself to third parties as a hosted or managed service that\ngives them substantially the functionality of PWFabric. That is the single\nreserved use, and it is reserved because hosting the engine is the business\nthat pays for writing it.\n\n### Change Date\n\nFour years after a version is first published, that version becomes available\nunder Apache-2.0. The exact date is written into each package's `LICENSE`\nfile — it does not move, and it does not depend on us.\n\n## Commercial licensing\n\nIf your use falls outside the grant — most often, you want to offer a hosted\nservice built on the engine — that is a conversation, not a refusal. Write to\n[licensing@phimajor.com](mailto:licensing@phimajor.com).\n\n## Trademarks\n\n\"PWFabric\", \"PhiMajor\" and the PhiMajor logo are trademarks of PhiMajor\nSolutions. These licences grant rights to the code, not to the names. You may\nsay your product is built with PWFabric. You may not name it in a way that\nsuggests it *is* PWFabric, or that PhiMajor published it.\n\n## Why the line falls here\n\nThe split follows the shape of the thing. A contract describes an agreement,\nand an agreement should be free to enter — otherwise nobody can interoperate\nwithout permission. The engine is the work, and the work is paid for by being\nhosted by the people who wrote it.\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed",
+                "size": "md"
+              },
+              "style": {
+                "borderRadius": "var(--pw-border-radius-sm)",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# Licensing\n\nPWFabric ships under two licences, and which one applies depends on which\npackage you are using.\n\n## Apache License 2.0\n\n- `@pwfabric/contracts`\n- `@pwfabric/authoring`\n- `@pwfabric/pack`\n- `@pwfabric/cli`\n\nThese are the interface: the types, schemas and authoring functions that\nanything interoperating with PWFabric has to agree on. An interface that is not\nfree to adopt is not an interface, so these carry Apache-2.0 with no additional\nconditions — including the patent grant.\n\n## Business Source License 1.1\n\n- `@pwfabric/core`\n- `@pwfabric/runtime`\n- `@pwfabric/runner`\n- `@pwfabric/embed`\n- `@pwfabric/compiler`\n\nYou may read the source, change it, build on it, and run what you build.\n\n### What the Additional Use Grant permits\n\nProduction use. Concretely, and stated this plainly on purpose:\n\n- Building applications with PWFabric and running them in production.\n- Hosting those applications **for your own customers**.\n- Self-hosting a `pwapp` — forever, on any infrastructure.\n- Modifying the engine for your own use.\n\nIf you took your app out of the service that built it and run it yourself, the\nlicence is on your side. That case is the reason the grant is written this\nwide.\n\n### What it does not permit\n\nOffering PWFabric itself to third parties as a hosted or managed service that\ngives them substantially the functionality of PWFabric. That is the single\nreserved use, and it is reserved because hosting the engine is the business\nthat pays for writing it.\n\n### Change Date\n\nFour years after a version is first published, that version becomes available\nunder Apache-2.0. The exact date is written into each package’s `LICENSE`\nfile — it does not move, and it does not depend on us.\n\n## Commercial licensing\n\nIf your use falls outside the grant — most often, you want to offer a hosted\nservice built on the engine — that is a conversation, not a refusal. Write to\n[licensing@phimajor.com](mailto:licensing@phimajor.com).\n\n## Trademarks\n\n“PWFabric”, “PhiMajor” and the PhiMajor logo are trademarks of PhiMajor\nSolutions. These licences grant rights to the code, not to the names. You may\nsay your product is built with PWFabric. You may not name it in a way that\nsuggests it *is* PWFabric, or that PhiMajor published it.\n\n## Why the line falls here\n\nThe split follows the shape of the thing. A contract describes an agreement,\nand an agreement should be free to enter — otherwise nobody can interoperate\nwithout permission. The engine is the work, and the work is paid for by being\nhosted by the people who wrote it.\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on November 16, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← Specification",
+                    "href": "/specification",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "id": "next",
+                  "type": "link",
+                  "props": {
+                    "text": "FAQ →",
+                    "href": "/faq",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "Apache License 2.0",
+                    "href": "#apache-license-20",
+                    "level": 2
+                  },
+                  {
+                    "label": "Business Source License 1.1",
+                    "href": "#business-source-license-11",
+                    "level": 2
+                  },
+                  {
+                    "label": "What the Additional Use Grant permits",
+                    "href": "#what-the-additional-use-grant-permits",
+                    "level": 3
+                  },
+                  {
+                    "label": "What it does not permit",
+                    "href": "#what-it-does-not-permit",
+                    "level": 3
+                  },
+                  {
+                    "label": "Change Date",
+                    "href": "#change-date",
+                    "level": 3
+                  },
+                  {
+                    "label": "Commercial licensing",
+                    "href": "#commercial-licensing",
+                    "level": 2
+                  },
+                  {
+                    "label": "Trademarks",
+                    "href": "#trademarks",
+                    "level": 2
+                  },
+                  {
+                    "label": "Why the line falls here",
+                    "href": "#why-the-line-falls-here",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CLicensing%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/licence.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "to-top",
+                  "type": "back-to-top",
+                  "props": {
+                    "label": "Scroll to top"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}

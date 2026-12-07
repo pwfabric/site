@@ -1,0 +1,176 @@
+/**
+ * Writes each page's Markdown (content/**\/*.md) into its receipt
+ * (site/app/surfaces/<page>.receipt.json), so the Markdown stays the source
+ * and the app is what the engine builds.
+ *
+ *   node scripts/content.mjs           update the receipts
+ *   node scripts/content.mjs --check   change nothing; exit 1 when a receipt
+ *                                      is not what its Markdown gives
+ *
+ * Per page it sets: the article text (typographic quotes outside code, as the
+ * old site printed them), the "Copy page" text (the Markdown as written), the
+ * "On This Page" entries (h2 and h3, with the anchors the text's headings
+ * get), "Last updated on" (frontmatter `updated`), the edit and feedback
+ * links, and the title and description (receipt and app/plan.json).
+ * Breadcrumbs, previous/next and the sidebar are the receipts' own: a new
+ * page is added with `pwf page add` and those blocks by hand.
+ * Dependency-free.
+ */
+
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
+const CONTENT = join(ROOT, 'content')
+const APP = join(ROOT, 'site')
+const SOURCE = 'https://github.com/pwfabric/site/blob/main/content'
+const ISSUES = 'https://github.com/pwfabric/pwfabric/issues/new'
+const check = process.argv.includes('--check')
+
+const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'))
+const json = (value) => JSON.stringify(value, null, 2) + '\n'
+
+/** The content file of a page key: home → index.md, a folder's overview → <folder>/index.md. */
+function contentFile(key) {
+  if (key === 'home') return 'index.md'
+  return existsSync(join(CONTENT, key, 'index.md')) ? `${key}/index.md` : `${key}.md`
+}
+
+/** Frontmatter fields and the Markdown after them. */
+function readPage(rel) {
+  const raw = readFileSync(join(CONTENT, rel), 'utf8').replace(/\r\n/g, '\n')
+  const match = /^---\n([\s\S]*?)\n---\n/.exec(raw)
+  if (!match) throw new Error(`${rel}: no frontmatter`)
+  const meta = {}
+  for (const line of match[1].split('\n')) {
+    const kv = /^(\w+):\s*(.*)$/.exec(line)
+    if (kv) meta[kv[1]] = kv[2].replace(/^(['"])(.*)\1$/, '$2')
+  }
+  for (const field of ['title', 'description', 'updated']) {
+    if (!meta[field]) throw new Error(`${rel}: frontmatter has no ${field}`)
+  }
+  const body = raw.slice(match[0].length).replace(/\{\/\*[\s\S]*?\*\/\}/g, '').trim() + '\n'
+  return { ...meta, body }
+}
+
+/** Typographic quotes in Markdown text; fences, code spans and link addresses untouched. */
+function quotes(md) {
+  const text = (t) =>
+    t
+      .replace(/"([^"\n]*)"/g, '“$1”')
+      .replace(/(^|[\s(])'([^'\n]+)'(?=[\s.,;:!?)]|$)/gmu, '$1‘$2’')
+      .replace(/([\p{L}\p{N}])'([\p{L}\p{N}])/gu, '$1’$2')
+      .replace(/([\p{L}\p{N}])'(?=[\s.,;:!?)]|$)/gmu, '$1’')
+  let fence = false
+  return md
+    .split('\n')
+    .map((line) => {
+      if (/^```/.test(line.trim())) {
+        fence = !fence
+        return line
+      }
+      if (fence) return line
+      return line
+        .split(/(`[^`\n]*`|\]\([^)\n]*\))/)
+        .map((part, i) => (i % 2 ? part : text(part)))
+        .join('')
+    })
+    .join('\n')
+}
+
+/** h2 and h3 of the Markdown with the anchors the article gives them (GitHub's rules). */
+function toc(md) {
+  const used = new Set()
+  const items = []
+  let fence = false
+  for (const line of md.split('\n')) {
+    if (/^```/.test(line.trim())) {
+      fence = !fence
+      continue
+    }
+    const h = !fence && /^(#{1,6})\s+(.*)$/.exec(line.trim())
+    if (!h) continue
+    const label = h[2]
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/[`*_]/g, '')
+    const base =
+      label
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[̀-ͯ]/g, '')
+        .replace(/[^a-z0-9 _-]/g, '')
+        .trim()
+        .replace(/ /g, '-')
+        .slice(0, 100) || 'section'
+    let id = base
+    for (let n = 1; used.has(id); n++) id = `${base}-${n}`
+    used.add(id)
+    if (h[1].length === 2 || h[1].length === 3) items.push({ label: quotes(label), href: `#${id}`, level: h[1].length })
+  }
+  return items
+}
+
+const longDate = (day) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
+
+function find(node, id) {
+  if (!node || typeof node !== 'object') return undefined
+  if (node.id === id && node.type) return node
+  for (const value of Object.values(node)) {
+    const hit = find(value, id)
+    if (hit) return hit
+  }
+  return undefined
+}
+
+const pwpack = readJson(join(APP, 'pwpack.json'))
+const planFile = join(APP, 'app/plan.json')
+const plan = readJson(planFile)
+const stale = []
+const write = (file, before, after) => {
+  if (before === after) return
+  stale.push(file.slice(ROOT.length).replace(/\\/g, '/'))
+  if (!check) writeFileSync(file, after)
+}
+
+for (const key of pwpack.app.surfaceOrder) {
+  const rel = contentFile(key)
+  const page = readPage(rel)
+  const file = join(APP, 'app/surfaces', `${key}.receipt.json`)
+  const before = readFileSync(file, 'utf8')
+  const receipt = JSON.parse(before)
+  const set = (id, props) => {
+    const block = find(receipt, id)
+    if (!block) throw new Error(`${key}: no block "${id}" in its receipt`)
+    Object.assign(block.props, props)
+  }
+  if ('title' in receipt) receipt.title = page.title // the home page has none: it is the app's title
+  receipt.description = page.description
+  set('body', { content: quotes(page.body) })
+  set('copy-page', { value: page.body })
+  set('toc', { items: toc(page.body) })
+  set('updated', { content: `Last updated on ${longDate(page.updated)}` })
+  set('edit', { href: `${SOURCE}/${rel}` })
+  set('feedback', {
+    href: `${ISSUES}?title=${encodeURIComponent(`Feedback for “${page.title}”`)}&labels=feedback`,
+  })
+  write(file, before, json(receipt))
+
+  const surface = plan.surfaces.find((s) => s.key === key)
+  if (!surface) throw new Error(`${key}: not in app/plan.json surfaces`)
+  surface.name = page.title
+  surface.purpose = page.description
+}
+write(planFile, readFileSync(planFile, 'utf8'), json(plan))
+
+if (check) {
+  if (stale.length) {
+    console.error(`content check failed: run \`pnpm content\`; out of date:\n${stale.map((f) => `  ${f}`).join('\n')}`)
+    process.exit(1)
+  }
+  console.log(`content check: ${pwpack.app.surfaceOrder.length} receipts match content/`)
+} else {
+  console.log(stale.length ? `updated:\n${stale.map((f) => `  ${f}`).join('\n')}` : 'receipts already match content/')
+}

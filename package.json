@@ -1,0 +1,33 @@
+{
+  "name": "pwfabric-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "pwfabric.com — the PWFabric documentation site, a PWFabric app",
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@10.27.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "packs": "node scripts/packs.mjs",
+    "content": "node scripts/content.mjs",
+    "check:content": "node scripts/content.mjs --check",
+    "validate": "pwf validate site",
+    "dev": "pwf dev site",
+    "build": "pwf build site --router path --out out && node scripts/pages.mjs",
+    "check:sitemap": "node scripts/check-sitemap.mjs",
+    "check:llms": "node scripts/check-llms.mjs",
+    "check:links": "pwf check out --links --origin https://pwfabric.com",
+    "serve": "node scripts/serve.mjs --port 4711",
+    "clean": "node -e \"for (const d of ['out', 'site/.pwf/out']) require('node:fs').rmSync(d, { recursive: true, force: true })\""
+  },
+  "devDependencies": {
+    "@pwfabric/cli": "3.13.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

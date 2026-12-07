@@ -1,0 +1,358 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "upgrading-to-3",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "Upgrading to 3.0",
+  "description": "What a block author, an app author and a host change to move from PWFabric 2.x to 3.0 — manifest props without zod, app-written words and codes, auth as state, stricter records, and the static first paint.",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Upgrading to 3.0"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-button",
+              "props": {
+                "value": "# Upgrading to 3.0\n\n3.0 changes three contracts at once. A **block** declares its props in its\nmanifest only and imports no validation library. An **app** writes every word\na visitor reads, and the engine hands it codes and state instead of sentences.\nA **build** paints each page at build time, and the browser hydrates that HTML\ninstead of drawing the page again.\n\nWork through it in this order: move the engine range, fix the blocks, fix the\napp, then the host. `pwf validate` names almost every item below; run it after\neach step. The per-package details are in each package's `CHANGELOG.md`.\n\n## 1. The engine range\n\nAn app or a pack that declares an `engines.pwfabric` range excluding the running\nengine no longer validates or builds (`ENGINE_RANGE_EXCLUDED`). Move it:\n\n```json\n{ \"engines\": { \"pwfabric\": \">=3.0.0 <4\" } }\n```\n\nA prerelease (`3.0.0-rc.1`) is judged as the release it leads to.\n\n## 2. Blocks\n\n### Props live in the manifest; no zod\n\nA block's `manifest.json` `definition.props` is its only prop definition: each\nprop's `name`, `default`, `required`, `bindable`, `copy` and its shape in\n`jsonSchema` (a JSON-Schema subset). The block module has no schema.\n\n- `defineBlock<TProps>({ type, name, props, defaultProps?, component })` takes\n  no `schema`. `TProps` is an interface you write; `z.infer<…>` goes.\n- A block that imports `zod` is refused: `pwf validate` reports\n  `BLOCK_IMPORTS_ZOD` with the file and line, the compiler `ZOD_IMPORT`.\n  Type-only imports and a pack's own tests are allowed.\n- The renderer applies the declarations before the block renders: a missing\n  prop gets its default, `\"24\"` becomes `24`, nested members get their\n  defaults. A value that still does not fit is **kept as written** and\n  reported under `pwf dev`; `pwf build` and `pwf validate` report it as\n  `BLOCK_PROP_SHAPE`. Your component reads `props.size` already defaulted, so\n  `?? 'md'` is not needed for a declared default.\n\nMigrate with the CLI first, then edit the code:\n\n```bash\npwf migrate blocks ./my-pack --check   # report only\npwf migrate blocks ./my-pack           # writes definition.props\n```\n\nIt reads the schema and the component's own literal fallbacks\n(`props.gap ?? '1rem'`) and writes what a visitor actually saw on 2.x: the code's\nfallback first, then the manifest's default, then the schema's. Every\ndisagreement is in the report; review it. Then delete the zod import, the\nschema constants and `schema:`, and turn enum helpers (`variantSchema.options`)\ninto plain `as const` arrays. In tests, build props as plain objects; to test\ndefaults, use `applyBlockProps(props, manifest.definition.props)` from\n`@pwfabric/contracts`.\n\nSee [`defineBlock()`](/authoring/define-block) and block-manifest \"Prop shape\"\nin the [specification](/specification).\n\n### Render must be pure\n\nThe build renders each page's first frame outside a browser, and the browser\nhydrates it. A block's render must give the same output wherever it runs:\n\n- browser APIs (`window`, `document`, `matchMedia`, storage, measuring),\n  `new Date()`, `Date.now()` and random values belong in effects and event\n  handlers, never in render or a `useState` initializer;\n- the first frame should not depend on a measured size;\n- a block that is not pure still works, but the browser draws it again after\n  the static paint, and the page may move.\n\n### `context.locale` and `context.appHref`\n\n- **`context.locale`** is the app's locale (BCP 47). Format numbers, prices\n  and dates with it. Never read `<html lang>`: the build has no document, and a\n  price painted as \"249 €\" at build and \"€249\" in the browser is a hydration\n  mismatch.\n- **`context.appHref(path)`** writes an app page's address in the host's\n  router form: `#/webhooks?x=1` under the hash router, `<base>/webhooks?x=1`\n  under the path router. Use it for links a block builds itself (markdown\n  links in prose, table cells from a template). A `href` prop needs nothing;\n  the host has rewritten it.\n\n### Words a block draws\n\nA block's own words (a \"Loading…\", an empty state) come from the app:\n`useAppMessage('ui.<id>', fallback, vars)` from `@pwfabric/runtime`. A prop\nthe block already has still wins.\n\n### Imports that moved\n\nOn a page that `embed.js` seeds, `@pwfabric/authoring` gives a block the\nruntime plus `defineBlock`, `isCustomBlockDefinition`, `createBlockInstance`\nand `validateBlockDefinition` (`@pwfabric/authoring/block`). It no longer\ngives `defineFactory`, the custom-block registry or the props validators.\n\n## 3. Apps\n\n### `messages`: the app writes every word\n\n`app/plan.json` `messages` is a flat map from id to string, written in the\nplan's `locale`. The runner reads every word it draws there first (`gate.*`,\n`pill.*`, `account.*`, `notFound.*`, `session.*`, `bridge.*`, `auth.error.*`),\nand nowhere else: since 3.0.1 the engine has no fallback words, a missing id is\ndrawn empty and `pwf validate` reports it as an error. Blocks read `ui.*`. Placeholders are `{name}`,\n`{code}` and `{n}`.\n\n- `pwf validate` reports `MESSAGES_MISSING` for the ids your app can reach\n  and does not set: an error when the locale is not English, a warning\n  otherwise.\n- There is no Turkish runner copy and no `runApp({ locale })` any more.\n- With no title the app has no `<title>` text, and with no `locale` the shell\n  has no `lang`. The engine no longer makes either up.\n- The navbar greeting is not rewritten. Write your own with `{{me.name}}`.\n\n### Codes, not sentences\n\nThe engine says *what happened*; the page decides what to say.\n\n- `{{__errors.<id>}}` is one of `unauthenticated`, `forbidden`, `not_found`,\n  `conflict`, `server`, `network`, `unconnected`, `error`. Branch on it; do not\n  show it (`ERROR_BOUND_AS_TEXT`). `{{__errorCodes.<id>}}` still holds the HTTP\n  status.\n- Forms and the `write` action write `statusKeys.reason` (`validation`,\n  `unauthenticated`, `forbidden`, `conflict`, `server`, `network`, `error`) and\n  `statusKeys.fields` (the refused field names). `statusKeys.message` is gone\n  (`STATUS_KEY_UNKNOWN`). `statusKeys.detail` is for the developer, never for\n  the page.\n- A 409 is `conflict`, with `fields` naming the unique key. Give it its own\n  words (\"You have already replied to this session\").\n\n### Auth as state and actions\n\n- The page scope has **`__auth`** (`signedIn`, `user`, `methods`,\n  `registration`, `error`) and **`me`** (`__auth.user`, `null` signed out).\n  Neither carries a token.\n- Any block can start sign-in: `action: { type: 'auth:signIn', method? }`,\n  `auth:register`, `auth:signOut`. A form whose `onSubmitAction` is\n  `auth:signIn` or `auth:register` sends its `email`, `password`, `name` and\n  `invitation` inputs.\n- **`app.signIn`** in `pwpack.json` names the app's own sign-in page. The\n  runner draws it inside the shell, in front of every page of an app that\n  requires sign-in, and when an `auth:*` action has nothing to send.\n  `__auth.error` is a code (`refused`, `exists`, `invalid`, `server`,\n  `network`, `unavailable`): branch on it, never show it.\n- **`registration`** in `auth.json` is `open`, `invite` or `closed`. The\n  default is `closed` when the app requires sign-in and `open` otherwise.\n  \"Sign up\" is offered only when it is `open`. A team app should be `invite`\n  or `closed`, with its data granted to a declared role, not to every member.\n- Query values may read `{{me.*}}` (`owner eq {{me.id}}`). Signed out, such a\n  source is idle and lists nothing; signing in asks again.\n- `me` and every `__*` name are reserved source ids (`SOURCE_ID_RESERVED`).\n\n### The record rules\n\nThe record host (`pwf dev`, `pwf run`, and any platform backend that follows\nthe spec) checks every write:\n\n- types are strict: `\"10\"` is refused for a `number`, `\"on\"` or `1` for a\n  `boolean`. Forms send the record's declared fields only, each converted to\n  its type, so an OTP helper input never reaches the record;\n- new field rules: type `email`; `min`, `max`, `integer` on numbers;\n  `mustBe` (a consent box declares `\"required\": true, \"mustBe\": true`);\n- a `relation` must name a record the writer can read;\n- an entity's `unique` keys (`\"unique\": [[\"owner\", \"sessionId\"]]`) refuse a\n  duplicate with `409 CONFLICT`;\n- the server role `ownerName` stores the writer's display name; show it as the\n  author and compare `owner` with `me.id`;\n- a file input in a form is refused before sending, with the field named,\n  instead of being dropped.\n\n### Data that behaves differently\n\n- A source that fails for a real reason binds no rows, also after a refresh\n  or a poll.\n- A record key that resolves to nothing (`id eq {{state.id}}` with no `id`)\n  asks for nothing: the source is idle from the first render, and a\n  `notFoundWhenEmpty` page shows the not-found page.\n- A source the access rules close to a visitor without a session carries\n  `requiresSession`. Signed out it is not asked: no rows, `__errors.<id>`\n  `unauthenticated`. Design the signed-out state of those pages.\n- A behavior on a block inside a `repeat` resolves `{{item.*}}` and\n  `{{index}}`, so a per-row \"Remove\" can send `{{item.id}}`.\n- A click runs the manifest's default `action` when the receipt sets none.\n\n### Smaller changes\n\n- `href: \"\"` is no longer a link to the entry page; write `/`.\n- `date(v)` writes `18 Nov 2026`; `time(v)` writes `14:30`, without seconds.\n  Both take a style: `date(v, 'long')`. A value that is not a date writes\n  nothing.\n- `style.maxWidth` no longer centres a block; add `margin: '0 auto'`.\n- `find(list, field, value)` picks one row from a list.\n- `frame-src 'self'` opens only for your own `.pdf` and `.txt` media, never\n  `.html`.\n\n## 4. Hosts\n\nA host that serves `pwf build` output as it is needs nothing new. A host that\nserves, rewrites or publishes builds itself follows these.\n\n### The session probe answers 200 signed out\n\n`GET /_auth/session` answers a visitor with no session\n`200 { \"data\": { \"signedIn\": false } }`, not 401. A live session answers\n`{ signedIn: true, token, … }`. 401 stays the answer of the endpoints that need\na session. See [Sessions](/self-host/session).\n\n### The static first paint shell\n\n`pwf build` renders each page's first frame (signed out, phone width, the\napp's locale, every fetched source loading) and the runner hydrates it.\n\n- The entry page's HTML is in `<template id=\"pw-entry-frame\">`, after an\n  empty `#root`. Every other painted page is in `pwpack/surfaces/<key>.html`.\n  Serve them, and cache them like the rest of `pwpack/`.\n- The shell carries two JSON blocks: `pw-first-paint` (which pages are painted\n  and which query keys change them) and `pw-page-hints` (per page: its receipt,\n  block modules, first image and frame).\n- **Three inline scripts** are allowed by hash in `script-src`: the import map,\n  the first-paint script and the page-hints script. A host that rewrites the\n  shell must keep their text byte for byte, or recompute the hashes.\n- The shell writes no static per-page preload links: the page-hints script\n  preloads the opened page only. Block modules are preloaded `as=\"fetch\"` and\n  fetched with default credentials (`same-origin`).\n- Not painted: an app that requires sign-in, and the `app.signIn` page.\n  A record page is painted as its loading frame.\n- `project.json` gains `messages`, `signInSurfaceId` and\n  `identity.registration`. The first frame's sign-in control comes from that\n  declaration, not from `auth.json`.\n\nSee pwapp-format §2.5 in the [specification](/specification) and\n[the envelope](/self-host/envelope).\n\n### Sign-in and records\n\n- Write `registration`, resolved, into `auth.json`; omit `registerUrl` when it\n  is `closed`; refuse sign-up with `403 REGISTRATION_CLOSED` or\n  `INVITATION_REQUIRED`.\n- Serve the `signInSurfaceId` receipt without a session.\n- Answer `principal.roles`.\n- Implement the record rules above (`prepareRecordWrite`, now on\n  `@pwfabric/contracts/record-write`), including `ownerName` and `409 CONFLICT`.\n- A source marked `requiresSession` must be answerable with a session.\n\n### Imports that moved\n\nThe package roots carry what a visitor's page runs; tooling moved to subpaths.\n\n| Was on | Now |\n|---|---|\n| `@pwfabric/contracts` zod schemas (`surfaceDocumentSchema`, `safeParsePwpackIdentity` …) | `@pwfabric/contracts/schemas` |\n| `@pwfabric/contracts` atom and `requires.packs` values (`classifyAtom`, `satisfiesSemverRange` …) | `@pwfabric/contracts/pack` |\n| `@pwfabric/contracts` `prepareRecordWrite`, `isRecordServerField` | `@pwfabric/contracts/record-write` |\n| `@pwfabric/contracts` `WEBFONT_ALLOW_LIST`, `findAllowedWebfont`, `parseFontStack` | `@pwfabric/contracts/webfonts` |\n| `@pwfabric/core` zod schemas (`blockLayoutSchema` …) | `@pwfabric/core/schemas` |\n| `@pwfabric/core` `BLOCK_HOST_IMPORTS`, `blockImportMap`, `shimSource` … | `@pwfabric/core/host-imports` |\n| `@pwfabric/core` `defineConfigSchema` and its builders | `@pwfabric/core/config-schema` |\n| `@pwfabric/core` `observe*`, `DEFAULT_BUDGET`, `getRating` | `@pwfabric/core/monitoring` |\n| `@pwfabric/runtime` zod schemas (`surfaceJsonSchema` …) | `@pwfabric/runtime/schemas` |\n| `@pwfabric/runtime` `PostgresEntityConnector`, `createPostgresConnector` | `@pwfabric/runtime/entity/postgres` |\n| `@pwfabric/runtime` SEO, analytics, Graph, perf | `@pwfabric/runtime/seo`, `/analytics`, `/graph`, `/perf` |\n| `@pwfabric/runtime` (and `/capability`) platform capability declarations | `@pwfabric/runtime/platform-capabilities` |\n\nTypes stay on the package roots. The runner's `doorOf` and `declaresBridge`\nare replaced by `firstFrameDoorOf(project)`; `runApp({ locale })` and the\nrunner copy exports are replaced by `runnerMessages` and the id list\n`RUNNER_MESSAGE_IDS` (3.0.1 removed `RUNNER_MESSAGES`, the English defaults).\n\n## Checking the result\n\n```bash\npwf validate      # ENGINE_RANGE_EXCLUDED, BLOCK_IMPORTS_ZOD, MESSAGES_MISSING,\n                  # STATUS_KEY_UNKNOWN, ERROR_BOUND_AS_TEXT, BLOCK_PROP_SHAPE …\npwf build && pwf run .pwf/out\n```\n\nOpen each page at phone width with the network throttled: the page should\nappear before the scripts arrive and must not redraw when they do. In the\nengine repository, `pnpm check:hydration <app>` does this for every painted\npage of an app.\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed",
+                "size": "md"
+              },
+              "style": {
+                "borderRadius": "var(--pw-border-radius-sm)",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# Upgrading to 3.0\n\n3.0 changes three contracts at once. A **block** declares its props in its\nmanifest only and imports no validation library. An **app** writes every word\na visitor reads, and the engine hands it codes and state instead of sentences.\nA **build** paints each page at build time, and the browser hydrates that HTML\ninstead of drawing the page again.\n\nWork through it in this order: move the engine range, fix the blocks, fix the\napp, then the host. `pwf validate` names almost every item below; run it after\neach step. The per-package details are in each package’s `CHANGELOG.md`.\n\n## 1. The engine range\n\nAn app or a pack that declares an `engines.pwfabric` range excluding the running\nengine no longer validates or builds (`ENGINE_RANGE_EXCLUDED`). Move it:\n\n```json\n{ \"engines\": { \"pwfabric\": \">=3.0.0 <4\" } }\n```\n\nA prerelease (`3.0.0-rc.1`) is judged as the release it leads to.\n\n## 2. Blocks\n\n### Props live in the manifest; no zod\n\nA block’s `manifest.json` `definition.props` is its only prop definition: each\nprop’s `name`, `default`, `required`, `bindable`, `copy` and its shape in\n`jsonSchema` (a JSON-Schema subset). The block module has no schema.\n\n- `defineBlock<TProps>({ type, name, props, defaultProps?, component })` takes\n  no `schema`. `TProps` is an interface you write; `z.infer<…>` goes.\n- A block that imports `zod` is refused: `pwf validate` reports\n  `BLOCK_IMPORTS_ZOD` with the file and line, the compiler `ZOD_IMPORT`.\n  Type-only imports and a pack’s own tests are allowed.\n- The renderer applies the declarations before the block renders: a missing\n  prop gets its default, `\"24\"` becomes `24`, nested members get their\n  defaults. A value that still does not fit is **kept as written** and\n  reported under `pwf dev`; `pwf build` and `pwf validate` report it as\n  `BLOCK_PROP_SHAPE`. Your component reads `props.size` already defaulted, so\n  `?? 'md'` is not needed for a declared default.\n\nMigrate with the CLI first, then edit the code:\n\n```bash\npwf migrate blocks ./my-pack --check   # report only\npwf migrate blocks ./my-pack           # writes definition.props\n```\n\nIt reads the schema and the component’s own literal fallbacks\n(`props.gap ?? '1rem'`) and writes what a visitor actually saw on 2.x: the code’s\nfallback first, then the manifest’s default, then the schema’s. Every\ndisagreement is in the report; review it. Then delete the zod import, the\nschema constants and `schema:`, and turn enum helpers (`variantSchema.options`)\ninto plain `as const` arrays. In tests, build props as plain objects; to test\ndefaults, use `applyBlockProps(props, manifest.definition.props)` from\n`@pwfabric/contracts`.\n\nSee [`defineBlock()`](/authoring/define-block) and block-manifest “Prop shape”\nin the [specification](/specification).\n\n### Render must be pure\n\nThe build renders each page’s first frame outside a browser, and the browser\nhydrates it. A block’s render must give the same output wherever it runs:\n\n- browser APIs (`window`, `document`, `matchMedia`, storage, measuring),\n  `new Date()`, `Date.now()` and random values belong in effects and event\n  handlers, never in render or a `useState` initializer;\n- the first frame should not depend on a measured size;\n- a block that is not pure still works, but the browser draws it again after\n  the static paint, and the page may move.\n\n### `context.locale` and `context.appHref`\n\n- **`context.locale`** is the app’s locale (BCP 47). Format numbers, prices\n  and dates with it. Never read `<html lang>`: the build has no document, and a\n  price painted as “249 €” at build and “€249” in the browser is a hydration\n  mismatch.\n- **`context.appHref(path)`** writes an app page’s address in the host’s\n  router form: `#/webhooks?x=1` under the hash router, `<base>/webhooks?x=1`\n  under the path router. Use it for links a block builds itself (markdown\n  links in prose, table cells from a template). A `href` prop needs nothing;\n  the host has rewritten it.\n\n### Words a block draws\n\nA block’s own words (a “Loading…”, an empty state) come from the app:\n`useAppMessage('ui.<id>', fallback, vars)` from `@pwfabric/runtime`. A prop\nthe block already has still wins.\n\n### Imports that moved\n\nOn a page that `embed.js` seeds, `@pwfabric/authoring` gives a block the\nruntime plus `defineBlock`, `isCustomBlockDefinition`, `createBlockInstance`\nand `validateBlockDefinition` (`@pwfabric/authoring/block`). It no longer\ngives `defineFactory`, the custom-block registry or the props validators.\n\n## 3. Apps\n\n### `messages`: the app writes every word\n\n`app/plan.json` `messages` is a flat map from id to string, written in the\nplan’s `locale`. The runner reads every word it draws there first (`gate.*`,\n`pill.*`, `account.*`, `notFound.*`, `session.*`, `bridge.*`, `auth.error.*`),\nand nowhere else: since 3.0.1 the engine has no fallback words, a missing id is\ndrawn empty and `pwf validate` reports it as an error. Blocks read `ui.*`. Placeholders are `{name}`,\n`{code}` and `{n}`.\n\n- `pwf validate` reports `MESSAGES_MISSING` for the ids your app can reach\n  and does not set: an error when the locale is not English, a warning\n  otherwise.\n- There is no Turkish runner copy and no `runApp({ locale })` any more.\n- With no title the app has no `<title>` text, and with no `locale` the shell\n  has no `lang`. The engine no longer makes either up.\n- The navbar greeting is not rewritten. Write your own with `{{me.name}}`.\n\n### Codes, not sentences\n\nThe engine says *what happened*; the page decides what to say.\n\n- `{{__errors.<id>}}` is one of `unauthenticated`, `forbidden`, `not_found`,\n  `conflict`, `server`, `network`, `unconnected`, `error`. Branch on it; do not\n  show it (`ERROR_BOUND_AS_TEXT`). `{{__errorCodes.<id>}}` still holds the HTTP\n  status.\n- Forms and the `write` action write `statusKeys.reason` (`validation`,\n  `unauthenticated`, `forbidden`, `conflict`, `server`, `network`, `error`) and\n  `statusKeys.fields` (the refused field names). `statusKeys.message` is gone\n  (`STATUS_KEY_UNKNOWN`). `statusKeys.detail` is for the developer, never for\n  the page.\n- A 409 is `conflict`, with `fields` naming the unique key. Give it its own\n  words (“You have already replied to this session”).\n\n### Auth as state and actions\n\n- The page scope has **`__auth`** (`signedIn`, `user`, `methods`,\n  `registration`, `error`) and **`me`** (`__auth.user`, `null` signed out).\n  Neither carries a token.\n- Any block can start sign-in: `action: { type: 'auth:signIn', method? }`,\n  `auth:register`, `auth:signOut`. A form whose `onSubmitAction` is\n  `auth:signIn` or `auth:register` sends its `email`, `password`, `name` and\n  `invitation` inputs.\n- **`app.signIn`** in `pwpack.json` names the app’s own sign-in page. The\n  runner draws it inside the shell, in front of every page of an app that\n  requires sign-in, and when an `auth:*` action has nothing to send.\n  `__auth.error` is a code (`refused`, `exists`, `invalid`, `server`,\n  `network`, `unavailable`): branch on it, never show it.\n- **`registration`** in `auth.json` is `open`, `invite` or `closed`. The\n  default is `closed` when the app requires sign-in and `open` otherwise.\n  “Sign up” is offered only when it is `open`. A team app should be `invite`\n  or `closed`, with its data granted to a declared role, not to every member.\n- Query values may read `{{me.*}}` (`owner eq {{me.id}}`). Signed out, such a\n  source is idle and lists nothing; signing in asks again.\n- `me` and every `__*` name are reserved source ids (`SOURCE_ID_RESERVED`).\n\n### The record rules\n\nThe record host (`pwf dev`, `pwf run`, and any platform backend that follows\nthe spec) checks every write:\n\n- types are strict: `\"10\"` is refused for a `number`, `\"on\"` or `1` for a\n  `boolean`. Forms send the record’s declared fields only, each converted to\n  its type, so an OTP helper input never reaches the record;\n- new field rules: type `email`; `min`, `max`, `integer` on numbers;\n  `mustBe` (a consent box declares `\"required\": true, \"mustBe\": true`);\n- a `relation` must name a record the writer can read;\n- an entity’s `unique` keys (`\"unique\": [[\"owner\", \"sessionId\"]]`) refuse a\n  duplicate with `409 CONFLICT`;\n- the server role `ownerName` stores the writer’s display name; show it as the\n  author and compare `owner` with `me.id`;\n- a file input in a form is refused before sending, with the field named,\n  instead of being dropped.\n\n### Data that behaves differently\n\n- A source that fails for a real reason binds no rows, also after a refresh\n  or a poll.\n- A record key that resolves to nothing (`id eq {{state.id}}` with no `id`)\n  asks for nothing: the source is idle from the first render, and a\n  `notFoundWhenEmpty` page shows the not-found page.\n- A source the access rules close to a visitor without a session carries\n  `requiresSession`. Signed out it is not asked: no rows, `__errors.<id>`\n  `unauthenticated`. Design the signed-out state of those pages.\n- A behavior on a block inside a `repeat` resolves `{{item.*}}` and\n  `{{index}}`, so a per-row “Remove” can send `{{item.id}}`.\n- A click runs the manifest’s default `action` when the receipt sets none.\n\n### Smaller changes\n\n- `href: \"\"` is no longer a link to the entry page; write `/`.\n- `date(v)` writes `18 Nov 2026`; `time(v)` writes `14:30`, without seconds.\n  Both take a style: `date(v, 'long')`. A value that is not a date writes\n  nothing.\n- `style.maxWidth` no longer centres a block; add `margin: '0 auto'`.\n- `find(list, field, value)` picks one row from a list.\n- `frame-src 'self'` opens only for your own `.pdf` and `.txt` media, never\n  `.html`.\n\n## 4. Hosts\n\nA host that serves `pwf build` output as it is needs nothing new. A host that\nserves, rewrites or publishes builds itself follows these.\n\n### The session probe answers 200 signed out\n\n`GET /_auth/session` answers a visitor with no session\n`200 { \"data\": { \"signedIn\": false } }`, not 401. A live session answers\n`{ signedIn: true, token, … }`. 401 stays the answer of the endpoints that need\na session. See [Sessions](/self-host/session).\n\n### The static first paint shell\n\n`pwf build` renders each page’s first frame (signed out, phone width, the\napp’s locale, every fetched source loading) and the runner hydrates it.\n\n- The entry page’s HTML is in `<template id=\"pw-entry-frame\">`, after an\n  empty `#root`. Every other painted page is in `pwpack/surfaces/<key>.html`.\n  Serve them, and cache them like the rest of `pwpack/`.\n- The shell carries two JSON blocks: `pw-first-paint` (which pages are painted\n  and which query keys change them) and `pw-page-hints` (per page: its receipt,\n  block modules, first image and frame).\n- **Three inline scripts** are allowed by hash in `script-src`: the import map,\n  the first-paint script and the page-hints script. A host that rewrites the\n  shell must keep their text byte for byte, or recompute the hashes.\n- The shell writes no static per-page preload links: the page-hints script\n  preloads the opened page only. Block modules are preloaded `as=\"fetch\"` and\n  fetched with default credentials (`same-origin`).\n- Not painted: an app that requires sign-in, and the `app.signIn` page.\n  A record page is painted as its loading frame.\n- `project.json` gains `messages`, `signInSurfaceId` and\n  `identity.registration`. The first frame’s sign-in control comes from that\n  declaration, not from `auth.json`.\n\nSee pwapp-format §2.5 in the [specification](/specification) and\n[the envelope](/self-host/envelope).\n\n### Sign-in and records\n\n- Write `registration`, resolved, into `auth.json`; omit `registerUrl` when it\n  is `closed`; refuse sign-up with `403 REGISTRATION_CLOSED` or\n  `INVITATION_REQUIRED`.\n- Serve the `signInSurfaceId` receipt without a session.\n- Answer `principal.roles`.\n- Implement the record rules above (`prepareRecordWrite`, now on\n  `@pwfabric/contracts/record-write`), including `ownerName` and `409 CONFLICT`.\n- A source marked `requiresSession` must be answerable with a session.\n\n### Imports that moved\n\nThe package roots carry what a visitor’s page runs; tooling moved to subpaths.\n\n| Was on | Now |\n|---|---|\n| `@pwfabric/contracts` zod schemas (`surfaceDocumentSchema`, `safeParsePwpackIdentity` …) | `@pwfabric/contracts/schemas` |\n| `@pwfabric/contracts` atom and `requires.packs` values (`classifyAtom`, `satisfiesSemverRange` …) | `@pwfabric/contracts/pack` |\n| `@pwfabric/contracts` `prepareRecordWrite`, `isRecordServerField` | `@pwfabric/contracts/record-write` |\n| `@pwfabric/contracts` `WEBFONT_ALLOW_LIST`, `findAllowedWebfont`, `parseFontStack` | `@pwfabric/contracts/webfonts` |\n| `@pwfabric/core` zod schemas (`blockLayoutSchema` …) | `@pwfabric/core/schemas` |\n| `@pwfabric/core` `BLOCK_HOST_IMPORTS`, `blockImportMap`, `shimSource` … | `@pwfabric/core/host-imports` |\n| `@pwfabric/core` `defineConfigSchema` and its builders | `@pwfabric/core/config-schema` |\n| `@pwfabric/core` `observe*`, `DEFAULT_BUDGET`, `getRating` | `@pwfabric/core/monitoring` |\n| `@pwfabric/runtime` zod schemas (`surfaceJsonSchema` …) | `@pwfabric/runtime/schemas` |\n| `@pwfabric/runtime` `PostgresEntityConnector`, `createPostgresConnector` | `@pwfabric/runtime/entity/postgres` |\n| `@pwfabric/runtime` SEO, analytics, Graph, perf | `@pwfabric/runtime/seo`, `/analytics`, `/graph`, `/perf` |\n| `@pwfabric/runtime` (and `/capability`) platform capability declarations | `@pwfabric/runtime/platform-capabilities` |\n\nTypes stay on the package roots. The runner’s `doorOf` and `declaresBridge`\nare replaced by `firstFrameDoorOf(project)`; `runApp({ locale })` and the\nrunner copy exports are replaced by `runnerMessages` and the id list\n`RUNNER_MESSAGE_IDS` (3.0.1 removed `RUNNER_MESSAGES`, the English defaults).\n\n## Checking the result\n\n```bash\npwf validate      # ENGINE_RANGE_EXCLUDED, BLOCK_IMPORTS_ZOD, MESSAGES_MISSING,\n                  # STATUS_KEY_UNKNOWN, ERROR_BOUND_AS_TEXT, BLOCK_PROP_SHAPE …\npwf build && pwf run .pwf/out\n```\n\nOpen each page at phone width with the network throttled: the page should\nappear before the scripts arrive and must not redraw when they do. In the\nengine repository, `pnpm check:hydration <app>` does this for every painted\npage of an app.\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on November 19, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← Upgrading to 3.5",
+                    "href": "/upgrading-to-3-5",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "id": "next",
+                  "type": "link",
+                  "props": {
+                    "text": "Specification →",
+                    "href": "/specification",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "1. The engine range",
+                    "href": "#1-the-engine-range",
+                    "level": 2
+                  },
+                  {
+                    "label": "2. Blocks",
+                    "href": "#2-blocks",
+                    "level": 2
+                  },
+                  {
+                    "label": "Props live in the manifest; no zod",
+                    "href": "#props-live-in-the-manifest-no-zod",
+                    "level": 3
+                  },
+                  {
+                    "label": "Render must be pure",
+                    "href": "#render-must-be-pure",
+                    "level": 3
+                  },
+                  {
+                    "label": "context.locale and context.appHref",
+                    "href": "#contextlocale-and-contextapphref",
+                    "level": 3
+                  },
+                  {
+                    "label": "Words a block draws",
+                    "href": "#words-a-block-draws",
+                    "level": 3
+                  },
+                  {
+                    "label": "Imports that moved",
+                    "href": "#imports-that-moved",
+                    "level": 3
+                  },
+                  {
+                    "label": "3. Apps",
+                    "href": "#3-apps",
+                    "level": 2
+                  },
+                  {
+                    "label": "messages: the app writes every word",
+                    "href": "#messages-the-app-writes-every-word",
+                    "level": 3
+                  },
+                  {
+                    "label": "Codes, not sentences",
+                    "href": "#codes-not-sentences",
+                    "level": 3
+                  },
+                  {
+                    "label": "Auth as state and actions",
+                    "href": "#auth-as-state-and-actions",
+                    "level": 3
+                  },
+                  {
+                    "label": "The record rules",
+                    "href": "#the-record-rules",
+                    "level": 3
+                  },
+                  {
+                    "label": "Data that behaves differently",
+                    "href": "#data-that-behaves-differently",
+                    "level": 3
+                  },
+                  {
+                    "label": "Smaller changes",
+                    "href": "#smaller-changes",
+                    "level": 3
+                  },
+                  {
+                    "label": "4. Hosts",
+                    "href": "#4-hosts",
+                    "level": 2
+                  },
+                  {
+                    "label": "The session probe answers 200 signed out",
+                    "href": "#the-session-probe-answers-200-signed-out",
+                    "level": 3
+                  },
+                  {
+                    "label": "The static first paint shell",
+                    "href": "#the-static-first-paint-shell",
+                    "level": 3
+                  },
+                  {
+                    "label": "Sign-in and records",
+                    "href": "#sign-in-and-records",
+                    "level": 3
+                  },
+                  {
+                    "label": "Imports that moved",
+                    "href": "#imports-that-moved-1",
+                    "level": 3
+                  },
+                  {
+                    "label": "Checking the result",
+                    "href": "#checking-the-result",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CUpgrading%20to%203.0%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/upgrading-to-3.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "to-top",
+                  "type": "back-to-top",
+                  "props": {
+                    "label": "Scroll to top"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}

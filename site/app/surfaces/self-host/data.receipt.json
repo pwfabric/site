@@ -1,0 +1,307 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "self-host-data",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "Data and receipts",
+  "description": "What a self-hosted pwapp puts on the wire when it has data — the source model the runtime expects, the exact endpoints it calls, the request and response shapes, and what your host must therefore serve or proxy.",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Self-hosting",
+                    "href": "/self-host"
+                  },
+                  {
+                    "label": "Data and receipts"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-button",
+              "props": {
+                "value": "# Data and receipts\n\nA static pwapp makes no network call beyond fetching its own files. The moment\na page declares a data source — a list, a table, a form — the runtime fetches\nover HTTP. This page is written from the engine source and says, per call:\nwhere the base URL comes from, which method and path are used, what auth is\nattached, and what the response must look like.\n\n## Three transports, one contract\n\n| A source that… | Goes through | Talks to |\n|---|---|---|\n| reads or writes the app's own records | `DataService` (`kind: 'rest'`) | the app's record API base — whichever server implements this protocol |\n| is bound to a connection (`connector: …`) | a **declared engine** on `HttpEntityConnector` | the host named in the declaration (Graph, your API…) |\n| has no address (`kind: 'entity'`, no facade) | nothing — renders `fallback` or an empty list | nobody |\n\nThere is one HTTP transport (`HttpEntityConnector`); every engine is a\nlayer of declared facts on top of it, never a second `fetch` body.\n\nSource: `packages/runtime/src/data/manager.ts`,\n`packages/runtime/src/entity/http-connector.ts`.\n\n## The data model the runtime reads\n\nData lives in a page's **receipt**, inside two capability entries:\n\n- `platform/persistence` → `config.dataSources[]` (reads) and `config.initialState`.\n- `platform/entities` → `config.formBindings[]` (writes: `{ formId, sourceId }`).\n\nA data source is JSON with these fields (`dataSourceSchema`):\n\n| Field | Meaning |\n|---|---|\n| `id` | key in the binding context — `{{products}}` |\n| `kind` | `rest` · `static` · `state` · `entity` |\n| `endpoint`, `method` | `rest` only; `method` is `GET` unless stated. `{{state.x}}` in the endpoint is resolved first |\n| `returns` | the property holding the list (`data`), dotted paths allowed; absent when the body **is** the array. A named path that is missing throws |\n| `authProviderRef` | a **name** the host answers with a live token; never a value |\n| `query` | `{ filter, sort, pagination }` — for a `rest` source, applied **client-side after** the fetch and never sent; a read through the entity connector sends it as list parameters (see the endpoint table) |\n| `entityType`, `connector` | `entity` only — which collection, and which declared connection serves it |\n| `fallback` | bound as the data when the source cannot be served; `__errors.<id>` stays set |\n\nThe query language is `filter: { field, operator, value, and?, or? }` with\noperators `eq neq gt gte lt lte in contains startsWith`, `sort: [{ field,\ndirection }]`, `pagination: { offset, limit }`. It is applied by\n`applyEntityQuery` on whatever rows came back — so a self-host API does not\nneed to implement filtering at all; it only needs to return the rows.\n\nSource: `packages/contracts/src/fabric/surface-schema.ts` (`dataSourceSchema`),\n`packages/runtime/src/entity/types.ts`,\n`packages/runtime/src/entity/apply-query.ts`.\n\n## What a receipt is\n\nA receipt is the per-page render input: `pwpack/surfaces/<pageKey>.receipt.json`,\nshaped `{ title?, blocks[], appearance?, capabilities[] }`. It is a\n**design-time artifact**: the build writes one per page, with entity sources\nalready rewritten into REST sources when the app has a record API (next\nsection) and form bindings derived from the plan. The runner fetches it per\nroute with plain `fetch()` and hands it to the renderer; nothing at runtime\ngenerates, validates or posts a receipt back.\n\nThe only runtime request that mentions a receipt is the file fetch itself. A\nhost that gates an app's pages MAY also gate the files: refuse\n`*.receipt.json` with `401 SIGN_IN_REQUIRED` unless the request carries\n`x-app-session` (or a bearer) that its session endpoint accepts. The runner\nsends `x-app-session` on receipt fetches for that reason. On a plain static\nhost that gate does not exist: a receipt is a file, served like any other.\n\nSource: `packages/runner/src/types.ts` (`SurfaceReceipt`),\n`packages/runner/src/helpers.ts` (`fetchJson`),\n`packages/runner/src/run-app.ts` (`route()`).\n\n## Where the base URL comes from\n\nThere is no `apiBaseUrl` option on `runApp()`. The base is frozen into the\nbundle when the app is built and recovered from it at runtime:\n\n1. The build is given the app's record API base, `<appApiBase>`: one URL under\n   which the server answers the endpoint table below for this app.\n2. The build rewrites every `kind: 'entity'` source with no `connector`\n   into `{ kind: 'rest', endpoint: '<appApiBase>/records/<entityType>', method: 'GET', authProviderRef: '<appApiBase>', returns: 'data' }`,\n   and adds one such source per type the plan says the page reads.\n3. `auth.json` writes the app door as addresses — `loginUrl = <appApiBase>/login`,\n   `registerUrl`, `logoutUrl`, `sessionUrl` for a password door; `startUrl`,\n   `gatewaySessionUrl`, `gatewayLogoutUrl` for a provider door — and MAY state\n   the base itself as `apiBase`. `pwf dev` always states it.\n4. The runner derives `ownApiBase` the same way for every sign-in method:\n   `apiBase` when present, else the first door address that ends in its route\n   with that route removed (`loginUrl` − `/login`, `registerUrl` − `/register`,\n   `sessionUrl` − `/session`, `logoutUrl` − `/logout`, `startUrl` −\n   `/_auth/start`, `gatewaySessionUrl` − `/_auth/session`, `gatewayLogoutUrl` −\n   `/_auth/logout`). A gateway on the app's own origin (`/_auth/start`) leaves\n   no base to read, so such a host states `apiBase`.\n5. `getAccessToken(ref)` answers **only** when `ref` names `ownApiBase` (equal\n   as written, or once both are resolved against the page), with the app\n   session token — whichever door it came from, password or provider — else\n   the PKCE bridge token, else `null`. A ref that is not the app's own door\n   gets nothing, so a token never reaches a third party.\n\n**Host API contract: whenever the runner holds a session, every data request\nto the app's own API carries `Authorization: Bearer <token>`.** A host whose\nrecords are gated must therefore make the receipts' `authProviderRef` equal\nthe base `auth.json` names (state `apiBase` when its door addresses do not end\nin the base).\n\nConsequence for a self-host: the addresses are in `pwpack/surfaces/*.receipt.json`\n(`endpoint`, `authProviderRef`) and `pwpack/auth.json` (`apiBase` and the door\naddresses). To point the app at a different API you edit those strings; they\nmust stay equal or no token is attached. An app with **no** `auth.json` has no `ownApiBase` and every request\ngoes out anonymous.\n\nRequests carry `Content-Type: application/json`, the source's `headers`, and\n`Authorization: Bearer <token>` when a ref resolves. `credentials` is `'include'`\nonly if `DataServiceConfig.platformApiOrigin` matches the URL's origin; the\nrunner never sets that field, so a pwapp sends `credentials: 'omit'` —\ncookies are never used on this path.\n\nSource: `packages/runner/src/api-base.ts` (`ownApiBaseOf`, `isOwnApiRef`),\n`packages/runner/src/run-app.ts` (`dataServiceConfig.getAccessToken`),\n`packages/runtime/src/data/manager.ts` (`fetchRest`, `isPlatformOrigin`).\n\n## The endpoint table\n\nBase: `<appApiBase>`, any URL the server chooses (for example\n`https://api.example.com/apps/:appId`). The server resolves the **visitor**\nfrom `x-app-session` or `Authorization: Bearer`. A bad token is `401 SESSION_INVALID`\n(or `401 INVALID_TOKEN` for an external issuer). No token is allowed unless the\napp's identity says `required: true`, in which case the answer is\n`401 { error: { code: 'SIGN_IN_REQUIRED', topology, methods?, issuer? } }`.\n\n| Method | Path | Auth | Body | 2xx response |\n|---|---|---|---|---|\n| GET | `/records/:entityType?limit&offset&sort&filter&include` | visitor (optional unless required) | — | `{ data: Record[], meta: { total, scope, timestamp } }` |\n| GET | `/records/:entityType/count[?filter=]` | visitor | — | `{ data: { fn: \"count\", value, count } }` |\n| GET | `/records/:entityType/aggregate?fn=count\\|sum\\|avg&field=&filter=` | visitor | — | `{ data: { fn, field?, value, count } }` |\n| GET | `/records/:entityType/:id` | visitor | — | `{ data: Record }` |\n| POST | `/records/:entityType` | visitor | `{ …fields }` — the record itself; a lone `{ data: { …fields } }` is unwrapped | `201 { data: Record }` |\n| PATCH | `/records/:entityType/:id` | visitor | `{ …partial }` — same rule as POST | `{ data: Record }` |\n| DELETE | `/records/:entityType/:id` | visitor | — | `{ data: { id, deleted: true } }` |\n| POST | `/login` | none (5/min) | `{ email, password }` | `{ data: { id, principalId, projectId, expiresAt, token, principal } }` |\n| POST | `/register` | none (5/min) | `{ email, password, displayName? }` | `201`, same shape |\n| POST | `/logout` | `x-app-session` | — | `{ data: { signedOut: true } }` |\n| GET | `/session` | visitor | — | `{ data: { principal: AppPrincipal \\| null } }` |\n\nWho may call each route is the app's access rules (`auth.json` `access`). As\n`pwf dev`'s host and `@pwfabric/cli/host` enforce them:\n\n- An app that declares no rule leaves every model open. Once it declares any\n  rule, a model **no rule names is closed** — nobody was granted it, so a\n  collection that only a receipt reads must be named to be read.\n- A caller whose only grant on a model is **`count`** gets the plain,\n  unfiltered `GET /records/:type/count` over every row. A filtered count or\n  any `/aggregate` needs `list` and runs over the rows `list` reaches: a filter\n  or a sum would otherwise read field values out of rows the caller may not\n  see, one number at a time.\n\nBoth are stricter than format 1.0 of the definitions spec requires (there, a\nmodel no rule names is open and `count` covers `count`/`aggregate` over every\nrow); a server MAY be stricter than the rules, never more open.\n\n**Name every model.** A host that publishes apps can be stricter still: an\napp with no `access` block serves its pages and no records, and a model no\nrule names is closed. `pwf dev` keeps an app with no rule at all open, so\n`pwf validate` (and `pwf pack`) report every declared model that no rule names\nas an error, `ACCESS_RULE_MISSING` — with no `access` block, that is every\nmodel. Public data needs an explicit rule:\n\n```json\n\"access\": { \"roles\": [], \"rules\": [\n  { \"subject\": \"public\", \"model\": \"Product\", \"rule\": \"read\" },\n  { \"subject\": \"member\", \"model\": \"Order\",   \"rule\": \"create, read own\" }\n] }\n```\n\n`Record` is `{ id, entityType, …fields, createdAt, updatedAt }` — the stored\nfields are spread to the top level. `limit` is clamped to 1–500 (default 100);\n`offset` ≥ 0; ordering is `updatedAt` descending unless `sort` says otherwise.\nThe client sends `limit`, `offset`, `sort=<field>:<asc|desc>,…` and\n`filter=<json>` (the query-language filter object); a server should apply\n`filter`, then `sort`, then cut the page, and may ignore `include`.\n`meta.total` is the number of records **matching** the request — after\n`filter`, before `offset`/`limit` — because the runtime computes \"there is\nmore\" as `total > offset + data.length`. Create, read and update answer\n`{ data: Record }`; read a created record's id from `data.id`.\n`scope` is `project` or, for a\ncollection the app's entity definitions mark per-visitor, `owner` — an\nowner-scoped read with no visitor matches nothing. Errors are\n`{ error: { code, message } }` with `400 INVALID_BODY` / `VALIDATION_FAILED`,\n`403 FORBIDDEN`, `404 NOT_FOUND` / `PROJECT_NOT_FOUND`. A server should\nvalidate a POST body against the app's entity definition. How long a session\nlives is the server's choice; store only a hash of the token.\n\nCORS: the server must allow `Authorization`, `Content-Type` and\n`X-App-Session` from every origin the app is served from. A pwapp served from\nan origin outside that list is refused at preflight.\n\n## Worked example — a list read and a form write\n\nA built catalog page carries this source:\n\n```json\n{ \"id\": \"Product\", \"kind\": \"rest\", \"method\": \"GET\",\n  \"endpoint\": \"https://api.example.com/apps/demo/records/Product\",\n  \"authProviderRef\": \"https://api.example.com/apps/demo\",\n  \"returns\": \"data\" }\n```\n\nThe runtime sends, for a signed-in visitor:\n\n```http\nGET /apps/demo/records/Product HTTP/1.1\nHost: api.example.com\nContent-Type: application/json\nAuthorization: Bearer 8f3c…   ← the x-app-session token, as a bearer\n```\n\nand the server answers (row fields spread; `data` plucked by `returns`):\n\n```json\n{ \"data\": [ { \"id\": \"3b1e…\", \"entityType\": \"Product\", \"name\": \"Pear\", \"price\": 4.5,\n              \"createdAt\": \"2026-09-15T09:12:03.000Z\", \"updatedAt\": \"2026-09-15T09:12:03.000Z\" } ],\n  \"meta\": { \"total\": 1, \"scope\": \"project\", \"timestamp\": \"2026-09-16T08:00:00.000Z\" } }\n```\n\n`{{Product}}` now binds to the array. A form bound with\n`formBindings: [{ formId: \"form-1\", sourceId: \"Product\" }]` submits through the\nsame source with `method: 'POST'` and the form values **as they are** as the\nJSON body (`JSON.stringify(values)`), then emits `refreshAll` so the list\nre-reads. That is the engine's write contract everywhere — the form bridge and\n`HttpEntityConnector.create()` both send the record itself — and a server\nshould read it that way. It may also unwrap a lone `{ data: { … } }`, because the\nresponse envelope is `{ data }` and some callers mirror it; a record whose only\nfield is named `data` and holds an object is read as that envelope, which no\nentity definition today has. A self-host implementing the write side should\naccept the record itself and may accept the mirrored envelope.\n\nSource: `packages/runtime/src/render/BehaviorSurfaceProvider.tsx` (`writer`),\n`packages/runtime/src/entity/http-connector.ts` (`create`, `request`).\n\n## Sources bound to a connection — declared engines\n\nA source with `connector: '<name>'` is served by the connection of that name in\n`pwpack/connections.json`, whose engine arrives as **data** in\n`engines/manifest.json` (`{ connection, atomId, kind, engine }`; a bundled\nengine carries `moduleUrl` + `integrity` instead). The declaration is seven\nfacts, no code:\n\n```json\n{ \"host\": \"{baseUrl}\", \"path\": \"/{entityType}\", \"params\": { \"format\": \"json\" },\n  \"auth\": { \"type\": \"bearer\" },\n  \"read\": { \"items\": \"data\", \"id\": \"id\", \"flatten\": \"*\" },\n  \"write\": { \"bodyWrap\": \"data\" },\n  \"transforms\": [ { \"field\": \"price\", \"use\": \"numeric-string\" } ] }\n```\n\n`{name}` placeholders are filled from the connection's `config` strings; the\nscheme is stripped and `https://` prepended. One exception, for development:\nan explicit `http://` is kept when the host is loopback (`localhost`,\n`127.0.0.1`, `[::1]`, `*.localhost`). An `http://` host anywhere else is\ntreated like one with no scheme: the request goes to `https://`, never over\nplain HTTP.\nReads are `GET https://<host><path>?<params>`\nwith **no** surface query parameters (the query is applied client-side);\n`read.items` names the array, `read.id` the id, `flatten: \"*\"` means the item\nis the row. Creates `POST` the row (wrapped in `bodyWrap` if set); deletes\n`DELETE …/<id>`; `update` is refused. Auth `bearer` attaches the app's live\ntoken; `none` sends no header. Retries `408 429 500 502 503 504` three times\nwith backoff; 30 s timeout. These requests go to the declared host, never to\nthe app's own record API. The facade is built only when the app has a live external-issuer (PKCE) sign-in **or** some\nengine declares `auth.type: 'none'`; otherwise those panels draw `fallback`.\n\nSource: `packages/contracts/src/fabric/atom.ts` (`engineDeclarationSchema`),\n`packages/runtime/src/connectors/declared-connector.ts`,\n`packages/runtime/src/entity/http-connector.ts`,\n`packages/runner/src/entity-facade.ts`, `run-app.ts` (`needsNoIdentity`).\n\n## Thin vs fat\n\nThe runner always renders in **fat** mode: the receipt is inline, blocks come\nfrom `blocks/manifest.json`, and no API is needed to draw the page; the data\ncalls above are the only ones it makes. If a receipt declares\n`platform/entities` and no facade was built, fat mode supplies an **offline**\nin-memory facade — `kind: 'entity'` sources and their writes work for the life\nof the tab and vanish on reload. **Thin** mode is a different embed path\n(`PWFabric.render(target, { surfaceId }, { apiBaseUrl })`) that fetches\n`GET {apiBaseUrl}/api/surfaces/:id/published` or `/api/surfaces/by-slug/:tenant/:slug`\nand needs a server that publishes surfaces at those paths; a pwapp never uses it.\n\nSource: `packages/embed/src/index.ts`, `fat.ts`,\n`capabilities-stub.ts`, `thin.ts`; `packages/runner/src/run-app.ts` (`mode: 'fat'`).\n\n## What your host must provide\n\n**Static only** — nothing beyond the files.\n\n**Data** — implement the table above under one base, and make sure that base\nis what `endpoint`/`authProviderRef` in every receipt and the URLs in\n`auth.json` say (build the app against it, or rewrite those strings in the\nbuilt files). Your page origin must be in the server's CORS allow list, and\nthe app's identity declaration decides whether anonymous reads are answered.\nMinimum for read-only apps: `GET /records/:type`\nreturning `{ data: Record[] }` with permissive CORS on `Authorization` and\n`Content-Type`. For sign-in-gated apps, also `POST /login` returning\n`{ data: { token, expiresAt, … } }` and honour `Authorization: Bearer` on reads.\nFiltering, sorting and pagination beyond `limit`/`offset` are optional — the\nruntime applies the declared query itself.\n\n**Developing locally** — `pwf dev` serves the app's records from memory and\nseeds each collection from `app/data/<Entity>.json`, shaped\n`{ \"data\": [ records ] }`. The seed files are a development convention only;\na published app does not carry them as its records. An entity declared with\n`\"scope\": \"owner\"` (draft) is kept per visitor.\n\n**External issuer** — an external-issuer `auth.json` carries no door address\nto read a base from. State `apiBase` in it (`pwf dev` does) and the runner sends\nthe issuer's token on the app's own record requests; without it, those\nrequests go out anonymous (session-protocol §9), so serve those records without\na gate or read them through a connection whose engine uses the issuer's token.\n\n**Building blocks** — the pieces `pwf dev`'s host is made of are a public\nentry, `@pwfabric/cli/host` (Node): `accessOf` and `parseRule` (the access\nevaluator), `RecordStore` (in-memory records that enforce the rules and throw\n`HostError { status, code }`), `rewriteEntitySources` (a receipt's entity\nsources rewritten to `<base>/records/…` with `authProviderRef: <base>`),\n`authAddresses` (the envelope `auth.json` for a declaration, pointed at\n`<base>`, `apiBase` included), `readAuth`, `readEntities`, `readSeed`, and\n`createLocalHost` itself, with their types. `pwf dev` imports the same entry.\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed",
+                "size": "md"
+              },
+              "style": {
+                "borderRadius": "6px",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# Data and receipts\n\nA static pwapp makes no network call beyond fetching its own files. The moment\na page declares a data source — a list, a table, a form — the runtime fetches\nover HTTP. This page is written from the engine source and says, per call:\nwhere the base URL comes from, which method and path are used, what auth is\nattached, and what the response must look like.\n\n## Three transports, one contract\n\n| A source that… | Goes through | Talks to |\n|---|---|---|\n| reads or writes the app’s own records | `DataService` (`kind: 'rest'`) | the app’s record API base — whichever server implements this protocol |\n| is bound to a connection (`connector: …`) | a **declared engine** on `HttpEntityConnector` | the host named in the declaration (Graph, your API…) |\n| has no address (`kind: 'entity'`, no facade) | nothing — renders `fallback` or an empty list | nobody |\n\nThere is one HTTP transport (`HttpEntityConnector`); every engine is a\nlayer of declared facts on top of it, never a second `fetch` body.\n\nSource: `packages/runtime/src/data/manager.ts`,\n`packages/runtime/src/entity/http-connector.ts`.\n\n## The data model the runtime reads\n\nData lives in a page’s **receipt**, inside two capability entries:\n\n- `platform/persistence` → `config.dataSources[]` (reads) and `config.initialState`.\n- `platform/entities` → `config.formBindings[]` (writes: `{ formId, sourceId }`).\n\nA data source is JSON with these fields (`dataSourceSchema`):\n\n| Field | Meaning |\n|---|---|\n| `id` | key in the binding context — `{{products}}` |\n| `kind` | `rest` · `static` · `state` · `entity` |\n| `endpoint`, `method` | `rest` only; `method` is `GET` unless stated. `{{state.x}}` in the endpoint is resolved first |\n| `returns` | the property holding the list (`data`), dotted paths allowed; absent when the body **is** the array. A named path that is missing throws |\n| `authProviderRef` | a **name** the host answers with a live token; never a value |\n| `query` | `{ filter, sort, pagination }` — for a `rest` source, applied **client-side after** the fetch and never sent; a read through the entity connector sends it as list parameters (see the endpoint table) |\n| `entityType`, `connector` | `entity` only — which collection, and which declared connection serves it |\n| `fallback` | bound as the data when the source cannot be served; `__errors.<id>` stays set |\n\nThe query language is `filter: { field, operator, value, and?, or? }` with\noperators `eq neq gt gte lt lte in contains startsWith`, `sort: [{ field,\ndirection }]`, `pagination: { offset, limit }`. It is applied by\n`applyEntityQuery` on whatever rows came back — so a self-host API does not\nneed to implement filtering at all; it only needs to return the rows.\n\nSource: `packages/contracts/src/fabric/surface-schema.ts` (`dataSourceSchema`),\n`packages/runtime/src/entity/types.ts`,\n`packages/runtime/src/entity/apply-query.ts`.\n\n## What a receipt is\n\nA receipt is the per-page render input: `pwpack/surfaces/<pageKey>.receipt.json`,\nshaped `{ title?, blocks[], appearance?, capabilities[] }`. It is a\n**design-time artifact**: the build writes one per page, with entity sources\nalready rewritten into REST sources when the app has a record API (next\nsection) and form bindings derived from the plan. The runner fetches it per\nroute with plain `fetch()` and hands it to the renderer; nothing at runtime\ngenerates, validates or posts a receipt back.\n\nThe only runtime request that mentions a receipt is the file fetch itself. A\nhost that gates an app’s pages MAY also gate the files: refuse\n`*.receipt.json` with `401 SIGN_IN_REQUIRED` unless the request carries\n`x-app-session` (or a bearer) that its session endpoint accepts. The runner\nsends `x-app-session` on receipt fetches for that reason. On a plain static\nhost that gate does not exist: a receipt is a file, served like any other.\n\nSource: `packages/runner/src/types.ts` (`SurfaceReceipt`),\n`packages/runner/src/helpers.ts` (`fetchJson`),\n`packages/runner/src/run-app.ts` (`route()`).\n\n## Where the base URL comes from\n\nThere is no `apiBaseUrl` option on `runApp()`. The base is frozen into the\nbundle when the app is built and recovered from it at runtime:\n\n1. The build is given the app’s record API base, `<appApiBase>`: one URL under\n   which the server answers the endpoint table below for this app.\n2. The build rewrites every `kind: 'entity'` source with no `connector`\n   into `{ kind: 'rest', endpoint: '<appApiBase>/records/<entityType>', method: 'GET', authProviderRef: '<appApiBase>', returns: 'data' }`,\n   and adds one such source per type the plan says the page reads.\n3. `auth.json` writes the app door as addresses — `loginUrl = <appApiBase>/login`,\n   `registerUrl`, `logoutUrl`, `sessionUrl` for a password door; `startUrl`,\n   `gatewaySessionUrl`, `gatewayLogoutUrl` for a provider door — and MAY state\n   the base itself as `apiBase`. `pwf dev` always states it.\n4. The runner derives `ownApiBase` the same way for every sign-in method:\n   `apiBase` when present, else the first door address that ends in its route\n   with that route removed (`loginUrl` − `/login`, `registerUrl` − `/register`,\n   `sessionUrl` − `/session`, `logoutUrl` − `/logout`, `startUrl` −\n   `/_auth/start`, `gatewaySessionUrl` − `/_auth/session`, `gatewayLogoutUrl` −\n   `/_auth/logout`). A gateway on the app’s own origin (`/_auth/start`) leaves\n   no base to read, so such a host states `apiBase`.\n5. `getAccessToken(ref)` answers **only** when `ref` names `ownApiBase` (equal\n   as written, or once both are resolved against the page), with the app\n   session token — whichever door it came from, password or provider — else\n   the PKCE bridge token, else `null`. A ref that is not the app’s own door\n   gets nothing, so a token never reaches a third party.\n\n**Host API contract: whenever the runner holds a session, every data request\nto the app’s own API carries `Authorization: Bearer <token>`.** A host whose\nrecords are gated must therefore make the receipts’ `authProviderRef` equal\nthe base `auth.json` names (state `apiBase` when its door addresses do not end\nin the base).\n\nConsequence for a self-host: the addresses are in `pwpack/surfaces/*.receipt.json`\n(`endpoint`, `authProviderRef`) and `pwpack/auth.json` (`apiBase` and the door\naddresses). To point the app at a different API you edit those strings; they\nmust stay equal or no token is attached. An app with **no** `auth.json` has no `ownApiBase` and every request\ngoes out anonymous.\n\nRequests carry `Content-Type: application/json`, the source’s `headers`, and\n`Authorization: Bearer <token>` when a ref resolves. `credentials` is `'include'`\nonly if `DataServiceConfig.platformApiOrigin` matches the URL’s origin; the\nrunner never sets that field, so a pwapp sends `credentials: 'omit'` —\ncookies are never used on this path.\n\nSource: `packages/runner/src/api-base.ts` (`ownApiBaseOf`, `isOwnApiRef`),\n`packages/runner/src/run-app.ts` (`dataServiceConfig.getAccessToken`),\n`packages/runtime/src/data/manager.ts` (`fetchRest`, `isPlatformOrigin`).\n\n## The endpoint table\n\nBase: `<appApiBase>`, any URL the server chooses (for example\n`https://api.example.com/apps/:appId`). The server resolves the **visitor**\nfrom `x-app-session` or `Authorization: Bearer`. A bad token is `401 SESSION_INVALID`\n(or `401 INVALID_TOKEN` for an external issuer). No token is allowed unless the\napp’s identity says `required: true`, in which case the answer is\n`401 { error: { code: 'SIGN_IN_REQUIRED', topology, methods?, issuer? } }`.\n\n| Method | Path | Auth | Body | 2xx response |\n|---|---|---|---|---|\n| GET | `/records/:entityType?limit&offset&sort&filter&include` | visitor (optional unless required) | — | `{ data: Record[], meta: { total, scope, timestamp } }` |\n| GET | `/records/:entityType/count[?filter=]` | visitor | — | `{ data: { fn: \"count\", value, count } }` |\n| GET | `/records/:entityType/aggregate?fn=count\\|sum\\|avg&field=&filter=` | visitor | — | `{ data: { fn, field?, value, count } }` |\n| GET | `/records/:entityType/:id` | visitor | — | `{ data: Record }` |\n| POST | `/records/:entityType` | visitor | `{ …fields }` — the record itself; a lone `{ data: { …fields } }` is unwrapped | `201 { data: Record }` |\n| PATCH | `/records/:entityType/:id` | visitor | `{ …partial }` — same rule as POST | `{ data: Record }` |\n| DELETE | `/records/:entityType/:id` | visitor | — | `{ data: { id, deleted: true } }` |\n| POST | `/login` | none (5/min) | `{ email, password }` | `{ data: { id, principalId, projectId, expiresAt, token, principal } }` |\n| POST | `/register` | none (5/min) | `{ email, password, displayName? }` | `201`, same shape |\n| POST | `/logout` | `x-app-session` | — | `{ data: { signedOut: true } }` |\n| GET | `/session` | visitor | — | `{ data: { principal: AppPrincipal \\| null } }` |\n\nWho may call each route is the app’s access rules (`auth.json` `access`). As\n`pwf dev`'s host and `@pwfabric/cli/host` enforce them:\n\n- An app that declares no rule leaves every model open. Once it declares any\n  rule, a model **no rule names is closed** — nobody was granted it, so a\n  collection that only a receipt reads must be named to be read.\n- A caller whose only grant on a model is **`count`** gets the plain,\n  unfiltered `GET /records/:type/count` over every row. A filtered count or\n  any `/aggregate` needs `list` and runs over the rows `list` reaches: a filter\n  or a sum would otherwise read field values out of rows the caller may not\n  see, one number at a time.\n\nBoth are stricter than format 1.0 of the definitions spec requires (there, a\nmodel no rule names is open and `count` covers `count`/`aggregate` over every\nrow); a server MAY be stricter than the rules, never more open.\n\n**Name every model.** A host that publishes apps can be stricter still: an\napp with no `access` block serves its pages and no records, and a model no\nrule names is closed. `pwf dev` keeps an app with no rule at all open, so\n`pwf validate` (and `pwf pack`) report every declared model that no rule names\nas an error, `ACCESS_RULE_MISSING` — with no `access` block, that is every\nmodel. Public data needs an explicit rule:\n\n```json\n\"access\": { \"roles\": [], \"rules\": [\n  { \"subject\": \"public\", \"model\": \"Product\", \"rule\": \"read\" },\n  { \"subject\": \"member\", \"model\": \"Order\",   \"rule\": \"create, read own\" }\n] }\n```\n\n`Record` is `{ id, entityType, …fields, createdAt, updatedAt }` — the stored\nfields are spread to the top level. `limit` is clamped to 1–500 (default 100);\n`offset` ≥ 0; ordering is `updatedAt` descending unless `sort` says otherwise.\nThe client sends `limit`, `offset`, `sort=<field>:<asc|desc>,…` and\n`filter=<json>` (the query-language filter object); a server should apply\n`filter`, then `sort`, then cut the page, and may ignore `include`.\n`meta.total` is the number of records **matching** the request — after\n`filter`, before `offset`/`limit` — because the runtime computes \"there is\nmore\" as `total > offset + data.length`. Create, read and update answer\n`{ data: Record }`; read a created record’s id from `data.id`.\n`scope` is `project` or, for a\ncollection the app’s entity definitions mark per-visitor, `owner` — an\nowner-scoped read with no visitor matches nothing. Errors are\n`{ error: { code, message } }` with `400 INVALID_BODY` / `VALIDATION_FAILED`,\n`403 FORBIDDEN`, `404 NOT_FOUND` / `PROJECT_NOT_FOUND`. A server should\nvalidate a POST body against the app’s entity definition. How long a session\nlives is the server’s choice; store only a hash of the token.\n\nCORS: the server must allow `Authorization`, `Content-Type` and\n`X-App-Session` from every origin the app is served from. A pwapp served from\nan origin outside that list is refused at preflight.\n\n## Worked example — a list read and a form write\n\nA built catalog page carries this source:\n\n```json\n{ \"id\": \"Product\", \"kind\": \"rest\", \"method\": \"GET\",\n  \"endpoint\": \"https://api.example.com/apps/demo/records/Product\",\n  \"authProviderRef\": \"https://api.example.com/apps/demo\",\n  \"returns\": \"data\" }\n```\n\nThe runtime sends, for a signed-in visitor:\n\n```http\nGET /apps/demo/records/Product HTTP/1.1\nHost: api.example.com\nContent-Type: application/json\nAuthorization: Bearer 8f3c…   ← the x-app-session token, as a bearer\n```\n\nand the server answers (row fields spread; `data` plucked by `returns`):\n\n```json\n{ \"data\": [ { \"id\": \"3b1e…\", \"entityType\": \"Product\", \"name\": \"Pear\", \"price\": 4.5,\n              \"createdAt\": \"2026-09-15T09:12:03.000Z\", \"updatedAt\": \"2026-09-15T09:12:03.000Z\" } ],\n  \"meta\": { \"total\": 1, \"scope\": \"project\", \"timestamp\": \"2026-09-16T08:00:00.000Z\" } }\n```\n\n`{{Product}}` now binds to the array. A form bound with\n`formBindings: [{ formId: \"form-1\", sourceId: \"Product\" }]` submits through the\nsame source with `method: 'POST'` and the form values **as they are** as the\nJSON body (`JSON.stringify(values)`), then emits `refreshAll` so the list\nre-reads. That is the engine’s write contract everywhere — the form bridge and\n`HttpEntityConnector.create()` both send the record itself — and a server\nshould read it that way. It may also unwrap a lone `{ data: { … } }`, because the\nresponse envelope is `{ data }` and some callers mirror it; a record whose only\nfield is named `data` and holds an object is read as that envelope, which no\nentity definition today has. A self-host implementing the write side should\naccept the record itself and may accept the mirrored envelope.\n\nSource: `packages/runtime/src/render/BehaviorSurfaceProvider.tsx` (`writer`),\n`packages/runtime/src/entity/http-connector.ts` (`create`, `request`).\n\n## Sources bound to a connection — declared engines\n\nA source with `connector: '<name>'` is served by the connection of that name in\n`pwpack/connections.json`, whose engine arrives as **data** in\n`engines/manifest.json` (`{ connection, atomId, kind, engine }`; a bundled\nengine carries `moduleUrl` + `integrity` instead). The declaration is seven\nfacts, no code:\n\n```json\n{ \"host\": \"{baseUrl}\", \"path\": \"/{entityType}\", \"params\": { \"format\": \"json\" },\n  \"auth\": { \"type\": \"bearer\" },\n  \"read\": { \"items\": \"data\", \"id\": \"id\", \"flatten\": \"*\" },\n  \"write\": { \"bodyWrap\": \"data\" },\n  \"transforms\": [ { \"field\": \"price\", \"use\": \"numeric-string\" } ] }\n```\n\n`{name}` placeholders are filled from the connection’s `config` strings; the\nscheme is stripped and `https://` prepended. One exception, for development:\nan explicit `http://` is kept when the host is loopback (`localhost`,\n`127.0.0.1`, `[::1]`, `*.localhost`). An `http://` host anywhere else is\ntreated like one with no scheme: the request goes to `https://`, never over\nplain HTTP.\nReads are `GET https://<host><path>?<params>`\nwith **no** surface query parameters (the query is applied client-side);\n`read.items` names the array, `read.id` the id, `flatten: \"*\"` means the item\nis the row. Creates `POST` the row (wrapped in `bodyWrap` if set); deletes\n`DELETE …/<id>`; `update` is refused. Auth `bearer` attaches the app’s live\ntoken; `none` sends no header. Retries `408 429 500 502 503 504` three times\nwith backoff; 30 s timeout. These requests go to the declared host, never to\nthe app’s own record API. The facade is built only when the app has a live external-issuer (PKCE) sign-in **or** some\nengine declares `auth.type: 'none'`; otherwise those panels draw `fallback`.\n\nSource: `packages/contracts/src/fabric/atom.ts` (`engineDeclarationSchema`),\n`packages/runtime/src/connectors/declared-connector.ts`,\n`packages/runtime/src/entity/http-connector.ts`,\n`packages/runner/src/entity-facade.ts`, `run-app.ts` (`needsNoIdentity`).\n\n## Thin vs fat\n\nThe runner always renders in **fat** mode: the receipt is inline, blocks come\nfrom `blocks/manifest.json`, and no API is needed to draw the page; the data\ncalls above are the only ones it makes. If a receipt declares\n`platform/entities` and no facade was built, fat mode supplies an **offline**\nin-memory facade — `kind: 'entity'` sources and their writes work for the life\nof the tab and vanish on reload. **Thin** mode is a different embed path\n(`PWFabric.render(target, { surfaceId }, { apiBaseUrl })`) that fetches\n`GET {apiBaseUrl}/api/surfaces/:id/published` or `/api/surfaces/by-slug/:tenant/:slug`\nand needs a server that publishes surfaces at those paths; a pwapp never uses it.\n\nSource: `packages/embed/src/index.ts`, `fat.ts`,\n`capabilities-stub.ts`, `thin.ts`; `packages/runner/src/run-app.ts` (`mode: 'fat'`).\n\n## What your host must provide\n\n**Static only** — nothing beyond the files.\n\n**Data** — implement the table above under one base, and make sure that base\nis what `endpoint`/`authProviderRef` in every receipt and the URLs in\n`auth.json` say (build the app against it, or rewrite those strings in the\nbuilt files). Your page origin must be in the server’s CORS allow list, and\nthe app’s identity declaration decides whether anonymous reads are answered.\nMinimum for read-only apps: `GET /records/:type`\nreturning `{ data: Record[] }` with permissive CORS on `Authorization` and\n`Content-Type`. For sign-in-gated apps, also `POST /login` returning\n`{ data: { token, expiresAt, … } }` and honour `Authorization: Bearer` on reads.\nFiltering, sorting and pagination beyond `limit`/`offset` are optional — the\nruntime applies the declared query itself.\n\n**Developing locally** — `pwf dev` serves the app’s records from memory and\nseeds each collection from `app/data/<Entity>.json`, shaped\n`{ \"data\": [ records ] }`. The seed files are a development convention only;\na published app does not carry them as its records. An entity declared with\n`\"scope\": \"owner\"` (draft) is kept per visitor.\n\n**External issuer** — an external-issuer `auth.json` carries no door address\nto read a base from. State `apiBase` in it (`pwf dev` does) and the runner sends\nthe issuer’s token on the app’s own record requests; without it, those\nrequests go out anonymous (session-protocol §9), so serve those records without\na gate or read them through a connection whose engine uses the issuer’s token.\n\n**Building blocks** — the pieces `pwf dev`'s host is made of are a public\nentry, `@pwfabric/cli/host` (Node): `accessOf` and `parseRule` (the access\nevaluator), `RecordStore` (in-memory records that enforce the rules and throw\n`HostError { status, code }`), `rewriteEntitySources` (a receipt’s entity\nsources rewritten to `<base>/records/…` with `authProviderRef: <base>`),\n`authAddresses` (the envelope `auth.json` for a declaration, pointed at\n`<base>`, `apiBase` included), `readAuth`, `readEntities`, `readSeed`, and\n`createLocalHost` itself, with their types. `pwf dev` imports the same entry.\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on November 16, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← The envelope",
+                    "href": "/self-host/envelope",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "id": "next",
+                  "type": "link",
+                  "props": {
+                    "text": "Visitor sign-in →",
+                    "href": "/self-host/session",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "Three transports, one contract",
+                    "href": "#three-transports-one-contract",
+                    "level": 2
+                  },
+                  {
+                    "label": "The data model the runtime reads",
+                    "href": "#the-data-model-the-runtime-reads",
+                    "level": 2
+                  },
+                  {
+                    "label": "What a receipt is",
+                    "href": "#what-a-receipt-is",
+                    "level": 2
+                  },
+                  {
+                    "label": "Where the base URL comes from",
+                    "href": "#where-the-base-url-comes-from",
+                    "level": 2
+                  },
+                  {
+                    "label": "The endpoint table",
+                    "href": "#the-endpoint-table",
+                    "level": 2
+                  },
+                  {
+                    "label": "Worked example — a list read and a form write",
+                    "href": "#worked-example--a-list-read-and-a-form-write",
+                    "level": 2
+                  },
+                  {
+                    "label": "Sources bound to a connection — declared engines",
+                    "href": "#sources-bound-to-a-connection--declared-engines",
+                    "level": 2
+                  },
+                  {
+                    "label": "Thin vs fat",
+                    "href": "#thin-vs-fat",
+                    "level": 2
+                  },
+                  {
+                    "label": "What your host must provide",
+                    "href": "#what-your-host-must-provide",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CData%20and%20receipts%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/self-host/data.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "to-top",
+                  "type": "back-to-top",
+                  "props": {
+                    "label": "Scroll to top"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}

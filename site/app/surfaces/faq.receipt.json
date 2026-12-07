@@ -1,0 +1,323 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "faq",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "Developer FAQ",
+  "description": "Frequently asked technical questions about PWFabric.",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "FAQ"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-button",
+              "props": {
+                "value": "# Developer FAQ\n\nTechnical FAQ for developers integrating with PWFabric.\n\n## Getting started\n\n### What is PWFabric?\n\nPWFabric is an engine for building apps out of declarative surfaces. It\nprovides the packages that render a surface, run an app built from surfaces,\nand read and write the files those apps are made of.\n\n### Do I need coding experience to use PWFabric?\n\nPWFabric is designed for developers. The authoring package requires\nTypeScript/JavaScript knowledge. Visual editors can be built on top of it —\na surface is plain JSON — but none is part of the engine.\n\n### How do I get started?\n\nInstall the command line with `npm install -g @pwfabric/cli` and follow\nthe [Quickstart](/quickstart): it runs a built app, writes a first block or\ncreates an app from scratch. The packages are ES modules only.\n\n### Can I use PWFabric with my existing stack?\n\nPWFabric's packages are written for React 19 (the renderer also accepts\nReact 18). Anything that can render React can render PWFabric surfaces; framework adapters for Vue, Svelte, or\nvanilla JS are not part of the supported surface today.\n\n## Technical questions\n\n### What is a Surface?\n\nA Surface is a composable digital interface built from blocks. Surfaces\ncan be pages, dashboards, forms, or any other UI layout. They are\ndefined declaratively and rendered by the PWFabric runtime.\n\n### What are Blocks?\n\nBlocks are the building units of surfaces. Each block type (heading,\ntext, button, container, image, etc.) encapsulates UI and behavior.\nBlocks can be nested, configured, and composed to create complex\ninterfaces.\n\n### How does an app talk to a server?\n\nThrough two documented protocols, and only if it needs to: the\n[data protocol](/self-host/data) for records and the\n[session protocol](/self-host/session) for visitor sign-in. A static app makes\nno request at all. Every address comes from the app's own files, so any server\nthat implements the protocols will do.\n\n### Can I create custom blocks?\n\nYes. Custom blocks are written with `defineBlock()` from\n`@pwfabric/authoring`: a stable type, the props it takes (declared once, as\ndata, in its manifest), a TypeScript props interface and a React component. See\n[`defineBlock()`](/authoring/define-block).\n\n### Is PWFabric open source?\n\nThe engine is source-available under two licences. The interface packages\n(`@pwfabric/contracts`, `@pwfabric/authoring`) and the tooling\n(`@pwfabric/pack`, `@pwfabric/cli`) are Apache-2.0. The engine packages\n(`@pwfabric/core`, `@pwfabric/runtime`, `@pwfabric/runner`,\n`@pwfabric/embed`, `@pwfabric/compiler`) are Business Source License 1.1,\nwhich permits production use — including hosting apps for your own customers\nand self-hosting a `pwapp` — and reserves only offering PWFabric itself as a competing\nhosted service. Each version becomes Apache-2.0 four years after its release.\nSee [Licensing](/licence) and [Self-hosting](/self-host).\n\nThe open packs an app is built from — [foundation and widgets](/packs), in\n[pwfabric/packs](https://github.com/pwfabric/packs) — are Apache-2.0: an app\nmay use, change, fork and republish them.\n\n## Integration & deployment\n\n### Can visitors sign in with my own identity provider?\n\nYes. An app either names an external OAuth 2.1 / OIDC issuer (the runner\ndoes the PKCE flow itself) or points at a session server you run. See\n[Visitor sign-in](/self-host/session).\n\n### Can I use my own database?\n\nYes. The engine has no database of its own. An app reads and writes records\nthrough the [data protocol](/self-host/data), so whatever server implements it\ndecides where the records live.\n\n## Still have questions?\n\n- Source: [`pwfabric/pwfabric` on GitHub](https://github.com/pwfabric/pwfabric)\n- Questions and bugs: [GitHub issues](https://github.com/pwfabric/pwfabric/issues)\n- Security disclosure: [`security@phimajor.com`](mailto:security@phimajor.com)\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed",
+                "size": "md"
+              },
+              "style": {
+                "borderRadius": "var(--pw-border-radius-sm)",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# Developer FAQ\n\nTechnical FAQ for developers integrating with PWFabric.\n\n## Getting started\n\n### What is PWFabric?\n\nPWFabric is an engine for building apps out of declarative surfaces. It\nprovides the packages that render a surface, run an app built from surfaces,\nand read and write the files those apps are made of.\n\n### Do I need coding experience to use PWFabric?\n\nPWFabric is designed for developers. The authoring package requires\nTypeScript/JavaScript knowledge. Visual editors can be built on top of it —\na surface is plain JSON — but none is part of the engine.\n\n### How do I get started?\n\nInstall the command line with `npm install -g @pwfabric/cli` and follow\nthe [Quickstart](/quickstart): it runs a built app, writes a first block or\ncreates an app from scratch. The packages are ES modules only.\n\n### Can I use PWFabric with my existing stack?\n\nPWFabric’s packages are written for React 19 (the renderer also accepts\nReact 18). Anything that can render React can render PWFabric surfaces; framework adapters for Vue, Svelte, or\nvanilla JS are not part of the supported surface today.\n\n## Technical questions\n\n### What is a Surface?\n\nA Surface is a composable digital interface built from blocks. Surfaces\ncan be pages, dashboards, forms, or any other UI layout. They are\ndefined declaratively and rendered by the PWFabric runtime.\n\n### What are Blocks?\n\nBlocks are the building units of surfaces. Each block type (heading,\ntext, button, container, image, etc.) encapsulates UI and behavior.\nBlocks can be nested, configured, and composed to create complex\ninterfaces.\n\n### How does an app talk to a server?\n\nThrough two documented protocols, and only if it needs to: the\n[data protocol](/self-host/data) for records and the\n[session protocol](/self-host/session) for visitor sign-in. A static app makes\nno request at all. Every address comes from the app’s own files, so any server\nthat implements the protocols will do.\n\n### Can I create custom blocks?\n\nYes. Custom blocks are written with `defineBlock()` from\n`@pwfabric/authoring`: a stable type, the props it takes (declared once, as\ndata, in its manifest), a TypeScript props interface and a React component. See\n[`defineBlock()`](/authoring/define-block).\n\n### Is PWFabric open source?\n\nThe engine is source-available under two licences. The interface packages\n(`@pwfabric/contracts`, `@pwfabric/authoring`) and the tooling\n(`@pwfabric/pack`, `@pwfabric/cli`) are Apache-2.0. The engine packages\n(`@pwfabric/core`, `@pwfabric/runtime`, `@pwfabric/runner`,\n`@pwfabric/embed`, `@pwfabric/compiler`) are Business Source License 1.1,\nwhich permits production use — including hosting apps for your own customers\nand self-hosting a `pwapp` — and reserves only offering PWFabric itself as a competing\nhosted service. Each version becomes Apache-2.0 four years after its release.\nSee [Licensing](/licence) and [Self-hosting](/self-host).\n\nThe open packs an app is built from — [foundation and widgets](/packs), in\n[pwfabric/packs](https://github.com/pwfabric/packs) — are Apache-2.0: an app\nmay use, change, fork and republish them.\n\n## Integration & deployment\n\n### Can visitors sign in with my own identity provider?\n\nYes. An app either names an external OAuth 2.1 / OIDC issuer (the runner\ndoes the PKCE flow itself) or points at a session server you run. See\n[Visitor sign-in](/self-host/session).\n\n### Can I use my own database?\n\nYes. The engine has no database of its own. An app reads and writes records\nthrough the [data protocol](/self-host/data), so whatever server implements it\ndecides where the records live.\n\n## Still have questions?\n\n- Source: [`pwfabric/pwfabric` on GitHub](https://github.com/pwfabric/pwfabric)\n- Questions and bugs: [GitHub issues](https://github.com/pwfabric/pwfabric/issues)\n- Security disclosure: [`security@phimajor.com`](mailto:security@phimajor.com)\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on November 19, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← Licensing",
+                    "href": "/licence",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "Getting started",
+                    "href": "#getting-started",
+                    "level": 2
+                  },
+                  {
+                    "label": "What is PWFabric?",
+                    "href": "#what-is-pwfabric",
+                    "level": 3
+                  },
+                  {
+                    "label": "Do I need coding experience to use PWFabric?",
+                    "href": "#do-i-need-coding-experience-to-use-pwfabric",
+                    "level": 3
+                  },
+                  {
+                    "label": "How do I get started?",
+                    "href": "#how-do-i-get-started",
+                    "level": 3
+                  },
+                  {
+                    "label": "Can I use PWFabric with my existing stack?",
+                    "href": "#can-i-use-pwfabric-with-my-existing-stack",
+                    "level": 3
+                  },
+                  {
+                    "label": "Technical questions",
+                    "href": "#technical-questions",
+                    "level": 2
+                  },
+                  {
+                    "label": "What is a Surface?",
+                    "href": "#what-is-a-surface",
+                    "level": 3
+                  },
+                  {
+                    "label": "What are Blocks?",
+                    "href": "#what-are-blocks",
+                    "level": 3
+                  },
+                  {
+                    "label": "How does an app talk to a server?",
+                    "href": "#how-does-an-app-talk-to-a-server",
+                    "level": 3
+                  },
+                  {
+                    "label": "Can I create custom blocks?",
+                    "href": "#can-i-create-custom-blocks",
+                    "level": 3
+                  },
+                  {
+                    "label": "Is PWFabric open source?",
+                    "href": "#is-pwfabric-open-source",
+                    "level": 3
+                  },
+                  {
+                    "label": "Integration & deployment",
+                    "href": "#integration--deployment",
+                    "level": 2
+                  },
+                  {
+                    "label": "Can visitors sign in with my own identity provider?",
+                    "href": "#can-visitors-sign-in-with-my-own-identity-provider",
+                    "level": 3
+                  },
+                  {
+                    "label": "Can I use my own database?",
+                    "href": "#can-i-use-my-own-database",
+                    "level": 3
+                  },
+                  {
+                    "label": "Still have questions?",
+                    "href": "#still-have-questions",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CDeveloper%20FAQ%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/faq.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "to-top",
+                  "type": "back-to-top",
+                  "props": {
+                    "label": "Scroll to top"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}

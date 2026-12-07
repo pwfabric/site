@@ -1,0 +1,263 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "specification",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "Specification",
+  "description": "The thirteen documents that specify PWFabric's file formats and wire protocols, independently of any implementation.",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Specification"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-button",
+              "props": {
+                "value": "# Specification\n\nThe PWFabric formats are specified on their own terms: a pack, an app or a\nhost written against these documents should work with the reference engine\nwithout reading its source. Each format has a document and, where the format\nis data, a JSON Schema (2020-12), with valid and invalid examples and\nconformance tests beside it.\n\n**Where they live:** in their own repository,\n[`pwfabric/spec`](https://github.com/pwfabric/spec), under\nthe Apache License 2.0. `<name>.md` is the document and\n`schemas/<name>.schema.json` its schema.\n\n| Document | Status | What it covers |\n|---|---|---|\n| `pwpack-format` | stable | The pwpack folder, `pwpack.json`, atom paths, and the deterministic `.pwpack` archive and its content hash. |\n| `pwapp-format` | draft | A published app: the served folder, its shell, import map and runtime files, and `publish.json`. |\n| `block-manifest` | stable | The `manifest.json` beside every block atom: identity, props and their defaults. |\n| `capability-manifest` | stable | The `manifest.json` beside every capability atom. |\n| `connector-manifest` | draft | Connector and provider atoms, and the engine declaration that serves them. |\n| `appearance` | stable | Theme tokens, the dark variant, mode policy and contrast rules. |\n| `receipt` | draft | A page: `app/surfaces/<key>.receipt.json`, its block tree, bindings and capabilities. |\n| `plan` | draft | `app/plan.json`: what the app is for, page by page. |\n| `definitions` | draft | `app/definitions/*.json`: appearance, navigation, connections, entities and sign-in. |\n| `envelope` | stable | The files a runner reads to run an app. |\n| `session-protocol` | draft | How a running app signs its visitors in and keeps the session. |\n| `data-protocol` | draft | How a running app reads and writes data: sources, record endpoints and their answers. |\n| `hosting-security` | draft | What a host must do so an app's code stays inside the app: an origin with no other privileges, the app's Content Security Policy, and where the session lives. |\n\n**stable** means the format is implemented, exercised by the reference\nengine's tests and by the examples, and changes only by a new\n`formatVersion`. **draft** means the document describes what implementations\ndo today but part of it is still moving; each draft says which part and why.\n\n## Conformance\n\nBeside the documents, the specification repository carries what an\nimplementation needs to check itself:\n\n- `examples/<schema>/{valid,invalid}/`: documents each schema must accept or\n  refuse.\n- `fixtures/`: byte-level pwpack fixtures, including hostile archives, with\n  the verdict, codes, content hash and atoms a conforming reader must produce.\n- `roundtrip/`: three small apps (static, with a custom block, with data and\n  sign-in) and the pack they pin, for the rule that an app survives export →\n  import → export unchanged.\n\nIn the specification repository, `pnpm test` runs the schema and fixture\ntests. In the engine repository, with the specification cloned into `spec/`,\n`node scripts/spec-conformance.mjs` checks the reference implementation\nagainst the fixtures.\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed",
+                "size": "md"
+              },
+              "style": {
+                "borderRadius": "var(--pw-border-radius-sm)",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# Specification\n\nThe PWFabric formats are specified on their own terms: a pack, an app or a\nhost written against these documents should work with the reference engine\nwithout reading its source. Each format has a document and, where the format\nis data, a JSON Schema (2020-12), with valid and invalid examples and\nconformance tests beside it.\n\n**Where they live:** in their own repository,\n[`pwfabric/spec`](https://github.com/pwfabric/spec), under\nthe Apache License 2.0. `<name>.md` is the document and\n`schemas/<name>.schema.json` its schema.\n\n| Document | Status | What it covers |\n|---|---|---|\n| `pwpack-format` | stable | The pwpack folder, `pwpack.json`, atom paths, and the deterministic `.pwpack` archive and its content hash. |\n| `pwapp-format` | draft | A published app: the served folder, its shell, import map and runtime files, and `publish.json`. |\n| `block-manifest` | stable | The `manifest.json` beside every block atom: identity, props and their defaults. |\n| `capability-manifest` | stable | The `manifest.json` beside every capability atom. |\n| `connector-manifest` | draft | Connector and provider atoms, and the engine declaration that serves them. |\n| `appearance` | stable | Theme tokens, the dark variant, mode policy and contrast rules. |\n| `receipt` | draft | A page: `app/surfaces/<key>.receipt.json`, its block tree, bindings and capabilities. |\n| `plan` | draft | `app/plan.json`: what the app is for, page by page. |\n| `definitions` | draft | `app/definitions/*.json`: appearance, navigation, connections, entities and sign-in. |\n| `envelope` | stable | The files a runner reads to run an app. |\n| `session-protocol` | draft | How a running app signs its visitors in and keeps the session. |\n| `data-protocol` | draft | How a running app reads and writes data: sources, record endpoints and their answers. |\n| `hosting-security` | draft | What a host must do so an app’s code stays inside the app: an origin with no other privileges, the app’s Content Security Policy, and where the session lives. |\n\n**stable** means the format is implemented, exercised by the reference\nengine’s tests and by the examples, and changes only by a new\n`formatVersion`. **draft** means the document describes what implementations\ndo today but part of it is still moving; each draft says which part and why.\n\n## Conformance\n\nBeside the documents, the specification repository carries what an\nimplementation needs to check itself:\n\n- `examples/<schema>/{valid,invalid}/`: documents each schema must accept or\n  refuse.\n- `fixtures/`: byte-level pwpack fixtures, including hostile archives, with\n  the verdict, codes, content hash and atoms a conforming reader must produce.\n- `roundtrip/`: three small apps (static, with a custom block, with data and\n  sign-in) and the pack they pin, for the rule that an app survives export →\n  import → export unchanged.\n\nIn the specification repository, `pnpm test` runs the schema and fixture\ntests. In the engine repository, with the specification cloned into `spec/`,\n`node scripts/spec-conformance.mjs` checks the reference implementation\nagainst the fixtures.\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on November 16, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← Upgrading to 3.0",
+                    "href": "/upgrading-to-3",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "id": "next",
+                  "type": "link",
+                  "props": {
+                    "text": "Licensing →",
+                    "href": "/licence",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "Conformance",
+                    "href": "#conformance",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CSpecification%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/specification.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "to-top",
+                  "type": "back-to-top",
+                  "props": {
+                    "label": "Scroll to top"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}

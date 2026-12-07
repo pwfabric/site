@@ -1,0 +1,297 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "self-host-session",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "Visitor sign-in",
+  "description": "The session protocol a self-hosted pwapp runs when its pages are gated — the PKCE flow, the endpoints, where the session lives, refresh, sign-out, and what a self-host must configure.",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Self-hosting",
+                    "href": "/self-host"
+                  },
+                  {
+                    "label": "Visitor sign-in"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-button",
+              "props": {
+                "value": "# Visitor sign-in and sessions\n\nWhen an app declares that visitors must sign in, the runner refuses to render\nuntil a session exists. This page is the protocol behind that, read from the\nengine source. Every section names its source; known gaps are listed under\n*Known limitations*.\n\nThere are **two doors**, and the app's declaration picks one:\n\n| Topology | Who runs the login | What the runner does | Token |\n|---|---|---|---|\n| `external` | an OIDC issuer the app names | full-page PKCE redirect to the issuer | the issuer's JWT |\n| `app` | a session server at the app's own API base | posts email + password to that base, or sends the visitor to the app origin's `/_auth/start/<method>` for a provider | an opaque session token the session server minted |\n\nSource: `packages/contracts/src/fabric/project-identity.ts`,\n`packages/runner/src/app-session.ts` (module note).\n\n## The visitor is an app principal\n\nA visitor of an app is an **app principal**, which a session server stores per\napp and keys by `(app, issuer, subject)`. It is not an account of the host\nthat serves the app: a principal belongs to one app, and signing into one app\nsigns you into nothing else, even with the same GitHub account. A server that\nalso has its own users should resolve visitors separately, so that an app\ntoken can never be read as any other kind of session. A password visitor and a\nGoogle visitor with the same email are different principals, because `issuer`\ndiffers.\n\n## What the app declares\n\n**`pwpack/project.json` → `identity`**, written when the app is built from its\nsign-in definition (`app/definitions/auth.json`):\n\n```json\n{ \"identity\": { \"required\": true, \"topology\": \"app\", \"methods\": [\"password\"] } }\n```\n\n`required` is the gate switch; `topology` is `app` (default) or `external`;\n`methods` (app only) is drawn from the closed set\n`password | phiwebs | google | github | microsoft`. The contract refuses\ncontradiction (an issuer with `app`, or `methods` with `external`) but allows\n`required: true` with no methods. Such an app ships no `auth.json`; the\nrunner still gates it and shows the wall with a disabled sign-in button and\n\"This app requires sign-in, but no identity provider is configured.\"\n\n**`pwpack/auth.json`**, one of three shapes:\n\n```json\n// external — the build appends offline_access to the declared scopes\n{ \"provider\": \"oauth2-pkce\", \"issuer\": \"https://…\", \"clientId\": \"…\",\n  \"scopes\": [\"openid\",\"profile\",\"email\",\"offline_access\"],\n  \"audience\": \"api://…\", \"authorizeUrl\": \"…\", \"tokenUrl\": \"…\" }\n// app door with a password, optionally with provider buttons\n{ \"provider\": \"password\", \"loginUrl\": \"<base>/login\", \"registerUrl\": \"<base>/register\",\n  \"logoutUrl\": \"<base>/logout\", \"sessionUrl\": \"<base>/session\",\n  \"providers\": [{ \"method\": \"google\" }],\n  \"startUrl\": \"/_auth/start\", \"gatewaySessionUrl\": \"/_auth/session\",\n  \"gatewayLogoutUrl\": \"/_auth/logout\", \"methods\": [\"password\",\"google\"] }\n// app door with provider buttons only — the gateway on the app's origin,\n// so `apiBase` names where the records live\n{ \"provider\": \"platform\", \"providers\": [{ \"method\": \"github\" }],\n  \"startUrl\": \"/_auth/start\", \"gatewaySessionUrl\": \"/_auth/session\",\n  \"gatewayLogoutUrl\": \"/_auth/logout\", \"methods\": [\"github\"],\n  \"apiBase\": \"<base>\" }\n```\n\n`<base>` is the session server's base for this app — the same `<appApiBase>`\nits record API uses. A build that knows no such base ships **no** `auth.json`\nfor a password app. `authorizeUrl`/`tokenUrl` in the external shape are\noptional; absent, the runner discovers them.\n\nA provider button carries only its `method`. The client id, authorize URL and\nsecret stay on the server; there is no `exchangeUrl`, no `redeem` mode and no\nprovider `clientId`, `authorizeUrl` or `scopes` in the package.\n\n`apiBase` is optional in every shape: the app's own API base, where its\nrecords live. The runner reads it before any door address (see\n[Data and receipts](/self-host/data#where-the-base-url-comes-from)).\n\nSource: `packages/runner/src/types.ts` (`PwappAuth`).\n\n## Door A — external issuer (PKCE)\n\nBuilt only when `auth.provider === 'oauth2-pkce'` with `issuer` and\n`clientId`; any other provider value logs \"unsupported provider\" and the app\nrenders anonymously (the gate stays up if `required`).\n\n| Step | Request | Parameters |\n|---|---|---|\n| Discovery (only if an endpoint is missing) | `GET {issuer}/.well-known/openid-configuration` | reads `authorization_endpoint`, `token_endpoint`; both required |\n| Authorize | redirect to `authorizeUrl` | `response_type=code`, `client_id`, `redirect_uri`, `scope` (space-joined), `state`, `code_challenge`, `code_challenge_method=S256` |\n| Exchange | `POST tokenUrl` (form-encoded) | `grant_type=authorization_code`, `code`, `redirect_uri`, `client_id`, `code_verifier` |\n| Refresh | `POST tokenUrl` (form-encoded) | `grant_type=refresh_token`, `refresh_token`, `client_id` |\n\nToken responses are read as\n`{ access_token, refresh_token?, id_token?, expires_in, scope? }`.\nA failed discovery is not cached.\n\n```text\nrunner (click)   verifier = 32 random bytes as hex; state = 32 hex chars\n                 challenge = base64url(SHA-256(verifier))\n                 sessionStorage[\"pwapp_pkce_pending:<k>\"] = {state, verifier, redirectUri, returnTo}\n                 location.assign(authorizeUrl?…&code_challenge&state)        ──► issuer\nrunner (boot)                                                                ◄── redirect_uri?code&state\n                 takePendingPkce(state)   (record removed whether or not it matches)\n                 POST tokenUrl grant_type=authorization_code                 ──► issuer\n                                                                             ◄── {access_token, refresh_token?, id_token?, expires_in}\n                 sessionStorage[\"pwapp_pkce_rt:<k>\"] = refresh_token; history.replaceState(returnTo)\n                 gate removes itself; route() renders\n```\n\n`redirect_uri` is the **app base** — `location.origin + router.base`: the\nshell's own pathname under hash routing, the `<base href>` under path\nrouting. One registered redirect URI per app; no callback route. `returnTo`\n(path + search + hash at click time) restores the starting page.\n\n**Storage and token.** `k = FNV-1a(issuer | clientId | sorted scopes)` in\nbase-36, so two apps on one origin cannot share a token. Both keys live in\n`sessionStorage`; the access token is memory-only. Session shape:\n`{ id, state: 'authenticated', user?, token, provider: 'oauth2', createdAt, expiresAt }`\nwith\n`token = { accessToken, refreshToken?, idToken?, expiresAt: now + expires_in*1000, scopes }`.\n`user` is decoded (not verified) from `id_token` (else `access_token`):\n`sub`, `name`, `email ?? preferred_username`, `roles`.\n\n**Refresh and expiry.** On boot, a stored refresh token triggers one\nsingle-flight refresh before the first route; on failure the key is removed\nand the login button returns (not an error). `getAccessToken()` returns the\ncached token while `expiresAt − 30 s > now`, else refreshes; a response with\nno new `refresh_token` keeps the old one. If `window.__pwfabric_getToken` exists\n(SPFx host) it is asked first, for the resource `https://graph.microsoft.com`;\nif it throws or yields no token, the PKCE session is used.\n`offline_access` is what makes a refresh token exist; without it neither\nrefresh nor the door token works, which is why the build appends it.\n\n**Door token.** When `auth.json` has `audience`, the runner redeems the\nrefresh token for the scope `<audience>/.default` on first need and sends\nthat token as `Authorization: Bearer` on receipt requests, so a gateway that\ngates receipts accepts an issuer visitor. The scope is never sent on the\nauthorize request.\n\n**Sign-out.** `logout()` removes `pwapp_pkce_rt:<k>` and clears the session;\nno end-session request goes to the issuer. A callback with no matching\n`state`, or a failed exchange, sets `lastError`, shown under the button.\n\n**Server side.** A server whose record and session routes accept the issuer's\nJWT takes it as `Authorization: Bearer` or `x-app-session`. It should fetch\n`jwksUri` (and cache it), allow only `RS256 | RS384 | RS512`, check\n`iss === issuer`, that `aud` contains `audience ?? clientId`, and `exp` (with\na small clock skew); claims map through `identity.claims` (`sub`, `email`,\n`name`, optional `roles`) to the app principal. An `external` app with no\n`jwksUri` cannot be verified and is answered `503 IDENTITY_UNRESOLVED`.\n\nSource: `packages/runner/src/pkce.ts`, `…/auth.ts`,\n`…/run-app.ts`, `…/router.ts` (`base`),\n`packages/runtime/src/auth/types.ts`.\n\n## Door B — the app door\n\nUsed when `auth.json` has `loginUrl` and `identity.topology !== 'external'`,\nor when it has a non-empty `providers` list.\nThe runner never knows a hostname; it posts to the addresses it was handed.\n\n| Route under `<base>` | Body / headers | Response |\n|---|---|---|\n| `POST /register` | `{ email, password (≥8), displayName? }` | `201 { data: { id, principalId, projectId, expiresAt, token, principal } }`; `409 CONFLICT` |\n| `POST /login` | `{ email, password }` | `200` same shape; `401 INVALID_CREDENTIALS` for every failure |\n| `POST /logout` | `x-app-session` or bearer | `200 { data: { signedOut: true } }`; idempotent |\n| `GET /session` | `x-app-session` or bearer | `200 { data: { principal } }`; `principal: null` only on anonymous-allowed apps |\n\nThe login routes first check the door — `404 PROJECT_NOT_FOUND`,\n`409 WRONG_DOOR` (the app is `external`; body carries `issuer`),\n`409 METHOD_UNAVAILABLE` (body lists `methods`) — and should be rate-limited\n(a few requests per minute per client).\n\n**Session token.** An opaque random token (at least 32 random bytes,\nbase64url is a good encoding); store only its hash and ignore revoked rows.\nIts lifetime is the server's choice and is checked on every resolve; there is\nno refresh. Presented on the `x-app-session` header (or\n`Authorization: Bearer`) — a header, not a cookie, because the app is\ncross-origin and a cookie of the host must never double as a visitor\ncredential. The runner stores `{ token, expiresAt, principal? }` in\n`sessionStorage` under `pwapp_session:<appId>` (`appId = project.id ??\nproject.title ?? 'app'`); an expired or unparsable entry is deleted on read.\nWhen the stored session has no name or e-mail, the runner asks\n`GET sessionUrl` once, with `x-app-session`, and merges `data.principal`\ninto the stored session; a failure leaves it as it was.\nThe token rides on every receipt fetch as `x-app-session`, and on entity\nrequests whose source ref equals the app's own API base as `Authorization:\nBearer`; any other ref gets no token. This holds for a session from **either**\nhalf of the door: a provider sign-in that boots from `/_auth/session` sends\nits token exactly as a password sign-in does. The base is `auth.json`\n`apiBase` when stated, else read off the door addresses (`loginUrl` without\n`/login`, …, `startUrl` without `/_auth/start`); see\n[Data and receipts](/self-host/data#where-the-base-url-comes-from).\n\n**Sign-out.** The account control (and an `auth:signOut` event) posts, in\nparallel and ignoring failures, `POST logoutUrl` with `x-app-session`\n(revoking the token) and `POST <gatewayLogoutUrl>` (default `/_auth/logout`) with `credentials: same-origin`\nand `x-pwapp-request: 1` (deleting the cookie), then clears the stored\nsession, the PKCE session if any, and the data caches, and re-evaluates the\ngate.\n\n```text\npassword  gate form ── POST loginUrl {email,password} ──► server: verify password, mint token\n                    ◄── 200 {data:{token, expiresAt, principal}}\n          sessionStorage[\"pwapp_session:<appId>\"] = …; gate down; route()\n          GET pwpack/surfaces/<page>.receipt.json   (x-app-session)\n          entity reads → Authorization: Bearer → <base>/records/<type>\n\nprovider  click → location.assign('/_auth/start/<method>?returnTo=<path>')   ──► app origin\n          the app origin runs the provider flow with the session server\n          ◄── 302 <returnTo>   session in an HttpOnly cookie on the app origin\n              (failure: 302 <returnTo>?auth_error=<code>)\n          boot: auth_error read and removed before routing, shown on the wall\n                stored session? use it, no request\n                else GET /_auth/session  credentials: same-origin, x-pwapp-request: 1\n                ◄── 200 {data:{token, expiresAt, principal}} → stored like a password session\n                    anything else (401, an index page, a network error) = no session\n```\n\nThe browser holds no provider client id, verifier or code. `returnTo` must be\na path on the app's own origin; anything not starting with `/`, or starting\nwith `//` or `/\\`, is replaced by `/`. The app origin answers\n`/_auth/session` only to requests carrying `x-pwapp-request: 1`, so another\nsite cannot read a session out. Which providers reach `auth.json` is decided\nwhen the app is built: declared methods filtered by what the host has provider\ncredentials for. See session-protocol §4.2.\n\nSource: `packages/runner/src/app-session.ts`, `…/helpers.ts` (`fetchJson`),\n`…/run-app.ts` (`dataServiceConfig.getAccessToken`).\n\n## The gate\n\n`isGated()` is true when `identity.required` and neither a PKCE session nor\nan app session exists. While gated the runner fetches nothing. The gate is a\nfixed full-screen dialog over the mount point: a password door draws an\nemail/password `<form>` posting to `loginUrl`; otherwise a single button calls\n`bridge.loginWithPkce()`, disabled with \"This app requires sign-in, but no\nidentity provider is configured.\" when there is no bridge; provider buttons\nappear under either, one per `providers[]` entry, and a provider-only door\nshows just the buttons. When `registerUrl` is present the password form\noffers \"create an account\" and posts to `registerUrl` instead. It removes itself the moment a session appears and\nre-runs the refused route. A returning visitor never sees the wall: the\nbridge callback/restore and `completeProviderSignIn` both run before the gate\nmounts. Every word the gate and the session pill draw is the app's own:\n`app/plan.json` `messages` (`gate.*`, `pill.*`, `session.*`, `auth.error.*` …).\nThe engine has no fallback words: a missing id is drawn empty.\n\nThe gate protects the *view*. A host MAY also refuse\n`pwpack/surfaces/*.receipt.json` without a session that `GET …/session`\nconfirms (cache positive answers briefly, negative ones never). On a plain\nstatic host there is no such gateway: receipts are plain files, and the only\nserver-side enforcement is the record server's refusal of records.\n\nSource: `packages/runner/src/sign-in-gate.ts`, `…/login-button.ts`,\n`…/run-app.ts`.\n\n## Self-host checklist\n\n**External issuer**\n\n1. Register a **public client** (PKCE, no secret). `clientId` goes in\n   `auth.json`; the record server expects audience `identity.issuer.audience ?? clientId`.\n2. Register **one redirect URI**: `https://<host><app base>` — the shell's\n   pathname under hash routing, the `<base href>` under path routing.\n   Legacy `redirectPath` is honoured only if a callback already lands there.\n3. The issuer's discovery document and token endpoint must answer\n   cross-origin `fetch` from your host, or state `authorizeUrl`/`tokenUrl`\n   in `auth.json` to skip discovery.\n4. Tokens must be RSA-signed (`RS256/384/512`) with `iss`, `aud`, `exp` and\n   the claims named in `identity.claims`.\n5. If the app reads data, the server serving `<base>/records/*` must know the\n   app's issuer with a `jwksUri` — see [Data and receipts](/self-host/data).\n\n**App door**\n\n1. `auth.json` must point at a reachable `<base>`; it is written when the app\n   is built — if the server moves, rewrite the file.\n2. The server must allow your origin for CORS with credentials and the\n   `X-App-Session` header; an app on an origin it does not allow is refused at\n   preflight.\n3. Provider buttons need a server that answers the app origin's\n   `/_auth/start/<method>`, `/_auth/session` and `/_auth/logout` (typically a\n   gateway in front of the static files). The provider registration lists\n   that server's callback, not the app's page; the browser never sees a client\n   id.\n4. Serve over HTTPS: `sessionStorage` holds the raw session token.\n\nSource: `packages/runner/src/auth.ts`.\n\n## Known limitations\n\n- **External issuer and the app's own records.** An external-issuer\n  `auth.json` carries no door address to read the app's API base from. Unless\n  it states `apiBase` (an optional member the runner reads; `pwf dev` writes\n  it), such an app sends no token on its own record requests (receipts do\n  carry the door token), and a session server that gates records answers them\n  `401 SIGN_IN_REQUIRED`; see session-protocol §9.\n- **Refresh-token rotation** is the issuer's policy; the runner only keeps the\n  old refresh token when none is returned.\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed",
+                "size": "md"
+              },
+              "style": {
+                "borderRadius": "6px",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# Visitor sign-in and sessions\n\nWhen an app declares that visitors must sign in, the runner refuses to render\nuntil a session exists. This page is the protocol behind that, read from the\nengine source. Every section names its source; known gaps are listed under\n*Known limitations*.\n\nThere are **two doors**, and the app’s declaration picks one:\n\n| Topology | Who runs the login | What the runner does | Token |\n|---|---|---|---|\n| `external` | an OIDC issuer the app names | full-page PKCE redirect to the issuer | the issuer’s JWT |\n| `app` | a session server at the app’s own API base | posts email + password to that base, or sends the visitor to the app origin’s `/_auth/start/<method>` for a provider | an opaque session token the session server minted |\n\nSource: `packages/contracts/src/fabric/project-identity.ts`,\n`packages/runner/src/app-session.ts` (module note).\n\n## The visitor is an app principal\n\nA visitor of an app is an **app principal**, which a session server stores per\napp and keys by `(app, issuer, subject)`. It is not an account of the host\nthat serves the app: a principal belongs to one app, and signing into one app\nsigns you into nothing else, even with the same GitHub account. A server that\nalso has its own users should resolve visitors separately, so that an app\ntoken can never be read as any other kind of session. A password visitor and a\nGoogle visitor with the same email are different principals, because `issuer`\ndiffers.\n\n## What the app declares\n\n**`pwpack/project.json` → `identity`**, written when the app is built from its\nsign-in definition (`app/definitions/auth.json`):\n\n```json\n{ \"identity\": { \"required\": true, \"topology\": \"app\", \"methods\": [\"password\"] } }\n```\n\n`required` is the gate switch; `topology` is `app` (default) or `external`;\n`methods` (app only) is drawn from the closed set\n`password | phiwebs | google | github | microsoft`. The contract refuses\ncontradiction (an issuer with `app`, or `methods` with `external`) but allows\n`required: true` with no methods. Such an app ships no `auth.json`; the\nrunner still gates it and shows the wall with a disabled sign-in button and\n“This app requires sign-in, but no identity provider is configured.”\n\n**`pwpack/auth.json`**, one of three shapes:\n\n```json\n// external — the build appends offline_access to the declared scopes\n{ \"provider\": \"oauth2-pkce\", \"issuer\": \"https://…\", \"clientId\": \"…\",\n  \"scopes\": [\"openid\",\"profile\",\"email\",\"offline_access\"],\n  \"audience\": \"api://…\", \"authorizeUrl\": \"…\", \"tokenUrl\": \"…\" }\n// app door with a password, optionally with provider buttons\n{ \"provider\": \"password\", \"loginUrl\": \"<base>/login\", \"registerUrl\": \"<base>/register\",\n  \"logoutUrl\": \"<base>/logout\", \"sessionUrl\": \"<base>/session\",\n  \"providers\": [{ \"method\": \"google\" }],\n  \"startUrl\": \"/_auth/start\", \"gatewaySessionUrl\": \"/_auth/session\",\n  \"gatewayLogoutUrl\": \"/_auth/logout\", \"methods\": [\"password\",\"google\"] }\n// app door with provider buttons only — the gateway on the app's origin,\n// so `apiBase` names where the records live\n{ \"provider\": \"platform\", \"providers\": [{ \"method\": \"github\" }],\n  \"startUrl\": \"/_auth/start\", \"gatewaySessionUrl\": \"/_auth/session\",\n  \"gatewayLogoutUrl\": \"/_auth/logout\", \"methods\": [\"github\"],\n  \"apiBase\": \"<base>\" }\n```\n\n`<base>` is the session server’s base for this app — the same `<appApiBase>`\nits record API uses. A build that knows no such base ships **no** `auth.json`\nfor a password app. `authorizeUrl`/`tokenUrl` in the external shape are\noptional; absent, the runner discovers them.\n\nA provider button carries only its `method`. The client id, authorize URL and\nsecret stay on the server; there is no `exchangeUrl`, no `redeem` mode and no\nprovider `clientId`, `authorizeUrl` or `scopes` in the package.\n\n`apiBase` is optional in every shape: the app’s own API base, where its\nrecords live. The runner reads it before any door address (see\n[Data and receipts](/self-host/data#where-the-base-url-comes-from)).\n\nSource: `packages/runner/src/types.ts` (`PwappAuth`).\n\n## Door A — external issuer (PKCE)\n\nBuilt only when `auth.provider === 'oauth2-pkce'` with `issuer` and\n`clientId`; any other provider value logs “unsupported provider” and the app\nrenders anonymously (the gate stays up if `required`).\n\n| Step | Request | Parameters |\n|---|---|---|\n| Discovery (only if an endpoint is missing) | `GET {issuer}/.well-known/openid-configuration` | reads `authorization_endpoint`, `token_endpoint`; both required |\n| Authorize | redirect to `authorizeUrl` | `response_type=code`, `client_id`, `redirect_uri`, `scope` (space-joined), `state`, `code_challenge`, `code_challenge_method=S256` |\n| Exchange | `POST tokenUrl` (form-encoded) | `grant_type=authorization_code`, `code`, `redirect_uri`, `client_id`, `code_verifier` |\n| Refresh | `POST tokenUrl` (form-encoded) | `grant_type=refresh_token`, `refresh_token`, `client_id` |\n\nToken responses are read as\n`{ access_token, refresh_token?, id_token?, expires_in, scope? }`.\nA failed discovery is not cached.\n\n```text\nrunner (click)   verifier = 32 random bytes as hex; state = 32 hex chars\n                 challenge = base64url(SHA-256(verifier))\n                 sessionStorage[\"pwapp_pkce_pending:<k>\"] = {state, verifier, redirectUri, returnTo}\n                 location.assign(authorizeUrl?…&code_challenge&state)        ──► issuer\nrunner (boot)                                                                ◄── redirect_uri?code&state\n                 takePendingPkce(state)   (record removed whether or not it matches)\n                 POST tokenUrl grant_type=authorization_code                 ──► issuer\n                                                                             ◄── {access_token, refresh_token?, id_token?, expires_in}\n                 sessionStorage[\"pwapp_pkce_rt:<k>\"] = refresh_token; history.replaceState(returnTo)\n                 gate removes itself; route() renders\n```\n\n`redirect_uri` is the **app base** — `location.origin + router.base`: the\nshell’s own pathname under hash routing, the `<base href>` under path\nrouting. One registered redirect URI per app; no callback route. `returnTo`\n(path + search + hash at click time) restores the starting page.\n\n**Storage and token.** `k = FNV-1a(issuer | clientId | sorted scopes)` in\nbase-36, so two apps on one origin cannot share a token. Both keys live in\n`sessionStorage`; the access token is memory-only. Session shape:\n`{ id, state: 'authenticated', user?, token, provider: 'oauth2', createdAt, expiresAt }`\nwith\n`token = { accessToken, refreshToken?, idToken?, expiresAt: now + expires_in*1000, scopes }`.\n`user` is decoded (not verified) from `id_token` (else `access_token`):\n`sub`, `name`, `email ?? preferred_username`, `roles`.\n\n**Refresh and expiry.** On boot, a stored refresh token triggers one\nsingle-flight refresh before the first route; on failure the key is removed\nand the login button returns (not an error). `getAccessToken()` returns the\ncached token while `expiresAt − 30 s > now`, else refreshes; a response with\nno new `refresh_token` keeps the old one. If `window.__pwfabric_getToken` exists\n(SPFx host) it is asked first, for the resource `https://graph.microsoft.com`;\nif it throws or yields no token, the PKCE session is used.\n`offline_access` is what makes a refresh token exist; without it neither\nrefresh nor the door token works, which is why the build appends it.\n\n**Door token.** When `auth.json` has `audience`, the runner redeems the\nrefresh token for the scope `<audience>/.default` on first need and sends\nthat token as `Authorization: Bearer` on receipt requests, so a gateway that\ngates receipts accepts an issuer visitor. The scope is never sent on the\nauthorize request.\n\n**Sign-out.** `logout()` removes `pwapp_pkce_rt:<k>` and clears the session;\nno end-session request goes to the issuer. A callback with no matching\n`state`, or a failed exchange, sets `lastError`, shown under the button.\n\n**Server side.** A server whose record and session routes accept the issuer’s\nJWT takes it as `Authorization: Bearer` or `x-app-session`. It should fetch\n`jwksUri` (and cache it), allow only `RS256 | RS384 | RS512`, check\n`iss === issuer`, that `aud` contains `audience ?? clientId`, and `exp` (with\na small clock skew); claims map through `identity.claims` (`sub`, `email`,\n`name`, optional `roles`) to the app principal. An `external` app with no\n`jwksUri` cannot be verified and is answered `503 IDENTITY_UNRESOLVED`.\n\nSource: `packages/runner/src/pkce.ts`, `…/auth.ts`,\n`…/run-app.ts`, `…/router.ts` (`base`),\n`packages/runtime/src/auth/types.ts`.\n\n## Door B — the app door\n\nUsed when `auth.json` has `loginUrl` and `identity.topology !== 'external'`,\nor when it has a non-empty `providers` list.\nThe runner never knows a hostname; it posts to the addresses it was handed.\n\n| Route under `<base>` | Body / headers | Response |\n|---|---|---|\n| `POST /register` | `{ email, password (≥8), displayName? }` | `201 { data: { id, principalId, projectId, expiresAt, token, principal } }`; `409 CONFLICT` |\n| `POST /login` | `{ email, password }` | `200` same shape; `401 INVALID_CREDENTIALS` for every failure |\n| `POST /logout` | `x-app-session` or bearer | `200 { data: { signedOut: true } }`; idempotent |\n| `GET /session` | `x-app-session` or bearer | `200 { data: { principal } }`; `principal: null` only on anonymous-allowed apps |\n\nThe login routes first check the door — `404 PROJECT_NOT_FOUND`,\n`409 WRONG_DOOR` (the app is `external`; body carries `issuer`),\n`409 METHOD_UNAVAILABLE` (body lists `methods`) — and should be rate-limited\n(a few requests per minute per client).\n\n**Session token.** An opaque random token (at least 32 random bytes,\nbase64url is a good encoding); store only its hash and ignore revoked rows.\nIts lifetime is the server’s choice and is checked on every resolve; there is\nno refresh. Presented on the `x-app-session` header (or\n`Authorization: Bearer`) — a header, not a cookie, because the app is\ncross-origin and a cookie of the host must never double as a visitor\ncredential. The runner stores `{ token, expiresAt, principal? }` in\n`sessionStorage` under `pwapp_session:<appId>` (`appId = project.id ??\nproject.title ?? 'app'`); an expired or unparsable entry is deleted on read.\nWhen the stored session has no name or e-mail, the runner asks\n`GET sessionUrl` once, with `x-app-session`, and merges `data.principal`\ninto the stored session; a failure leaves it as it was.\nThe token rides on every receipt fetch as `x-app-session`, and on entity\nrequests whose source ref equals the app’s own API base as `Authorization:\nBearer`; any other ref gets no token. This holds for a session from **either**\nhalf of the door: a provider sign-in that boots from `/_auth/session` sends\nits token exactly as a password sign-in does. The base is `auth.json`\n`apiBase` when stated, else read off the door addresses (`loginUrl` without\n`/login`, …, `startUrl` without `/_auth/start`); see\n[Data and receipts](/self-host/data#where-the-base-url-comes-from).\n\n**Sign-out.** The account control (and an `auth:signOut` event) posts, in\nparallel and ignoring failures, `POST logoutUrl` with `x-app-session`\n(revoking the token) and `POST <gatewayLogoutUrl>` (default `/_auth/logout`) with `credentials: same-origin`\nand `x-pwapp-request: 1` (deleting the cookie), then clears the stored\nsession, the PKCE session if any, and the data caches, and re-evaluates the\ngate.\n\n```text\npassword  gate form ── POST loginUrl {email,password} ──► server: verify password, mint token\n                    ◄── 200 {data:{token, expiresAt, principal}}\n          sessionStorage[\"pwapp_session:<appId>\"] = …; gate down; route()\n          GET pwpack/surfaces/<page>.receipt.json   (x-app-session)\n          entity reads → Authorization: Bearer → <base>/records/<type>\n\nprovider  click → location.assign('/_auth/start/<method>?returnTo=<path>')   ──► app origin\n          the app origin runs the provider flow with the session server\n          ◄── 302 <returnTo>   session in an HttpOnly cookie on the app origin\n              (failure: 302 <returnTo>?auth_error=<code>)\n          boot: auth_error read and removed before routing, shown on the wall\n                stored session? use it, no request\n                else GET /_auth/session  credentials: same-origin, x-pwapp-request: 1\n                ◄── 200 {data:{token, expiresAt, principal}} → stored like a password session\n                    anything else (401, an index page, a network error) = no session\n```\n\nThe browser holds no provider client id, verifier or code. `returnTo` must be\na path on the app’s own origin; anything not starting with `/`, or starting\nwith `//` or `/\\`, is replaced by `/`. The app origin answers\n`/_auth/session` only to requests carrying `x-pwapp-request: 1`, so another\nsite cannot read a session out. Which providers reach `auth.json` is decided\nwhen the app is built: declared methods filtered by what the host has provider\ncredentials for. See session-protocol §4.2.\n\nSource: `packages/runner/src/app-session.ts`, `…/helpers.ts` (`fetchJson`),\n`…/run-app.ts` (`dataServiceConfig.getAccessToken`).\n\n## The gate\n\n`isGated()` is true when `identity.required` and neither a PKCE session nor\nan app session exists. While gated the runner fetches nothing. The gate is a\nfixed full-screen dialog over the mount point: a password door draws an\nemail/password `<form>` posting to `loginUrl`; otherwise a single button calls\n`bridge.loginWithPkce()`, disabled with \"This app requires sign-in, but no\nidentity provider is configured.\" when there is no bridge; provider buttons\nappear under either, one per `providers[]` entry, and a provider-only door\nshows just the buttons. When `registerUrl` is present the password form\noffers “create an account” and posts to `registerUrl` instead. It removes itself the moment a session appears and\nre-runs the refused route. A returning visitor never sees the wall: the\nbridge callback/restore and `completeProviderSignIn` both run before the gate\nmounts. Every word the gate and the session pill draw is the app’s own:\n`app/plan.json` `messages` (`gate.*`, `pill.*`, `session.*`, `auth.error.*` …).\nThe engine has no fallback words: a missing id is drawn empty.\n\nThe gate protects the *view*. A host MAY also refuse\n`pwpack/surfaces/*.receipt.json` without a session that `GET …/session`\nconfirms (cache positive answers briefly, negative ones never). On a plain\nstatic host there is no such gateway: receipts are plain files, and the only\nserver-side enforcement is the record server’s refusal of records.\n\nSource: `packages/runner/src/sign-in-gate.ts`, `…/login-button.ts`,\n`…/run-app.ts`.\n\n## Self-host checklist\n\n**External issuer**\n\n1. Register a **public client** (PKCE, no secret). `clientId` goes in\n   `auth.json`; the record server expects audience `identity.issuer.audience ?? clientId`.\n2. Register **one redirect URI**: `https://<host><app base>` — the shell’s\n   pathname under hash routing, the `<base href>` under path routing.\n   Legacy `redirectPath` is honoured only if a callback already lands there.\n3. The issuer’s discovery document and token endpoint must answer\n   cross-origin `fetch` from your host, or state `authorizeUrl`/`tokenUrl`\n   in `auth.json` to skip discovery.\n4. Tokens must be RSA-signed (`RS256/384/512`) with `iss`, `aud`, `exp` and\n   the claims named in `identity.claims`.\n5. If the app reads data, the server serving `<base>/records/*` must know the\n   app’s issuer with a `jwksUri` — see [Data and receipts](/self-host/data).\n\n**App door**\n\n1. `auth.json` must point at a reachable `<base>`; it is written when the app\n   is built — if the server moves, rewrite the file.\n2. The server must allow your origin for CORS with credentials and the\n   `X-App-Session` header; an app on an origin it does not allow is refused at\n   preflight.\n3. Provider buttons need a server that answers the app origin’s\n   `/_auth/start/<method>`, `/_auth/session` and `/_auth/logout` (typically a\n   gateway in front of the static files). The provider registration lists\n   that server’s callback, not the app’s page; the browser never sees a client\n   id.\n4. Serve over HTTPS: `sessionStorage` holds the raw session token.\n\nSource: `packages/runner/src/auth.ts`.\n\n## Known limitations\n\n- **External issuer and the app’s own records.** An external-issuer\n  `auth.json` carries no door address to read the app’s API base from. Unless\n  it states `apiBase` (an optional member the runner reads; `pwf dev` writes\n  it), such an app sends no token on its own record requests (receipts do\n  carry the door token), and a session server that gates records answers them\n  `401 SIGN_IN_REQUIRED`; see session-protocol §9.\n- **Refresh-token rotation** is the issuer’s policy; the runner only keeps the\n  old refresh token when none is returned.\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on November 19, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← Data and receipts",
+                    "href": "/self-host/data",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "id": "next",
+                  "type": "link",
+                  "props": {
+                    "text": "Upgrading to 3.5 →",
+                    "href": "/upgrading-to-3-5",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "The visitor is an app principal",
+                    "href": "#the-visitor-is-an-app-principal",
+                    "level": 2
+                  },
+                  {
+                    "label": "What the app declares",
+                    "href": "#what-the-app-declares",
+                    "level": 2
+                  },
+                  {
+                    "label": "Door A — external issuer (PKCE)",
+                    "href": "#door-a--external-issuer-pkce",
+                    "level": 2
+                  },
+                  {
+                    "label": "Door B — the app door",
+                    "href": "#door-b--the-app-door",
+                    "level": 2
+                  },
+                  {
+                    "label": "The gate",
+                    "href": "#the-gate",
+                    "level": 2
+                  },
+                  {
+                    "label": "Self-host checklist",
+                    "href": "#self-host-checklist",
+                    "level": 2
+                  },
+                  {
+                    "label": "Known limitations",
+                    "href": "#known-limitations",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CVisitor%20sign-in%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/self-host/session.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "to-top",
+                  "type": "back-to-top",
+                  "props": {
+                    "label": "Scroll to top"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}

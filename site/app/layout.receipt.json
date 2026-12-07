@@ -1,0 +1,336 @@
+{
+  "blocks": [
+    {
+      "id": "nav",
+      "type": "navbar",
+      "style": {
+        "position": "sticky",
+        "top": "0",
+        "zIndex": "var(--pw-z-sticky, var(--pw-z-nav))",
+        "backgroundColor": "var(--pw-color-background)"
+      },
+      "props": {
+        "logoText": "PWFabric",
+        "logoHref": "/",
+        "links": [],
+        "socialLinks": [
+          {
+            "icon": "github",
+            "href": "https://github.com/pwfabric/pwfabric",
+            "label": "GitHub"
+          }
+        ],
+        "logoTagline": "engine",
+        "contentMaxWidth": 1440,
+        "drawerLinks": [
+          {
+            "label": "Overview",
+            "href": "/"
+          },
+          {
+            "label": "Quickstart",
+            "href": "/quickstart"
+          },
+          {
+            "label": "CLI",
+            "href": "/cli"
+          },
+          {
+            "label": "Packs",
+            "href": "/packs"
+          },
+          {
+            "label": "Authoring",
+            "href": "/authoring",
+            "items": [
+              {
+                "label": "Overview",
+                "href": "/authoring"
+              },
+              {
+                "label": "defineBlock()",
+                "href": "/authoring/define-block"
+              },
+              {
+                "label": "defineFactory()",
+                "href": "/authoring/define-factory"
+              },
+              {
+                "label": "defineCapability()",
+                "href": "/authoring/define-capability"
+              }
+            ]
+          },
+          {
+            "label": "Self-hosting",
+            "href": "/self-host",
+            "items": [
+              {
+                "label": "Overview",
+                "href": "/self-host"
+              },
+              {
+                "label": "The envelope",
+                "href": "/self-host/envelope"
+              },
+              {
+                "label": "Data and receipts",
+                "href": "/self-host/data"
+              },
+              {
+                "label": "Visitor sign-in",
+                "href": "/self-host/session"
+              }
+            ]
+          },
+          {
+            "label": "Upgrading to 3.5",
+            "href": "/upgrading-to-3-5"
+          },
+          {
+            "label": "Upgrading to 3.0",
+            "href": "/upgrading-to-3"
+          },
+          {
+            "label": "Specification",
+            "href": "/specification"
+          },
+          {
+            "label": "Licensing",
+            "href": "/licence"
+          },
+          {
+            "label": "FAQ",
+            "href": "/faq"
+          }
+        ],
+        "skipTo": "article"
+      },
+      "layout": {
+        "widthScope": {
+          "xs": "viewport"
+        }
+      },
+      "children": [
+        {
+          "id": "theme-phone",
+          "type": "theme-toggle",
+          "props": {
+            "variant": "select"
+          },
+          "layout": {
+            "showOn": [
+              "xs",
+              "sm"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "frame",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": {
+          "xs": 16,
+          "md": 0
+        },
+        "align": "start"
+      },
+      "style": {
+        "width": "100%",
+        "marginInline": "auto",
+        "boxSizing": "border-box",
+        "maxWidth": "1440px"
+      },
+      "children": [
+        {
+          "id": "side-col",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 16
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "position": "sticky",
+            "top": "64px",
+            "alignSelf": "flex-start",
+            "boxSizing": "border-box",
+            "minWidth": "0",
+            "height": "calc(100vh - 64px)",
+            "overflowY": "auto",
+            "display": "flex",
+            "flexDirection": "column"
+          },
+          "children": [
+            {
+              "id": "side",
+              "type": "sidebar",
+              "props": {
+                "navLabel": "Documentation",
+                "items": [
+                  {
+                    "label": "Overview",
+                    "href": "/"
+                  },
+                  {
+                    "label": "Quickstart",
+                    "href": "/quickstart"
+                  },
+                  {
+                    "label": "CLI",
+                    "href": "/cli"
+                  },
+                  {
+                    "label": "Packs",
+                    "href": "/packs"
+                  },
+                  {
+                    "label": "Authoring",
+                    "href": "/authoring",
+                    "children": [
+                      {
+                        "label": "Overview",
+                        "href": "/authoring"
+                      },
+                      {
+                        "label": "defineBlock()",
+                        "href": "/authoring/define-block"
+                      },
+                      {
+                        "label": "defineFactory()",
+                        "href": "/authoring/define-factory"
+                      },
+                      {
+                        "label": "defineCapability()",
+                        "href": "/authoring/define-capability"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Self-hosting",
+                    "href": "/self-host",
+                    "children": [
+                      {
+                        "label": "Overview",
+                        "href": "/self-host"
+                      },
+                      {
+                        "label": "The envelope",
+                        "href": "/self-host/envelope"
+                      },
+                      {
+                        "label": "Data and receipts",
+                        "href": "/self-host/data"
+                      },
+                      {
+                        "label": "Visitor sign-in",
+                        "href": "/self-host/session"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Upgrading to 3.5",
+                    "href": "/upgrading-to-3-5"
+                  },
+                  {
+                    "label": "Upgrading to 3.0",
+                    "href": "/upgrading-to-3"
+                  },
+                  {
+                    "label": "Specification",
+                    "href": "/specification"
+                  },
+                  {
+                    "label": "Licensing",
+                    "href": "/licence"
+                  },
+                  {
+                    "label": "FAQ",
+                    "href": "/faq"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "theme",
+              "type": "theme-toggle",
+              "props": {
+                "variant": "select"
+              },
+              "style": {
+                "marginTop": "auto",
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "width": "100%"
+              }
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm"
+            ]
+          }
+        },
+        {
+          "id": "page",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0
+          },
+          "style": {
+            "flex": "1 1 0",
+            "minWidth": "0",
+            "paddingTop": "22px",
+            "paddingBottom": "64px"
+          },
+          "children": [
+            {
+              "type": "pw:page"
+            }
+          ]
+        }
+      ],
+      "layout": {
+        "widthScope": {
+          "xs": "viewport"
+        }
+      }
+    },
+    {
+      "id": "foot",
+      "type": "container",
+      "props": {
+        "direction": "column",
+        "landmark": "footer",
+        "padding": 0,
+        "align": "center"
+      },
+      "style": {
+        "borderTop": "1px solid var(--pw-color-border)",
+        "padding": "48px 16px"
+      },
+      "children": [
+        {
+          "id": "legal",
+          "type": "prose",
+          "props": {
+            "content": "PWFabric is open source: Apache-2.0 and BSL 1.1 — see [licensing](/licence). © 2026 PhiMajor Solutions.",
+            "tableWidth": "content"
+          },
+          "style": {
+            "fontSize": "var(--pw-font-size-sm)",
+            "color": "var(--pw-color-text-muted)",
+            "textAlign": "center"
+          }
+        }
+      ]
+    }
+  ]
+}

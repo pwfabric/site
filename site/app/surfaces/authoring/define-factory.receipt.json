@@ -1,0 +1,297 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "authoring-define-factory",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "defineFactory()",
+  "description": "Generate a block tree from typed configuration with defineFactory() — what build() returns, when configuration is validated, and the composition helpers.",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Authoring",
+                    "href": "/authoring"
+                  },
+                  {
+                    "label": "defineFactory()"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-button",
+              "props": {
+                "value": "# `defineFactory()`\n\n`defineFactory()` registers a builder that turns a configuration object into\nan array of blocks with generated ids. Factories are how you write a\nparameterised fragment — a hero, a feature grid, a whole pricing section — as\ncode, once.\n\n```ts\nimport { defineFactory } from '@pwfabric/authoring'\nimport { z } from 'zod'\n\nexport const LandingPageFactory = defineFactory({\n  id: 'landing-page',\n  name: 'Landing Page',\n  configSchema: z.object({\n    title: z.string(),\n    subtitle: z.string().optional(),\n    ctaLabel: z.string().default('Get started'),\n    ctaHref: z.string().url(),\n  }),\n  build: (config) => [\n    { type: 'heading', props: { content: config.title, level: 1, align: 'center' } },\n    { type: 'text', props: { content: config.subtitle ?? '', align: 'center' } },\n    { type: 'button', props: { label: config.ctaLabel, href: config.ctaHref, variant: 'primary' } },\n  ],\n})\n\nconst blocks = LandingPageFactory.build({ title: 'Welcome', ctaLabel: 'Start', ctaHref: 'https://example.com' })\n```\n\n## Signature\n\n```ts\nfunction defineFactory<TConfig extends Record<string, unknown> = Record<string, unknown>>(\n  options: FactoryOptions<TConfig>\n): FactoryDefinition<TConfig>\n```\n\nThe result is `Object.freeze`d.\n\nSource: `packages/authoring/src/define-factory.ts` (`defineFactory`),\n`packages/authoring/src/types.ts` (`FactoryOptions`, `FactoryDefinition`).\n\n## Options\n\n| Field | Type | Required | Meaning |\n|---|---|---|---|\n| `id` | `string` | yes | 2–50 characters, kebab-case (`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`); anything else throws |\n| `build` | `(config: TConfig) => readonly BlockSpec[]` | yes | Returns block specs; a non-function throws `Factory build function is required` |\n| `name` | `string` | no | Defaults to `id` |\n| `description` | `string` | no | Defaults to `''` |\n| `configSchema` | `ZodSchema<TConfig>` | no | Used by `validateConfig()` only, see below |\n\nA `BlockSpec` is `{ type, props, children? }` — a block without an `id`.\n\nSource: `packages/authoring/src/define-factory.ts` (`validateFactoryId`),\n`packages/authoring/src/types.ts` (`BlockSpec`, `FactoryOptions`).\n\n## What you get back\n\n| Member | Type | Meaning |\n|---|---|---|\n| `id`, `name`, `description` | `string` | As given, with the defaults above |\n| `configSchema` | `ZodSchema?` | Present only if you passed one |\n| `build(config)` | `(config) => readonly Block[]` | Your `build`, with every spec turned into a `Block` |\n| `validateConfig(config)` | `(config: unknown) => FactoryValidationResult` | Checks `config` against `configSchema` |\n\n`build()` converts each spec by adding an `id` of the form\n`<type>-<counter>-<base36 time>` and a `layout` — the registered default\nlayout for that block type, or the engine default\n`{ span: { xs: 4, sm: 8, md: 8, lg: 12 } }`. Children are converted\nrecursively.\n\nSource: `packages/authoring/src/define-factory.ts`\n(`specToBlock`, `generateBlockId`),\n`packages/core/src/blocks/layout-schema.ts` (`DEFAULT_BLOCK_LAYOUT`).\n\n## Validation is a separate call\n\n`build()` does **not** validate its argument. It passes `config` straight to\nyour function, so a wrong config produces wrong blocks, not an error. Call\n`validateConfig()` first when the input is untrusted:\n\n```ts\nconst check = LandingPageFactory.validateConfig({ title: 'Welcome', ctaHref: 'not-a-url' })\n\nif (!check.valid) {\n  for (const e of check.errors ?? []) console.error(e.path, e.message)\n} else {\n  const blocks = LandingPageFactory.build(check.config!)\n}\n```\n\nThe result is `{ valid: true, config }` (the parsed config, Zod defaults\napplied) or `{ valid: false, errors: [{ path, message }] }`. With no\n`configSchema`, every config is valid and returned as given.\n\nSource: `packages/authoring/src/define-factory.ts` (`validateConfig`),\n`packages/authoring/src/types.ts` (`FactoryValidationResult`, `FactoryValidationError`).\n\n## Composing\n\nA factory's `build` returns specs by `type`, so it can reference any block\nthe surface will be able to resolve — first-party, installed, or one of your\nown `defineBlock` types.\n\n```ts\ndefineFactory({\n  id: 'pricing-section',\n  configSchema: z.object({\n    heading: z.string(),\n    tiers: z.array(z.object({ name: z.string(), price: z.number(), features: z.array(z.string()) })),\n  }),\n  build: (config) => [\n    { type: 'heading', props: { content: config.heading, level: 2, align: 'center' } },\n    {\n      type: 'grid',\n      props: { columns: config.tiers.length, gap: 'lg' },\n      children: config.tiers.map((tier) => ({\n        type: 'pricing-card',\n        props: { title: tier.name, price: tier.price, features: tier.features },\n      })),\n    },\n  ],\n})\n```\n\nThree helpers work on `build()` output:\n\n| Helper | Returns |\n|---|---|\n| `composeFactoryOutputs(a, b, …)` | One flat block array |\n| `wrapInContainer(blocks, props?)` | A single `container` block whose `children` are `blocks`; `props` defaults to `{ direction: 'column', gap: 24 }` and is spread over |\n| `isFactoryDefinition(value)` | Type guard: `id`, `name`, `build`, `validateConfig` present |\n\n`resetIdCounter()` resets the counter used in generated ids, for\ndeterministic tests.\n\nSource: `packages/authoring/src/define-factory.ts`\n(`composeFactoryOutputs`, `wrapInContainer`, `isFactoryDefinition`, `resetIdCounter`).\n\n## Where a factory lives\n\nA factory is not an atom. The kinds a pwpack can carry are `block`,\n`surface`, `capability`, `ui-appearance`, `pattern`, `icon-set`, `connector`,\n`provider` and `auth-provider`; there is no `factory` kind and no folder for\none. A factory is code you run: its `build()` output is blocks, and blocks go\nwherever blocks go — into a surface you save, or a receipt you write.\n\nSource: `packages/contracts/src/fabric/atom.ts` (`ATOM_KINDS`).\n\n## See also\n\n- [`defineBlock()`](/authoring/define-block) — author a single block type\n- [`defineCapability()`](/authoring/define-capability) — declare a behaviour with a typed contract\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed",
+                "size": "md"
+              },
+              "style": {
+                "borderRadius": "6px",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# `defineFactory()`\n\n`defineFactory()` registers a builder that turns a configuration object into\nan array of blocks with generated ids. Factories are how you write a\nparameterised fragment — a hero, a feature grid, a whole pricing section — as\ncode, once.\n\n```ts\nimport { defineFactory } from '@pwfabric/authoring'\nimport { z } from 'zod'\n\nexport const LandingPageFactory = defineFactory({\n  id: 'landing-page',\n  name: 'Landing Page',\n  configSchema: z.object({\n    title: z.string(),\n    subtitle: z.string().optional(),\n    ctaLabel: z.string().default('Get started'),\n    ctaHref: z.string().url(),\n  }),\n  build: (config) => [\n    { type: 'heading', props: { content: config.title, level: 1, align: 'center' } },\n    { type: 'text', props: { content: config.subtitle ?? '', align: 'center' } },\n    { type: 'button', props: { label: config.ctaLabel, href: config.ctaHref, variant: 'primary' } },\n  ],\n})\n\nconst blocks = LandingPageFactory.build({ title: 'Welcome', ctaLabel: 'Start', ctaHref: 'https://example.com' })\n```\n\n## Signature\n\n```ts\nfunction defineFactory<TConfig extends Record<string, unknown> = Record<string, unknown>>(\n  options: FactoryOptions<TConfig>\n): FactoryDefinition<TConfig>\n```\n\nThe result is `Object.freeze`d.\n\nSource: `packages/authoring/src/define-factory.ts` (`defineFactory`),\n`packages/authoring/src/types.ts` (`FactoryOptions`, `FactoryDefinition`).\n\n## Options\n\n| Field | Type | Required | Meaning |\n|---|---|---|---|\n| `id` | `string` | yes | 2–50 characters, kebab-case (`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`); anything else throws |\n| `build` | `(config: TConfig) => readonly BlockSpec[]` | yes | Returns block specs; a non-function throws `Factory build function is required` |\n| `name` | `string` | no | Defaults to `id` |\n| `description` | `string` | no | Defaults to `''` |\n| `configSchema` | `ZodSchema<TConfig>` | no | Used by `validateConfig()` only, see below |\n\nA `BlockSpec` is `{ type, props, children? }` — a block without an `id`.\n\nSource: `packages/authoring/src/define-factory.ts` (`validateFactoryId`),\n`packages/authoring/src/types.ts` (`BlockSpec`, `FactoryOptions`).\n\n## What you get back\n\n| Member | Type | Meaning |\n|---|---|---|\n| `id`, `name`, `description` | `string` | As given, with the defaults above |\n| `configSchema` | `ZodSchema?` | Present only if you passed one |\n| `build(config)` | `(config) => readonly Block[]` | Your `build`, with every spec turned into a `Block` |\n| `validateConfig(config)` | `(config: unknown) => FactoryValidationResult` | Checks `config` against `configSchema` |\n\n`build()` converts each spec by adding an `id` of the form\n`<type>-<counter>-<base36 time>` and a `layout` — the registered default\nlayout for that block type, or the engine default\n`{ span: { xs: 4, sm: 8, md: 8, lg: 12 } }`. Children are converted\nrecursively.\n\nSource: `packages/authoring/src/define-factory.ts`\n(`specToBlock`, `generateBlockId`),\n`packages/core/src/blocks/layout-schema.ts` (`DEFAULT_BLOCK_LAYOUT`).\n\n## Validation is a separate call\n\n`build()` does **not** validate its argument. It passes `config` straight to\nyour function, so a wrong config produces wrong blocks, not an error. Call\n`validateConfig()` first when the input is untrusted:\n\n```ts\nconst check = LandingPageFactory.validateConfig({ title: 'Welcome', ctaHref: 'not-a-url' })\n\nif (!check.valid) {\n  for (const e of check.errors ?? []) console.error(e.path, e.message)\n} else {\n  const blocks = LandingPageFactory.build(check.config!)\n}\n```\n\nThe result is `{ valid: true, config }` (the parsed config, Zod defaults\napplied) or `{ valid: false, errors: [{ path, message }] }`. With no\n`configSchema`, every config is valid and returned as given.\n\nSource: `packages/authoring/src/define-factory.ts` (`validateConfig`),\n`packages/authoring/src/types.ts` (`FactoryValidationResult`, `FactoryValidationError`).\n\n## Composing\n\nA factory’s `build` returns specs by `type`, so it can reference any block\nthe surface will be able to resolve — first-party, installed, or one of your\nown `defineBlock` types.\n\n```ts\ndefineFactory({\n  id: 'pricing-section',\n  configSchema: z.object({\n    heading: z.string(),\n    tiers: z.array(z.object({ name: z.string(), price: z.number(), features: z.array(z.string()) })),\n  }),\n  build: (config) => [\n    { type: 'heading', props: { content: config.heading, level: 2, align: 'center' } },\n    {\n      type: 'grid',\n      props: { columns: config.tiers.length, gap: 'lg' },\n      children: config.tiers.map((tier) => ({\n        type: 'pricing-card',\n        props: { title: tier.name, price: tier.price, features: tier.features },\n      })),\n    },\n  ],\n})\n```\n\nThree helpers work on `build()` output:\n\n| Helper | Returns |\n|---|---|\n| `composeFactoryOutputs(a, b, …)` | One flat block array |\n| `wrapInContainer(blocks, props?)` | A single `container` block whose `children` are `blocks`; `props` defaults to `{ direction: 'column', gap: 24 }` and is spread over |\n| `isFactoryDefinition(value)` | Type guard: `id`, `name`, `build`, `validateConfig` present |\n\n`resetIdCounter()` resets the counter used in generated ids, for\ndeterministic tests.\n\nSource: `packages/authoring/src/define-factory.ts`\n(`composeFactoryOutputs`, `wrapInContainer`, `isFactoryDefinition`, `resetIdCounter`).\n\n## Where a factory lives\n\nA factory is not an atom. The kinds a pwpack can carry are `block`,\n`surface`, `capability`, `ui-appearance`, `pattern`, `icon-set`, `connector`,\n`provider` and `auth-provider`; there is no `factory` kind and no folder for\none. A factory is code you run: its `build()` output is blocks, and blocks go\nwherever blocks go — into a surface you save, or a receipt you write.\n\nSource: `packages/contracts/src/fabric/atom.ts` (`ATOM_KINDS`).\n\n## See also\n\n- [`defineBlock()`](/authoring/define-block) — author a single block type\n- [`defineCapability()`](/authoring/define-capability) — declare a behaviour with a typed contract\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on November 16, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← defineBlock()",
+                    "href": "/authoring/define-block",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "id": "next",
+                  "type": "link",
+                  "props": {
+                    "text": "defineCapability() →",
+                    "href": "/authoring/define-capability",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "Signature",
+                    "href": "#signature",
+                    "level": 2
+                  },
+                  {
+                    "label": "Options",
+                    "href": "#options",
+                    "level": 2
+                  },
+                  {
+                    "label": "What you get back",
+                    "href": "#what-you-get-back",
+                    "level": 2
+                  },
+                  {
+                    "label": "Validation is a separate call",
+                    "href": "#validation-is-a-separate-call",
+                    "level": 2
+                  },
+                  {
+                    "label": "Composing",
+                    "href": "#composing",
+                    "level": 2
+                  },
+                  {
+                    "label": "Where a factory lives",
+                    "href": "#where-a-factory-lives",
+                    "level": 2
+                  },
+                  {
+                    "label": "See also",
+                    "href": "#see-also",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CdefineFactory()%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/authoring/define-factory.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "to-top",
+                  "type": "back-to-top",
+                  "props": {
+                    "label": "Scroll to top"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}

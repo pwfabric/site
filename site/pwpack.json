@@ -1,0 +1,48 @@
+{
+  "id": "@pwpack/local/pwfabric-site",
+  "version": "0.1.0",
+  "formatVersion": "1.1",
+  "engines": {
+    "pwfabric": ">=3.6 <4"
+  },
+  "requires": [
+    {
+      "id": "@pwpack/foundation",
+      "range": "^3.0.0"
+    }
+  ],
+  "license": {
+    "fork": true,
+    "redistribute": true
+  },
+  "app": {
+    "entry": "home",
+    "surfaceOrder": [
+      "home",
+      "quickstart",
+      "cli",
+      "packs",
+      "authoring",
+      "authoring/define-block",
+      "authoring/define-factory",
+      "authoring/define-capability",
+      "self-host",
+      "self-host/envelope",
+      "self-host/data",
+      "self-host/session",
+      "upgrading-to-3-5",
+      "upgrading-to-3",
+      "specification",
+      "licence",
+      "faq"
+    ],
+    "notFound": "not-found"
+  },
+  "packs": [
+    {
+      "id": "@pwpack/foundation",
+      "version": "3.6.0",
+      "hash": "sha256:ac52102d02bd0d31d1ca383bfe0045fa436893f4789f3d0b1cb35b6524f19431"
+    }
+  ]
+}

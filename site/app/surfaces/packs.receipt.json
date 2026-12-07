@@ -1,0 +1,278 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "packs",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "Packs",
+  "description": "The two open packs every PWFabric app is built from — foundation, the block vocabulary with six themes, and widgets, the occasional blocks — what each carries, where to get it and how an app uses it.",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Packs"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-button",
+              "props": {
+                "value": "# Packs\n\nAn app does not bring its blocks with it: it stands on **packs**. A pack is a\npwpack of atoms — blocks, patterns, themes, capabilities, connectors — that an\napp pins by content hash and draws its pages from. Two packs are open and\nevery app starts from them:\n\n| Pack | Id | Stands on | Licence |\n|---|---|---|---|\n| foundation | `@pwpack/foundation` | — | Apache-2.0 |\n| widgets | `@pwpack/widgets` | foundation | Apache-2.0 |\n\nBoth are developed in [pwfabric/packs](https://github.com/pwfabric/packs) and\nreleased there as `foundation-<version>.pwpack` and\n`widgets-<version>.pwpack`, each with its sha256, on the repository's\n[releases](https://github.com/pwfabric/packs/releases). Complete apps built\nfrom them are in [pwfabric/examples](https://github.com/pwfabric/examples).\n\n## foundation\n\nThe floor every app stands on.\n\n- **52 blocks**: layout (container, section, grid, split-view, navbar,\n  bottom-bar, app-rail, announcement-bar), text (heading, text, prose, alert,\n  code), controls (button, link, icon, badge, chip, avatar, breadcrumb,\n  dropdown, pagination, copy-button, divider), forms (form, input, textarea,\n  select, checkbox, radio, toggle, segmented-control, date-input,\n  number-stepper, otp-input), data (list, repeater, table, money, progress,\n  skeleton), containers (card, accordion, tabs), feedback (spinner, toast,\n  radial-progress), overlays (modal, drawer, popover, tooltip) and image.\n- **26 patterns**: the page shells (top bar, bottom bar or no chrome, each\n  with a flow, grid, dense or split body), the page parts (page header, card\n  grid, callout, FAQ, footer, legal footnote, brand mark) and the form\n  family (contact form, sign-up, form card, auth card).\n- **6 themes**, each a whole identity with its own dark mode:\n\n| Theme | For |\n|---|---|\n| `theme-zinc` | A shop, a service, a product: system sans, near-black on white |\n| `theme-midnight` | Dashboards and internal tools: IBM Plex on deep navy, dark in both modes |\n| `theme-paper` | Magazines, journals, long guides: serif voice, 18px body, no shadows |\n| `theme-linen` | Cafés, bookings, local places: terracotta on cream, rounded, read on a phone |\n| `theme-slate` | Intranets, admin screens, reference docs: Inter at 15px, a tight rhythm |\n| `theme-ember` | A product launch or an event: amber on warm near-black, dark in both modes |\n\n- The icon dictionary (100 icons), four capabilities (`platform/entities`,\n  `platform/persistence`, `platform/navigation`, `platform/interaction`) and\n  the REST connector.\n\n## widgets\n\nThe occasional blocks, kept off the floor so an app that never places them\nnever lists them: rich-text editor, file dropzone, tag input, combobox,\nslider, chart, month calendar, rating, interactive map, carousel, video,\nembed, gallery, world clock, tree view, command palette and like button.\n\n## Using them\n\n```bash\npwf create my-app --foundation foundation-1.0.0.pwpack\ncd my-app\npwf add ../widgets-1.0.0.pwpack   # only when a page places a widgets block\npwf dev\n```\n\n[`pwf create`](/cli#pwf-create) and [`pwf add`](/cli#pwf-add) copy each pack\ninto the app's `.pwf/packs/` and pin it in `pwpack.json` by content hash, so\nthe app builds against exactly the pack it was written for, offline. A page\nnames a theme in `app/definitions/appearance.json` (`{ \"use\": \"theme-linen\" }`)\nor on its own receipt.\n\n## Writing your own\n\nA pack of your own stands on foundation like any app does:\n\n```bash\npwf create --pack my-blocks --requires foundation-1.0.0.pwpack\ncd my-blocks\npwf add block data/pricing-card\npwf validate\npwf pack\n```\n\n[`pwf create --pack`](/cli#pwf-create---pack) writes the empty pack,\n[`pwf add block`](/cli#pwf-add-block) a block's manifest and component, and\n[`defineBlock()`](/authoring/define-block) is the reference for the\ncomponent. The pack format is in the\n[specification](/specification).\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed",
+                "size": "md"
+              },
+              "style": {
+                "borderRadius": "var(--pw-border-radius-sm)",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# Packs\n\nAn app does not bring its blocks with it: it stands on **packs**. A pack is a\npwpack of atoms — blocks, patterns, themes, capabilities, connectors — that an\napp pins by content hash and draws its pages from. Two packs are open and\nevery app starts from them:\n\n| Pack | Id | Stands on | Licence |\n|---|---|---|---|\n| foundation | `@pwpack/foundation` | — | Apache-2.0 |\n| widgets | `@pwpack/widgets` | foundation | Apache-2.0 |\n\nBoth are developed in [pwfabric/packs](https://github.com/pwfabric/packs) and\nreleased there as `foundation-<version>.pwpack` and\n`widgets-<version>.pwpack`, each with its sha256, on the repository’s\n[releases](https://github.com/pwfabric/packs/releases). Complete apps built\nfrom them are in [pwfabric/examples](https://github.com/pwfabric/examples).\n\n## foundation\n\nThe floor every app stands on.\n\n- **52 blocks**: layout (container, section, grid, split-view, navbar,\n  bottom-bar, app-rail, announcement-bar), text (heading, text, prose, alert,\n  code), controls (button, link, icon, badge, chip, avatar, breadcrumb,\n  dropdown, pagination, copy-button, divider), forms (form, input, textarea,\n  select, checkbox, radio, toggle, segmented-control, date-input,\n  number-stepper, otp-input), data (list, repeater, table, money, progress,\n  skeleton), containers (card, accordion, tabs), feedback (spinner, toast,\n  radial-progress), overlays (modal, drawer, popover, tooltip) and image.\n- **26 patterns**: the page shells (top bar, bottom bar or no chrome, each\n  with a flow, grid, dense or split body), the page parts (page header, card\n  grid, callout, FAQ, footer, legal footnote, brand mark) and the form\n  family (contact form, sign-up, form card, auth card).\n- **6 themes**, each a whole identity with its own dark mode:\n\n| Theme | For |\n|---|---|\n| `theme-zinc` | A shop, a service, a product: system sans, near-black on white |\n| `theme-midnight` | Dashboards and internal tools: IBM Plex on deep navy, dark in both modes |\n| `theme-paper` | Magazines, journals, long guides: serif voice, 18px body, no shadows |\n| `theme-linen` | Cafés, bookings, local places: terracotta on cream, rounded, read on a phone |\n| `theme-slate` | Intranets, admin screens, reference docs: Inter at 15px, a tight rhythm |\n| `theme-ember` | A product launch or an event: amber on warm near-black, dark in both modes |\n\n- The icon dictionary (100 icons), four capabilities (`platform/entities`,\n  `platform/persistence`, `platform/navigation`, `platform/interaction`) and\n  the REST connector.\n\n## widgets\n\nThe occasional blocks, kept off the floor so an app that never places them\nnever lists them: rich-text editor, file dropzone, tag input, combobox,\nslider, chart, month calendar, rating, interactive map, carousel, video,\nembed, gallery, world clock, tree view, command palette and like button.\n\n## Using them\n\n```bash\npwf create my-app --foundation foundation-1.0.0.pwpack\ncd my-app\npwf add ../widgets-1.0.0.pwpack   # only when a page places a widgets block\npwf dev\n```\n\n[`pwf create`](/cli#pwf-create) and [`pwf add`](/cli#pwf-add) copy each pack\ninto the app’s `.pwf/packs/` and pin it in `pwpack.json` by content hash, so\nthe app builds against exactly the pack it was written for, offline. A page\nnames a theme in `app/definitions/appearance.json` (`{ \"use\": \"theme-linen\" }`)\nor on its own receipt.\n\n## Writing your own\n\nA pack of your own stands on foundation like any app does:\n\n```bash\npwf create --pack my-blocks --requires foundation-1.0.0.pwpack\ncd my-blocks\npwf add block data/pricing-card\npwf validate\npwf pack\n```\n\n[`pwf create --pack`](/cli#pwf-create---pack) writes the empty pack,\n[`pwf add block`](/cli#pwf-add-block) a block’s manifest and component, and\n[`defineBlock()`](/authoring/define-block) is the reference for the\ncomponent. The pack format is in the\n[specification](/specification).\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on November 19, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← CLI",
+                    "href": "/cli",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "id": "next",
+                  "type": "link",
+                  "props": {
+                    "text": "Authoring →",
+                    "href": "/authoring",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "foundation",
+                    "href": "#foundation",
+                    "level": 2
+                  },
+                  {
+                    "label": "widgets",
+                    "href": "#widgets",
+                    "level": 2
+                  },
+                  {
+                    "label": "Using them",
+                    "href": "#using-them",
+                    "level": 2
+                  },
+                  {
+                    "label": "Writing your own",
+                    "href": "#writing-your-own",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CPacks%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/packs.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "to-top",
+                  "type": "back-to-top",
+                  "props": {
+                    "label": "Scroll to top"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}
