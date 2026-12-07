@@ -37,7 +37,7 @@ pnpm validate   # pwf validate: 0 errors expected
 
 ```bash
 pnpm build      # pwf build site --router path --out out, then scripts/pages.mjs
-pnpm check:sitemap && pnpm check:llms
+pnpm check:sitemap && pnpm check:llms && pnpm check:links
 pnpm serve      # out/ at http://127.0.0.1:4711, served by GitHub Pages' rules
 ```
 
