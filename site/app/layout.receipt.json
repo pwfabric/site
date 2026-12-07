@@ -7,7 +7,9 @@
         "position": "sticky",
         "top": "0",
         "zIndex": "var(--pw-z-sticky, var(--pw-z-nav))",
-        "backgroundColor": "var(--pw-color-background)"
+        "backgroundColor": "var(--pw-color-background)",
+        "maxHeight": "100dvh",
+        "overflowY": "auto"
       },
       "props": {
         "logoText": "PWFabric",
@@ -102,6 +104,10 @@
           {
             "label": "FAQ",
             "href": "/faq"
+          },
+          {
+            "label": "PhiWebs Studio ↗",
+            "href": "https://phiwebs.com/en/"
           }
         ],
         "skipTo": "article"
@@ -116,10 +122,40 @@
           "id": "theme-phone",
           "type": "theme-toggle",
           "props": {
-            "variant": "select"
+            "variant": "icon"
           },
           "layout": {
             "showOn": [
+              "xs",
+              "sm"
+            ]
+          }
+        },
+        {
+          "id": "studio",
+          "type": "link",
+          "props": {
+            "text": "PhiWebs Studio ↗",
+            "href": "https://phiwebs.com/en/",
+            "external": true,
+            "underline": "none",
+            "color": "var(--pw-color-primary)",
+            "fontSize": 14,
+            "fontWeight": "medium"
+          },
+          "style": {
+            "display": "inline-flex",
+            "alignItems": "center",
+            "boxSizing": "border-box",
+            "height": "32px",
+            "padding": "0 14px",
+            "border": "1px solid var(--pw-color-primary)",
+            "borderRadius": "var(--pw-border-radius-full)",
+            "whiteSpace": "nowrap",
+            "lineHeight": "1"
+          },
+          "layout": {
+            "hideOn": [
               "xs",
               "sm"
             ]
@@ -260,13 +296,12 @@
               "id": "theme",
               "type": "theme-toggle",
               "props": {
-                "variant": "select"
+                "variant": "segmented",
+                "showLabels": false
               },
               "style": {
                 "marginTop": "auto",
-                "borderTop": "1px solid var(--pw-color-border)",
-                "paddingTop": "16px",
-                "width": "100%"
+                "alignSelf": "flex-start"
               }
             }
           ],
@@ -314,7 +349,8 @@
       },
       "style": {
         "borderTop": "1px solid var(--pw-color-border)",
-        "padding": "48px 16px"
+        "padding": "48px 16px",
+        "borderRadius": "0px"
       },
       "children": [
         {
