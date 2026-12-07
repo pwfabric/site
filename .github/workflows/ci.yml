@@ -1,0 +1,55 @@
+name: CI
+
+# Installs, validates and builds the site on every pull request into main and
+# every push to it, with the same checks the deployment runs. It deploys
+# nothing: publishing is deploy.yml, run by hand.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# No secrets: a pull request from a fork runs exactly what a maintainer's does.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: validate and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: The packs the app pins, from their releases (sha256 checked)
+        run: pnpm packs
+
+      - name: Every receipt carries its page's Markdown
+        run: pnpm check:content
+
+      - name: Validate the app
+        run: pnpm validate
+
+      - name: Build the site (pwf build --router path)
+        run: pnpm build
+
+      - name: Every sitemap URL has a page
+        run: pnpm check:sitemap
+
+      - name: llms.txt and llms-full.txt list every page, on pwfabric.com only
+        run: pnpm check:llms
+
+      - name: The custom domain ships with the build
+        run: test "$(cat out/CNAME)" = "pwfabric.com"

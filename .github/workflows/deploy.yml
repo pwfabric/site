@@ -1,0 +1,79 @@
+name: Deploy
+
+# Builds the site and publishes out/ to GitHub Pages, served at
+# https://pwfabric.com. Run by hand only (Actions → Deploy → Run workflow, or
+# `gh workflow run deploy.yml --ref main`): a merge deploys nothing, so a page
+# never documents a command before the release that has it.
+#
+# configure-pages is not given a static_site_generator, so it injects no base
+# path: the site lives at the root of its custom domain, and public/CNAME
+# keeps that domain attached across deployments.
+# The github-pages environment allows deployments from main.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a queued run waits instead of cancelling a
+# deployment that is already in progress.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: The packs the app pins, from their releases (sha256 checked)
+        run: pnpm packs
+
+      - name: Every receipt carries its page's Markdown
+        run: pnpm check:content
+
+      - name: Validate the app
+        run: pnpm validate
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Build the site (pwf build --router path)
+        run: pnpm build
+
+      - name: Every sitemap URL has a page
+        run: pnpm check:sitemap
+
+      - name: llms.txt and llms-full.txt list every page, on pwfabric.com only
+        run: pnpm check:llms
+
+      - name: The custom domain ships with the build
+        run: test "$(cat out/CNAME)" = "pwfabric.com"
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
