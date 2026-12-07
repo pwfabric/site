@@ -323,7 +323,8 @@
             "flex": "1 1 0",
             "minWidth": "0",
             "paddingTop": "22px",
-            "paddingBottom": "64px"
+            "paddingBottom": "64px",
+            "alignSelf": "stretch"
           },
           "children": [
             {
