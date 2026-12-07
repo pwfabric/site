@@ -41,8 +41,8 @@
   "packs": [
     {
       "id": "@pwpack/foundation",
-      "version": "3.6.0",
-      "hash": "sha256:ac52102d02bd0d31d1ca383bfe0045fa436893f4789f3d0b1cb35b6524f19431"
+      "version": "3.7.2",
+      "hash": "sha256:b12812efdd461afb97d46d8b2885d6506870be17146dbcb7774988fa6c69a776"
     }
   ]
 }
