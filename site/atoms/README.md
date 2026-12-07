@@ -1,7 +1,9 @@
 # atoms/
 
-This app's own reusable parts. Empty to start: the app is composed from the
-foundation pack pinned in `pwpack.json`.
+This app's own reusable parts. The app is composed from the foundation pack
+pinned in `pwpack.json`; besides its theme (`appearance/theme-pwfabric`) it
+has one block of its own, `blocks/site/navbar-style`: the navbar's logo
+centred, its dark-ground logo, and a wider search field, as one stylesheet.
 
 Add a block as `atoms/blocks/<category>/<name>/component.tsx` with a
 `manifest.json` next to it; see the pwpack format and block manifest

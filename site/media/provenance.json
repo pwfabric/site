@@ -23,6 +23,20 @@
       "createdAt": "2026-12-07T11:05:25.922Z",
       "origin": "https://www.npmjs.com/package/@fontsource-variable/manrope/v/5.1.1",
       "license": "OFL-1.1"
+    },
+    {
+      "path": "media/phiwebs-symbol.svg",
+      "hash": "sha256:50e7961c0ae2581588bbfe5bd6ad8460fdc4f9758e3b0595041b4bef2123946a",
+      "source": "uploaded",
+      "createdAt": "2026-12-07T12:00:00.000Z",
+      "license": "Proprietary — PhiMajor Solutions"
+    },
+    {
+      "path": "media/phiwebs-symbol-dark.svg",
+      "hash": "sha256:5193d30e464e1bc98aa3509280a12ec9ec4ed98d72895b0c58a37e5fb187883a",
+      "source": "uploaded",
+      "createdAt": "2026-12-07T12:00:00.000Z",
+      "license": "Proprietary — PhiMajor Solutions"
     }
   ]
 }

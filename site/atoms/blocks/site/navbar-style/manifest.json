@@ -1,0 +1,62 @@
+{
+  "id": "site.navbar-style",
+  "kind": "block",
+  "version": "0.1.0",
+  "category": "site",
+  "name": "navbar-style",
+  "state": "experimental",
+  "description": "Styles the foundation navbar beyond its props: the logo centred beside the name, a second logo for dark grounds, and a wider search field. Draws nothing visible itself.",
+  "tags": [
+    "navbar",
+    "logo",
+    "dark mode",
+    "search",
+    "theme"
+  ],
+  "knowledge": {
+    "purpose": "Gives the site's navbar what its props do not: a dark-ground logo (the navbar takes one logoSrc, and a logo drawn for light grounds can be hard to see on a dark one), a search field wide enough for its placeholder, and a logo centred on the brand's line.",
+    "useCases": [
+      "A brand logo that has a separate variant for dark grounds, on a site with a light/dark/system switch",
+      "A navbar search field whose placeholder is longer than a word"
+    ],
+    "composesWith": [
+      "navbar",
+      "theme-toggle"
+    ],
+    "antiPatterns": [
+      "Placing it on every page: place it once, in the app layout",
+      "Styling anything but the navbar"
+    ],
+    "implementation": "Renders a hidden <div> holding one <style>. Always: the img inside [data-pw-nav-brand] gets align-self:center. darkLogoSrc: under :root[data-pw-theme=\"dark\"], and under @media (prefers-color-scheme: dark) when :root is not data-pw-theme=\"light\", that img gets object-position -9999px (its own picture moves out of the box) and darkLogoSrc as a contained, left-aligned background, so the dark picture takes the same box; it must be a plain same-origin path (letters, digits, / . _ -), anything else is ignored. searchWidth (80–480 px): the navbar's input[type=search] width. No script, no other origin; style-src needs 'unsafe-inline' or the engine's hoisted stylesheet."
+  },
+  "definition": {
+    "props": [
+      {
+        "name": "darkLogoSrc",
+        "type": "string",
+        "default": "",
+        "jsonSchema": {
+          "type": "string",
+          "maxLength": 300,
+          "pattern": "^(/?[A-Za-z0-9][A-Za-z0-9/._-]*)?$"
+        },
+        "description": "The dark-ground logo as served, a same-origin path: \"/pwpack/media/logo-dark.svg\" for the app's media/logo-dark.svg. Empty: the logo stays as it is."
+      },
+      {
+        "name": "searchWidth",
+        "type": "number",
+        "jsonSchema": {
+          "type": "number",
+          "minimum": 80,
+          "maximum": 480
+        },
+        "description": "Width of the navbar's search field in px. Unset: the navbar's own (120px)."
+      }
+    ],
+    "defaultProps": {
+      "darkLogoSrc": ""
+    },
+    "canHaveChildren": false,
+    "icon": "◐"
+  }
+}
