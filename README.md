@@ -7,9 +7,10 @@ engine it documents builds it into a static site.
 | Path | What it is |
 |---|---|
 | `content/` | Each page's Markdown — the text you edit. Frontmatter: `title`, `description`, `updated` (the date "Last updated on" shows). |
-| `site/` | The PWFabric app: `pwpack.json` (page order, pinned packs), `app/` (layout, page receipts, plan, definitions), `atoms/` (the site's theme), `media/` (fonts, favicon). |
+| `site/` | The PWFabric app: `pwpack.json` (page order, pinned packs), `app/` (layout, page receipts, plan, definitions), `atoms/` (the site's theme and its one block, `navbar-style`), `media/` (fonts, favicon, the PhiWebs symbol). |
 | `public/` | Files copied into the build as they are: `CNAME` (the custom domain), `robots.txt`. |
 | `scripts/` | Small dependency-free Node scripts; each says what it does at its top. |
+| `test/` | Tests of the search scripts (`pnpm test`, Node's own test runner). |
 
 The pages' Markdown is written into the page receipts by `pnpm content`, so
 the Markdown stays the source and the receipts are what the engine builds.
@@ -49,7 +50,8 @@ then readies `out/` for GitHub Pages:
   `/faq/`;
 - `sitemap.xml`, `llms.txt` and `llms-full.txt` are written from `content/`
   (the Markdown as written, code blocks and tables included);
-- `public/` is copied over the build.
+- `public/` is copied over the build;
+- the search is written (see Search below).
 
 ## Deploy
 
@@ -60,13 +62,49 @@ checks that `out/CNAME` is `pwfabric.com`, and publishes `out/`.
 
 ## Search
 
-The site has no search yet. The engine writes no search index, and the
-foundation pack has no search block that reads one.
+The box is the navbar's own search field (`showSearch`, placeholder
+"Search documentation…"); the engine writes no search index, so the build
+adds one, with no WebAssembly, no `eval` and no other origin:
+
+- **Index**: `scripts/search-index.mjs`, run by `scripts/pages.mjs`. It reads
+  each page document the engine wrote, keeps only the article (the `prose`
+  block `body` that `pnpm content` fills; not the navbar, sidebar, outline or
+  footer) and cuts it at its `h2`/`h3` headings. Every section is
+  `[page, anchor, heading, text]`, in one file per `<html lang>`:
+  `out/search/en.json`, about 190 KB, 65 KB gzipped, fetched on the first
+  keystroke. The build prints its size.
+- **Script**: `scripts/search-client.js`, copied to `out/search.js` and loaded
+  by every page document (`<script type="module" src="/search.js">` before
+  `</body>`, the old `<page>.html` addresses and `404.html` included). A
+  block may not load code or fetch, so the script gives the navbar's field
+  its results: a combobox with a listbox, Arrow keys, Enter, Escape, `/` and
+  Ctrl/Cmd+K (on a phone the shortcut opens the menu first). A result links
+  to `/page/#heading`. Matching is word-prefix, case- and
+  accent-insensitive; a word in a heading ranks above one in the page's title
+  or address, above one in the text.
+- **Policy**: unchanged. The engine writes the Content Security Policy into
+  each document's `<meta http-equiv>`; its `script-src 'self'` and
+  `connect-src 'self'` already allow a same-origin script that fetches a
+  same-origin JSON file, and the script's styles go in through a constructed
+  stylesheet.
+
+## The navbar's logo
+
+The navbar shows the PhiWebs symbol (`site/media/phiwebs-symbol.svg`) beside
+"PWFabric engine". The navbar takes one logo, so the site's own block
+`navbar-style` (`site/atoms/blocks/site/navbar-style/`), placed once in the
+layout, adds what its props do not, as one stylesheet the engine hoists into
+the page's CSS: the symbol centred on the name's line, the kit's dark symbol
+(`phiwebs-symbol-dark.svg`) painted in the same box on a dark ground (the
+visitor's dark choice, or the system's unless the visitor chose light), and a
+search field wide enough for its placeholder. No script.
 
 ## Licence
 
 The site's code and text are under the Apache License 2.0 (`LICENSE`).
 Manrope is under the SIL Open Font License 1.1
-(`site/media/fonts/manrope-LICENSE.txt`). "PWFabric", "PhiMajor" and their
+(`site/media/fonts/manrope-LICENSE.txt`). The PhiWebs symbol
+(`site/media/phiwebs-symbol*.svg`) is not under the Apache License: it is
+PhiMajor Solutions' proprietary mark. "PWFabric", "PhiMajor" and their
 marks are trademarks of PhiMajor Solutions; see
 [Licensing](https://pwfabric.com/licence).

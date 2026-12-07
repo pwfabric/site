@@ -12,6 +12,7 @@
         "overflowY": "auto"
       },
       "props": {
+        "logoSrc": "pwpack/media/phiwebs-symbol.svg",
         "logoText": "PWFabric",
         "logoHref": "/",
         "links": [],
@@ -23,6 +24,8 @@
           }
         ],
         "logoTagline": "engine",
+        "showSearch": true,
+        "searchPlaceholder": "Search documentation…",
         "contentMaxWidth": 1440,
         "drawerLinks": [
           {
@@ -162,6 +165,17 @@
           }
         }
       ]
+    },
+    {
+      "id": "nav-style",
+      "type": "navbar-style",
+      "style": {
+        "position": "absolute"
+      },
+      "props": {
+        "darkLogoSrc": "/pwpack/media/phiwebs-symbol-dark.svg",
+        "searchWidth": 184
+      }
     },
     {
       "id": "frame",
