@@ -61,6 +61,9 @@ jobs:
       - name: llms.txt and llms-full.txt list every page, on pwfabric.com only
         run: pnpm check:llms
 
+      - name: Every link in every page names something the build serves
+        run: pnpm check:links
+
       - name: The custom domain ships with the build
         run: test "$(cat out/CNAME)" = "pwfabric.com"
 

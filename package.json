@@ -18,12 +18,13 @@
     "build": "pwf build site --router path --out out && node scripts/pages.mjs",
     "check:sitemap": "node scripts/check-sitemap.mjs",
     "check:llms": "node scripts/check-llms.mjs",
+    "check:links": "pwf check out --links --origin https://pwfabric.com",
     "test": "node --test \"test/*.test.mjs\"",
     "serve": "node scripts/serve.mjs --port 4711",
     "clean": "node -e \"for (const d of ['out', 'site/.pwf/out']) require('node:fs').rmSync(d, { recursive: true, force: true })\""
   },
   "devDependencies": {
-    "@pwfabric/cli": "3.14.0"
+    "@pwfabric/cli": "3.14.1"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
