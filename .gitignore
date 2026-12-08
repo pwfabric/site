@@ -2,5 +2,6 @@ node_modules/
 out/
 site/.pwf/
 *.pwpack
+!vendor/*.pwpack
 *.log
 .DS_Store
