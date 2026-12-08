@@ -33,7 +33,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: The packs the app pins, from their releases (sha256 checked)
+      - name: The packs the app pins, from vendor/ (sha256 checked)
         run: pnpm packs
 
       - name: Every receipt carries its page's Markdown

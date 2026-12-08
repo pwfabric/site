@@ -1,7 +1,7 @@
 ---
 title: Quick start
 description: Three short tracks — run an exported app with pwf run, write a first block with defineBlock(), or build a PWFabric app from scratch with the pwf command line.
-updated: 2026-11-29
+updated: 2026-12-08
 ---
 
 # Quick start
@@ -260,16 +260,14 @@ Source: `packages/authoring/src/define-block.ts`
 
 ## Track C — build a PWFabric app from scratch
 
-You need Node 22 and `pwf` (see the top of this page). No account, no
-hosted service: everything below runs on your machine.
+You need Node 22, `pwf` (see the top of this page) and a foundation pack.
+Once the foundation is in the folder, everything below runs on your machine.
 
 **1. Get a foundation pack.** Every app stands on a foundation pack, the pack
-that supplies the blocks and themes its pages are made of. Download
-`foundation-<version>.pwpack` from the
-[releases of pwfabric/packs](https://github.com/pwfabric/packs/releases)
-(the occasional blocks are in `widgets-<version>.pwpack` there; add it with
-`pwf add` when a page places one), or build it in a clone: `pnpm install`,
-then `pnpm build foundation` writes it to `dist/`.
+that supplies the blocks and themes its pages are made of. Foundation and
+widgets are [PhiWebs packs](/packs): sign in with `pwf login`, and a PhiWebs
+workspace gives you them (`pwf add @pwpack/widgets` installs the occasional
+blocks when a page places one).
 
 **2. Create the app.**
 

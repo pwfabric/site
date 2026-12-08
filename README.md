@@ -22,7 +22,7 @@ Node 22 and pnpm 10.
 
 ```bash
 pnpm install
-pnpm packs      # the packs site/pwpack.json pins, from github.com/pwfabric/packs releases
+pnpm packs      # the packs site/pwpack.json pins, from vendor/ (sha256 checked)
 pnpm dev        # pwf dev: serves the app and reloads on every change
 ```
 

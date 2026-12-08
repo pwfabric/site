@@ -53,7 +53,7 @@ function absolutise(markdown) {
   return markdown.replace(/\]\((\/[^)\s]*)\)/g, (_, path) => `](${ORIGIN}${path === '/' ? '/' : path})`)
 }
 
-const SUMMARY = `PWFabric is an open engine for web apps. An app is a folder of JSON documents — pages that place blocks, a plan, definitions — standing on packs of blocks, themes and capabilities; the engine validates it, renders it, builds it into a static site and packs it into a deterministic .pwpack archive. The engine ships on npm as the @pwfabric/* packages (the pwf command line is @pwfabric/cli, with a local MCP server for AI coding tools: pwf mcp). The open packs — foundation and widgets — are released at https://github.com/pwfabric/packs/releases. PWFabric was built for PhiWebs (https://phiwebs.com), which hosts and publishes PWFabric apps; nothing in the engine needs it.`
+const SUMMARY = `PWFabric is an open engine for web apps. An app is a folder of JSON documents — pages that place blocks, a plan, definitions — standing on packs of blocks, themes and capabilities; the engine validates it, renders it, builds it into a static site and packs it into a deterministic .pwpack archive. The engine ships on npm as the @pwfabric/* packages (the pwf command line is @pwfabric/cli, with a local MCP server for AI coding tools: pwf mcp). Its packs foundation and widgets are PhiWebs packs, installed from a PhiWebs workspace (pwf login, then pwf add @pwpack/<name>). PWFabric was built for PhiWebs (https://phiwebs.com), which hosts and publishes PWFabric apps; nothing in the engine needs it.`
 
 export function llmsTxt(list) {
   const groups = new Map()

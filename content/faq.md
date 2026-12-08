@@ -1,7 +1,7 @@
 ---
 title: Developer FAQ
 description: Frequently asked technical questions about PWFabric.
-updated: 2026-11-19
+updated: 2026-12-08
 ---
 
 # Developer FAQ
@@ -76,9 +76,10 @@ and self-hosting a `pwapp` — and reserves only offering PWFabric itself as a c
 hosted service. Each version becomes Apache-2.0 four years after its release.
 See [Licensing](/licence) and [Self-hosting](/self-host).
 
-The open packs an app is built from — [foundation and widgets](/packs), in
-[pwfabric/packs](https://github.com/pwfabric/packs) — are Apache-2.0: an app
-may use, change, fork and republish them.
+The packs an app is built from — [foundation and widgets](/packs) — are
+PhiWebs packs, each under the licence in its `LICENSE` file. Releases up to
+foundation 3.7.2 and widgets 3.0.4 were published under Apache-2.0, and
+copies of them stay under that licence.
 
 ## Integration & deployment
 

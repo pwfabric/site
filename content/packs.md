@@ -1,26 +1,28 @@
 ---
 title: Packs
-description: The two open packs every PWFabric app is built from — foundation, the block vocabulary with six themes, and widgets, the occasional blocks — what each carries, where to get it and how an app uses it.
-updated: 2026-11-19
+description: The two packs every PWFabric app is built from — foundation, the block vocabulary with six themes, and widgets, the occasional blocks — what each carries, where to get it and how an app uses it.
+updated: 2026-12-08
 ---
 
 # Packs
 
 An app does not bring its blocks with it: it stands on **packs**. A pack is a
 pwpack of atoms — blocks, patterns, themes, capabilities, connectors — that an
-app pins by content hash and draws its pages from. Two packs are open and
-every app starts from them:
+app pins by content hash and draws its pages from. Every app starts from
+these two:
 
-| Pack | Id | Stands on | Licence |
-|---|---|---|---|
-| foundation | `@pwpack/foundation` | — | Apache-2.0 |
-| widgets | `@pwpack/widgets` | foundation | Apache-2.0 |
+| Pack | Id | Stands on |
+|---|---|---|
+| foundation | `@pwpack/foundation` | — |
+| widgets | `@pwpack/widgets` | foundation |
 
-Both are developed in [pwfabric/packs](https://github.com/pwfabric/packs) and
-released there as `foundation-<version>.pwpack` and
-`widgets-<version>.pwpack`, each with its sha256, on the repository's
-[releases](https://github.com/pwfabric/packs/releases). Complete apps built
-from them are in [pwfabric/examples](https://github.com/pwfabric/examples).
+Both are PhiWebs packs, made by PhiMajor Solutions and offered through
+[PhiWebs](https://phiwebs.com). A PhiWebs workspace has them: sign in with
+`pwf login` and `pwf add @pwpack/foundation` (or `@pwpack/widgets`) installs
+the pack from your workspace, checked against its sha256. Each pack carries
+its licence in its `LICENSE` file. Releases up to foundation 3.7.2 and
+widgets 3.0.4 were published under Apache-2.0, and copies of them stay under
+that licence.
 
 ## foundation
 
