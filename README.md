@@ -18,7 +18,12 @@ Breadcrumbs, previous/next and the sidebar live in the receipts themselves.
 
 ## Run it
 
-Node 22 and pnpm 10.
+Node 22 and pnpm 10. `@pwfabric/cli` installs from GitHub Packages (the
+repository's `.npmrc`), which asks for a token even for public packages: set
+`NODE_AUTH_TOKEN` to a GitHub token with the `read:packages` scope. In CI and
+the deployment the workflow's own `GITHUB_TOKEN` (`packages: read`) is used,
+which works once each `@pwfabric` package has granted this repository read
+access.
 
 ```bash
 pnpm install

@@ -14,14 +14,24 @@ Three things bring people here. Pick the one that is yours.
 | an idea for a block the catalog does not have | [B — write a first block](#track-b--write-a-first-block) |
 | nothing yet, and want an app of your own | [C — build a PWFabric app from scratch](#track-c--build-a-pwfabric-app-from-scratch) |
 
-Tracks A and C use `pwf`, the PWFabric command line. It needs Node 22:
+Tracks A and C use `pwf`, the PWFabric command line. It needs Node 22.
+From 3.15.0 on, the `@pwfabric/*` packages are published on GitHub Packages,
+which asks for a token even for public packages: create a GitHub personal
+access token (classic) with the `read:packages` scope, put it in the
+environment variable `NODE_AUTH_TOKEN`, and add two lines to your `~/.npmrc`:
+
+```ini
+@pwfabric:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
 
 ```bash
 npm install -g @pwfabric/cli   # puts `pwf` on your PATH
 pwf --version
 ```
 
-The packages are at `3.9.0` on npm. They are ES modules only: a project that imports them sets
+The packages are at `3.15.0` (the npm public registry has the versions up to
+3.14.3). They are ES modules only: a project that imports them sets
 `"type": "module"` in its `package.json`. Every command lists its options with
 `pwf <command> --help`; all of them are on the [CLI](/cli) page. (To work on
 PWFabric itself, clone [pwfabric/pwfabric](https://github.com/pwfabric/pwfabric),
@@ -132,6 +142,10 @@ needs `"type": "module"`.
 pnpm add @pwfabric/authoring @pwfabric/runtime @pwfabric/contracts react react-dom
 pnpm add -D typescript @types/react tsx
 ```
+
+The `@pwfabric/*` packages come from GitHub Packages through the `.npmrc`
+lines at the top of this page (in a project's own `.npmrc`, keep the token in
+the environment variable, not in the file).
 
 A block needs no validation library: its props are declared as data.
 `typescript` and `@types/react` type-check the block; `tsx` runs the
@@ -265,20 +279,27 @@ Once the foundation is in the folder, everything below runs on your machine.
 
 **1. Get a foundation pack.** Every app stands on a foundation pack, the pack
 that supplies the blocks and themes its pages are made of. The first-party
-foundation and widgets are proprietary [packs](/packs), available to PhiWebs
-subscribers and commercial licensees: from their PhiWebs workspace after
-[`pwf login`](/cli#pwf-login), or as a `.pwpack` file delivered to them.
-Widgets holds the occasional blocks; add it with [`pwf add`](/cli#pwf-add)
-when a page places one. A foundation pack of your own works the same way.
+foundation and widgets are proprietary [packs](/packs), available only to
+PhiWebs subscribers and commercial licensees: from their PhiWebs workspace
+after [`pwf login`](/cli#pwf-login), or as a `.pwpack` file delivered to
+them. Widgets holds the occasional blocks; add it with
+[`pwf add`](/cli#pwf-add) when a page places one. A foundation pack of your
+own works the same way.
 
-**2. Create the app.**
+**2. Create the app.** Signed in to PhiWebs:
 
 ```bash
-pwf create my-app --foundation <path>
+pwf login
+pwf create my-app --foundation @pwpack/foundation
 ```
 
-`<path>` is the foundation `.pwpack` (or the foundation folder). (Set
-`PWF_FOUNDATION` to it once and you can leave `--foundation` out.) `pwf create` writes a canonical pwpack
+`pwf` downloads the foundation from your workspace and checks it against its
+sha256. With a foundation `.pwpack` (or folder) instead, name it:
+`pwf create my-app --foundation <path>`; or put a delivered `.pwpack` in the
+packs folder (`%APPDATA%\pwfabric\packs` on Windows,
+`~/.config/pwfabric/packs` elsewhere) and leave `--foundation` out, as you can
+after setting `PWF_FOUNDATION` to the path (see
+[`pwf create`](/cli#pwf-create)). `pwf create` writes a canonical pwpack
 folder:
 
 ```text
