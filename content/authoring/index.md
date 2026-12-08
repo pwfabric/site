@@ -18,7 +18,9 @@ an interface, and an interface must be free to adopt (see
 pnpm add @pwfabric/authoring @pwfabric/contracts react
 ```
 
-React 19 is a peer dependency. A block needs no validation library: its props
+The packages install from GitHub Packages, with a token that has the
+`read:packages` scope (see the [quick start](/quickstart) for the `.npmrc`
+lines). React 19 is a peer dependency. A block needs no validation library: its props
 are declared as data in its manifest (see [`defineBlock()`](/authoring/define-block#props)).
 `zod` 4 is used only by `defineFactory()`'s optional `configSchema` and by the
 tooling entry points (`@pwfabric/contracts/schemas`, `@pwfabric/core/schemas`,

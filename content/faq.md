@@ -24,7 +24,9 @@ a surface is plain JSON — but none is part of the engine.
 
 ### How do I get started?
 
-Install the command line with `npm install -g @pwfabric/cli` and follow
+Install the command line with `npm install -g @pwfabric/cli` — from 3.15.0
+on it comes from GitHub Packages, which needs a token with `read:packages`
+(the [Quickstart](/quickstart) shows the two `.npmrc` lines) — and follow
 the [Quickstart](/quickstart): it runs a built app, writes a first block or
 creates an app from scratch. The packages are ES modules only.
 
@@ -71,19 +73,21 @@ Partly. The interface packages (`@pwfabric/contracts`,
 are open source under Apache-2.0. The engine packages (`@pwfabric/core`,
 `@pwfabric/runtime`, `@pwfabric/runner`, `@pwfabric/embed`,
 `@pwfabric/compiler`) are source-available under the Business Source License
-1.1, which is not an open-source licence. In the versions released so far it
-permits production use — including hosting apps for your own customers
-and self-hosting a `pwapp` — and reserves only offering PWFabric itself as a competing
-hosted service. Each version becomes Apache-2.0 four years after its release.
-The next release
-is planned to narrow that grant to an individual's own non-commercial use,
-with a commercial licence for everything else; versions already published
-keep their licence. See [Licensing](/licence) and [Self-hosting](/self-host).
+1.1, which is not an open-source licence. Anyone may read, change, build with
+and test the engine. From 3.15.0 on, production use is permitted to an
+individual for their own non-commercial purposes (a hobby site, a learning
+project, a portfolio that sells nothing); production use by or for a business
+or other organisation, for a client or employer, or for a commercial purpose
+needs a commercial licence from PhiMajor Solutions
+([licensing@phimajor.com](mailto:licensing@phimajor.com)). Releases up to
+3.14.3 keep the broader grant they were published with. Each version becomes
+Apache-2.0 on its Change Date, 2030-12-09 for 3.15.0. See
+[Licensing](/licence) and [Self-hosting](/self-host).
 
 The first-party packs an app is built from — [foundation and widgets](/packs)
 — are proprietary, not open source: each is under the licence in its
-`LICENSE` file, and they are available to PhiWebs subscribers and commercial
-licensees. Releases up to foundation 3.7.2 and widgets 3.0.4 were published
+`LICENSE` file, and they are available only to PhiWebs subscribers and
+commercial licensees. Releases up to foundation 3.7.2 and widgets 3.0.4 were published
 under Apache-2.0, and copies of those stay under that licence.
 
 ## Integration & deployment

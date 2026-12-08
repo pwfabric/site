@@ -16,9 +16,12 @@ concurrency:
 
 # One secret, PWPACKS_READ_TOKEN, held by the step that fetches the pinned
 # packs and by no other. A pull request from a fork gets no secrets, so its
-# run stops at that step; a maintainer's branch runs everything.
+# run stops at that step; a maintainer's branch runs everything. The
+# workflow's own GITHUB_TOKEN reads the @pwfabric packages (packages: read)
+# and is handed to the install step only.
 permissions:
   contents: read
+  packages: read
 
 jobs:
   build:
@@ -54,7 +57,14 @@ jobs:
           fi
           node scripts/packs.mjs fetch "$RUNNER_TEMP/packs"
 
-      - run: pnpm install --frozen-lockfile
+      # @pwfabric/* comes from GitHub Packages (.npmrc), which asks for a token
+      # even for public packages. The workflow's own GITHUB_TOKEN reads them
+      # (packages: read), once each package grants this repository read access.
+      # Only this step holds it.
+      - name: Install dependencies (GitHub Packages, workflow token)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm install --frozen-lockfile
 
       - name: Install the pinned packs from the fetched archives (no token)
         run: pnpm packs install "$RUNNER_TEMP/packs"

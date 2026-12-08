@@ -14,8 +14,21 @@ platform PWFabric was built for, after `pwf login`, `logout` and `whoami`
 sign the CLI in to it. Every other command works without an account and
 without a network.
 
-Install it from npm (Node 22): `npm install -g @pwfabric/cli`, or run it
-once with `npx -p @pwfabric/cli pwf <command>`. `pwf --version` prints the
+Install it with Node 22. From 3.15.0 on, the `@pwfabric/*` packages are
+published on [GitHub Packages](https://github.com/orgs/pwfabric/packages);
+the npm public registry has the versions up to 3.14.3 only. GitHub Packages
+asks for a token to install any package, public ones included: create a
+GitHub personal access token (classic) with the `read:packages` scope, put it
+in an environment variable (here `NODE_AUTH_TOKEN`), and add these two lines
+to your `~/.npmrc`:
+
+```ini
+@pwfabric:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+Then `npm install -g @pwfabric/cli`, or run it once with
+`npx -p @pwfabric/cli pwf <command>`. `pwf --version` prints the
 installed version. The
 [quick start](/quickstart#track-c--build-a-pwfabric-app-from-scratch) walks
 through the commands in the order you use them.
@@ -57,14 +70,15 @@ pack, a missing file, a refused write), `2` wrong usage.
 ## `pwf create`
 
 ```text
-pwf create <name> [--dir <path>] [--foundation <folder|.pwpack>] [--force]
+pwf create <name> [--dir <path>] [--foundation <folder|.pwpack|pack id>] [--server <url>] [--force]
 ```
 
 | Argument / option | Meaning |
 |---|---|
 | `<name>` | Lower-case letters, digits and hyphens. The app's id is `@pwpack/local/<name>`. |
 | `--dir <path>` | Where to write the app. Default `./<name>`. |
-| `--foundation <folder\|.pwpack>` | The foundation pack the app stands on. Default: the `PWF_FOUNDATION` environment variable. One of the two is required. |
+| `--foundation <folder\|.pwpack\|pack id>` | The foundation pack the app stands on: a folder, a `.pwpack`, or `@pwpack/foundation[@<version>]`, downloaded from your signed-in PhiWebs workspace. Default: the `PWF_FOUNDATION` environment variable; without either, `pwf create` looks for the foundation itself (below). |
+| `--server <url>` | The PhiWebs API, for a pack id (as for `pwf login`). |
 | `--force` | Write into a folder that is not empty. |
 
 Writes `pwpack.json`, `app/plan.json`, `app/definitions/appearance.json`,
@@ -83,11 +97,33 @@ Created @pwpack/local/my-app in …/my-app
   home page  heading, text, button; theme theme-zinc
 ```
 
-`--foundation` (or `PWF_FOUNDATION`) points at a foundation `.pwpack` or a
-foundation folder. Foundation and widgets are proprietary
-[first-party packs](/packs), available to PhiWebs subscribers and commercial
-licensees: from their PhiWebs workspace after [`pwf login`](#pwf-login), or as
-a `.pwpack` file delivered to them.
+Foundation and widgets are proprietary [first-party packs](/packs),
+available only to PhiWebs subscribers and commercial licensees. After
+[`pwf login`](#pwf-login), name the foundation by its pack id:
+
+```bash
+pwf create my-app --foundation @pwpack/foundation
+```
+
+`pwf` downloads it from your PhiWebs workspace, checks it against its sha256
+and pins it as it pins a local file. A workspace with neither a subscription
+nor a commercial licence is refused with `PACK_NOT_ENTITLED`.
+
+Without `--foundation` and `PWF_FOUNDATION`, `pwf create` finds the
+foundation itself: signed in, it downloads `@pwpack/foundation` from your
+workspace; otherwise, or when that download fails, it reads the packs folder
+of `pwf`'s config folder, where you put a foundation `.pwpack` delivered to
+you as a file:
+
+| System | Packs folder |
+|---|---|
+| Windows | `%APPDATA%\pwfabric\packs` |
+| Elsewhere | `$XDG_CONFIG_HOME/pwfabric/packs`, or `~/.config/pwfabric/packs` |
+
+Of the `.pwpack` files there whose pack id ends in `/foundation`, it takes
+the highest version and validates it like a named one. When nothing is found
+it says so (`FOUNDATION_MISSING` names the folder). A foundation pack of your
+own is named with `--foundation`.
 
 ### `pwf create --pack`
 
@@ -224,6 +260,22 @@ config the connection does not set) is listed in `csp.unresolved` and is not
 allowed. What a host must add is in the `hosting-security` document of the
 [specification](/specification).
 
+It also writes `pwpack/theme.resolved.json`: the app's theme resolved to a few
+colours and its font, for a host to brand pages it draws itself (a sign-in or
+error page) without running the app's code. The runtime does not read it; the
+format is in `pwapp-format` §2.7 of the [specification](/specification).
+
+And it writes the **licence notice** of what it copies into the app: the
+engine files (`assets/runner.*.js`, `assets/embed.*.js`) begin with a comment
+that names the package, its version, its licence and the Licensor, and the
+folder `LICENSES/` holds the `LICENSE` of each engine package in the app, the
+notices of the third-party code in the renderer, the `LICENSE` and `NOTICE` of
+each pinned pack that carries one, and a `README.txt` that says which file is
+under which licence. Keep both when you publish the app (see
+[Licensing](/licence)). It is a notice only: no licence key, no check, nothing
+sent anywhere. An app's own `public/LICENSES/…` file that would replace one of
+these is refused (`APP_PUBLIC_RESERVED`).
+
 ## `pwf validate`
 
 ```text
@@ -292,13 +344,13 @@ Packed @pwpack/local/my-app@0.1.0
 
 ```text
 pwf add <path-to.pwpack|dir> [--dir <project>]
-pwf add @pwpack/<handle>/<name>[@<version>] [--dir <project>] [--server <url>]
+pwf add @pwpack/[<handle>/]<name>[@<version>] [--dir <project>] [--server <url>]
 ```
 
 | Argument / option | Meaning |
 |---|---|
 | `<path>` | A `.pwpack` (or `.tgz`) archive, or a pwpack folder. |
-| `<pack id>` | `@pwpack/<handle>/<name>`, optionally `@<version>`: a pack installed in your PhiWebs workspace. Needs [`pwf login`](#pwf-login). |
+| `<pack id>` | `@pwpack/<handle>/<name>`, or a first-party id such as `@pwpack/widgets`, optionally `@<version>`: a pack your PhiWebs workspace may use. Needs [`pwf login`](#pwf-login). |
 | `--dir <path>` | The project folder. Default: the current folder. |
 | `--server <url>` | The PhiWebs API the session was made with (as for `pwf login`). |
 
@@ -323,6 +375,7 @@ PhiWebs does not give out is refused with the reason and what to do:
 | `PACK_NOT_INSTALLED` | The workspace does not have it (or not that version). | Install it from the PhiWebs marketplace first. |
 | `PACK_SOURCE_NOT_STORED`, `PACK_LISTING_MISSING`, `PACK_SOURCE_CHANGED` | PhiWebs has no usable source for that version. | Try again later, or ask the publisher. |
 | `PACK_HASH_MISMATCH` | The download does not match its sha256. | Nothing is installed; try again. |
+| `PACK_NOT_ENTITLED` | A first-party pack (`@pwpack/foundation`, `@pwpack/widgets`), for a workspace with neither a subscription nor a commercial licence. | These packs are available only to PhiWebs subscribers and commercial licensees. |
 | `NOT_SIGNED_IN` | No PhiWebs session. | Run `pwf login`. |
 
 Resolving packs from npm is not supported.
@@ -500,7 +553,7 @@ no account and no network.
 
 | Tool | What it does |
 |---|---|
-| `pwf_create_app` | `pwf create`: a new app folder on a foundation `.pwpack` |
+| `pwf_create_app` | `pwf create`: a new app folder on a foundation `.pwpack`, or on `@pwpack/foundation` from the signed-in PhiWebs workspace |
 | `pwf_create_pack` | `pwf create --pack`: a new, empty pack folder |
 | `pwf_add_pack` | `pwf add`: install a `.pwpack`, a pack folder, or a PhiWebs pack id `@pwpack/<handle>/<name>[@<version>]` (signed in) and pin it |
 | `pwf_add_block` | `pwf add block`: a new block of the folder's own |
@@ -515,10 +568,14 @@ no account and no network.
 Every tool takes `projectDir`, an absolute path, and writes only inside it. A
 failure comes back as a tool error with its code and how to fix it. No tool
 starts a server: preview with `pwf dev` in a terminal. Foundation and widgets
-are proprietary [first-party packs](/packs), not downloaded by any tool.
+are proprietary [first-party packs](/packs): a tool downloads them only from
+the PhiWebs workspace you are signed in to, when it has a subscription or a
+commercial licence.
 
 Add it to your client. With `pwf` installed globally the command is `pwf`
-with the argument `mcp`; without it, use `npx` as below.
+with the argument `mcp`; without it, use `npx` as below (it installs
+`@pwfabric/cli` from GitHub Packages, so it needs the `.npmrc` lines at the
+top of this page).
 
 **Claude Code**
 

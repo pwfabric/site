@@ -18,15 +18,18 @@ yours cannot rest on an engine you are not allowed to read. Public source is
 not open source for every package; see [Licensing](/licence).
 
 ```bash
-pwf create my-app --foundation /path/to/foundation-1.0.0.pwpack
+pwf login    # PhiWebs subscription or commercial licence, for the foundation pack
+pwf create my-app --foundation @pwpack/foundation
 cd my-app
 pwf dev      # serves the app and reloads on every change
 pwf build    # writes the static app to .pwf/out/
 ```
 
-`pwf` is the PWFabric command line: `npm install -g @pwfabric/cli`. The
-packages are published on npm as `@pwfabric/*`; the
-[quick start](/quickstart) shows where the foundation pack comes from. Coming from 2.x?
+`pwf` is the PWFabric command line: `npm install -g @pwfabric/cli`. From
+3.15.0 on, the `@pwfabric/*` packages are published on GitHub Packages, which
+needs a token with `read:packages` to install them; the
+[quick start](/quickstart) shows the setup and where the foundation pack
+comes from. Coming from 2.x?
 See [Upgrading to 3.0](/upgrading-to-3).
 
 ## The packages
@@ -61,11 +64,13 @@ Source: [github.com/pwfabric/pwfabric](https://github.com/pwfabric/pwfabric).
 
 The interface and the tools are open source under Apache-2.0: an interface
 that is not free to adopt is not an interface. The engine is source-available
-under the Business Source License 1.1 — read it, change it, build on it. In
-the versions released so far, its grant lets you host what you build, including
-for your own customers, and reserves only offering PWFabric itself as a
-competing hosted service; the next release is planned to limit free production
-use to an individual's own non-commercial use. Four years after each release,
-that version becomes Apache-2.0. The first-party packs are proprietary.
+under the Business Source License 1.1 — anyone may read it, change it, build
+with it and test with it. From 3.15.0 on, its community grant permits
+production use by an individual for their own non-commercial purposes; any
+other production use needs a commercial licence, and offering PWFabric itself
+as a hosted service is not permitted under the grant. Releases up to 3.14.3
+keep the broader grant they were published with. Each release becomes
+Apache-2.0 on its Change Date (2030-12-09 for 3.15.0). The first-party packs
+are proprietary.
 
 [Read the licensing model →](/licence)

@@ -255,7 +255,7 @@
       "key": "licence",
       "name": "Licensing",
       "isEntry": false,
-      "purpose": "Apache-2.0 for the interface and tools, Business Source License 1.1 for the engine, a proprietary licence for the first-party packs — what each permits, what changes with the next engine release, and why the line falls there.",
+      "purpose": "Apache-2.0 for the interface and tools, Business Source License 1.1 for the engine with a community grant for an individual's own non-commercial use, a proprietary licence for the first-party packs — what each permits, what stays under the old terms, and why the line falls there.",
       "keyContent": [
         "body"
       ],

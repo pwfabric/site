@@ -70,11 +70,18 @@ embed, gallery, world clock, tree view, command palette and like button.
 ## Using them
 
 ```bash
-pwf create my-app --foundation foundation-1.0.0.pwpack
+pwf login                                          # once
+pwf create my-app --foundation @pwpack/foundation
 cd my-app
-pwf add ../widgets-1.0.0.pwpack   # only when a page places a widgets block
+pwf add @pwpack/widgets   # only when a page places a widgets block
 pwf dev
 ```
+
+With a `.pwpack` delivered to you as a file, name its path instead
+(`--foundation ./foundation-x.y.z.pwpack`, `pwf add ../widgets-x.y.z.pwpack`),
+or put the foundation in the packs folder of `pwf`'s config folder
+(`%APPDATA%\pwfabric\packs` on Windows, `~/.config/pwfabric/packs`
+elsewhere), where `pwf create` without `--foundation` looks for it.
 
 [`pwf create`](/cli#pwf-create) and [`pwf add`](/cli#pwf-add) copy each pack
 into the app's `.pwf/packs/` and pin it in `pwpack.json` by content hash, so

@@ -25,7 +25,7 @@
     "clean": "node -e \"for (const d of ['out', 'site/.pwf/out']) require('node:fs').rmSync(d, { recursive: true, force: true })\""
   },
   "devDependencies": {
-    "@pwfabric/cli": "3.14.3"
+    "@pwfabric/cli": "3.15.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
