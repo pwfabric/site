@@ -1,6 +1,10 @@
 node_modules/
 out/
 site/.pwf/
+# Pack archives are fetched at build time (scripts/packs.mjs) and never
+# committed: the first-party packs are proprietary. CI checks it too
+# (scripts/check-no-packs.mjs).
 *.pwpack
+*.pwpack.sha256
 *.log
 .DS_Store

@@ -1,7 +1,7 @@
 ---
 title: PWFabric
-description: The engine that renders an app — blocks, bindings, capabilities, appearance. Open source, and yours to run.
-updated: 2026-11-29
+description: The engine that renders an app — blocks, bindings, capabilities, appearance. Public source, an open-source interface, and yours to run.
+updated: 2026-12-09
 ---
 
 # PWFabric
@@ -13,8 +13,9 @@ protocol any host can implement.
 
 An app built on PWFabric travels. Its source moves as a `pwpack`, its runnable
 form as a `pwapp`, and either can be served from any static host. That
-portability is why this engine is open: a promise that your app is yours cannot
-rest on an engine you are not allowed to read.
+portability is why the engine's source is public: a promise that your app is
+yours cannot rest on an engine you are not allowed to read. Public source is
+not open source for every package; see [Licensing](/licence).
 
 ```bash
 pwf create my-app --foundation /path/to/foundation-1.0.0.pwpack
@@ -24,7 +25,7 @@ pwf build    # writes the static app to .pwf/out/
 ```
 
 `pwf` is the PWFabric command line: `npm install -g @pwfabric/cli`. The
-packages are at `3.9.0`; the
+packages are published on npm as `@pwfabric/*`; the
 [quick start](/quickstart) shows where the foundation pack comes from. Coming from 2.x?
 See [Upgrading to 3.0](/upgrading-to-3).
 
@@ -58,10 +59,13 @@ Source: [github.com/pwfabric/pwfabric](https://github.com/pwfabric/pwfabric).
 
 ## Two licences, on purpose
 
-The contracts are Apache-2.0: an interface that is not free to adopt is not an
-interface. The engine is under the Business Source License — use it, change it,
-host what you build with it, including for your own customers. The one thing
-reserved is offering PWFabric itself as a competing hosted service. Four years
-after each release, that version becomes Apache-2.0.
+The interface and the tools are open source under Apache-2.0: an interface
+that is not free to adopt is not an interface. The engine is source-available
+under the Business Source License 1.1 — read it, change it, build on it. In
+the versions released so far, its grant lets you host what you build, including
+for your own customers, and reserves only offering PWFabric itself as a
+competing hosted service; the next release is planned to limit free production
+use to an individual's own non-commercial use. Four years after each release,
+that version becomes Apache-2.0. The first-party packs are proprietary.
 
 [Read the licensing model →](/licence)

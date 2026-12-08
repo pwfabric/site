@@ -1,7 +1,7 @@
 ---
 title: CLI
 description: Every pwf command and option — create, dev, build, validate, pack, add, run, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and publishing on PhiWebs.
-updated: 2026-11-24
+updated: 2026-12-09
 ---
 
 # The `pwf` command line
@@ -83,10 +83,11 @@ Created @pwpack/local/my-app in …/my-app
   home page  heading, text, button; theme theme-zinc
 ```
 
-The foundation pack is released as `foundation-<version>.pwpack` on the
-[GitHub releases of pwfabric/packs](https://github.com/pwfabric/packs/releases)
-(beside `widgets-<version>.pwpack`); `--foundation` (or `PWF_FOUNDATION`)
-points at that file or at a foundation folder.
+`--foundation` (or `PWF_FOUNDATION`) points at a foundation `.pwpack` or a
+foundation folder. Foundation and widgets are proprietary
+[first-party packs](/packs), available to PhiWebs subscribers and commercial
+licensees: from their PhiWebs workspace after [`pwf login`](#pwf-login), or as
+a `.pwpack` file delivered to them.
 
 ### `pwf create --pack`
 
@@ -513,8 +514,8 @@ no account and no network.
 
 Every tool takes `projectDir`, an absolute path, and writes only inside it. A
 failure comes back as a tool error with its code and how to fix it. No tool
-starts a server: preview with `pwf dev` in a terminal. Foundation and other
-open packs are on the [packs releases](https://github.com/pwfabric/packs/releases).
+starts a server: preview with `pwf dev` in a terminal. Foundation and widgets
+are proprietary [first-party packs](/packs), not downloaded by any tool.
 
 Add it to your client. With `pwf` installed globally the command is `pwf`
 with the argument `mcp`; without it, use `npx` as below.
