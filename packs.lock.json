@@ -1,6 +1,6 @@
 {
   "$comment": "The archive each pack site/pwpack.json pins is downloaded from: the GitHub release <name>@<version> of `repository`, file <name>-<version>.pwpack, checked against `sha256` here. These packs are proprietary: their archives are fetched at build time with a read token and never committed. See scripts/packs.mjs.",
-  "repository": "phimajor-solutions/pwpacks",
+  "repository": "phiwebs/pwpacks",
   "packs": {
     "@pwpack/foundation": {
       "version": "3.8.0",

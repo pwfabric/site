@@ -42,7 +42,7 @@ archive is never committed here (`.gitignore`, and `pnpm check:packs` in CI).
 `pnpm packs` downloads it with `gh release download`, so your `gh` login (or
 `GH_TOKEN`) must be able to read that repository; it checks the sha256 and
 installs the pack with `pwf add`. In CI and the deployment, only the step
-that fetches the archives holds the `PWPACKS_READ_TOKEN` secret; installing
+that fetches the archives holds the `PWPACKS_READ_TOKEN` secret (a fine-grained token of the phiwebs org, contents:read on phiwebs/pwpacks); installing
 and building run without it.
 
 A new foundation release: build or download the archive, run
