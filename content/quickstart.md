@@ -386,10 +386,8 @@ read-only under `/_host`, and a copied folder has none (see
 
 You just built a PWFabric application from scratch.
 
-Two finished apps to read and copy, `cafe-menu` and
-`lighting-hub-waitlist`, are in
-[pwfabric/examples](https://github.com/pwfabric/examples),
-each with a README.
+To start the next one, run `pwf create` again: it writes a working app
+folder on a foundation pack to build on.
 
 Source: `packages/cli/src/commands/` (`create.ts`, `dev.ts`,
 `validate.ts`, `pack.ts`, `build.ts`, `run.ts`).

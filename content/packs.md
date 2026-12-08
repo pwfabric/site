@@ -19,8 +19,8 @@ every app starts from them:
 Both are developed in [pwfabric/packs](https://github.com/pwfabric/packs) and
 released there as `foundation-<version>.pwpack` and
 `widgets-<version>.pwpack`, each with its sha256, on the repository's
-[releases](https://github.com/pwfabric/packs/releases). Complete apps built
-from them are in [pwfabric/examples](https://github.com/pwfabric/examples).
+[releases](https://github.com/pwfabric/packs/releases). To start an app on
+them, run [`pwf create`](/cli#pwf-create).
 
 ## foundation
 
