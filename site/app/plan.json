@@ -45,7 +45,7 @@
       "key": "home",
       "name": "PWFabric",
       "isEntry": true,
-      "purpose": "The engine that renders an app — blocks, bindings, capabilities, appearance. Open source, and yours to run.",
+      "purpose": "The engine that renders an app — blocks, bindings, capabilities, appearance. Public source, an open-source interface, and yours to run.",
       "keyContent": [
         "body"
       ],
@@ -87,7 +87,7 @@
       "key": "packs",
       "name": "Packs",
       "isEntry": false,
-      "purpose": "The two open packs every PWFabric app is built from — foundation, the block vocabulary with six themes, and widgets, the occasional blocks — what each carries, where to get it and how an app uses it.",
+      "purpose": "The two packs every PWFabric app is built from — foundation, the block vocabulary with six themes, and widgets, the occasional blocks — what each carries, where to get it and how an app uses it.",
       "keyContent": [
         "body"
       ],
@@ -255,7 +255,7 @@
       "key": "licence",
       "name": "Licensing",
       "isEntry": false,
-      "purpose": "Apache-2.0 for the contracts, Business Source License 1.1 for the engine — what each permits, and why the line falls there.",
+      "purpose": "Apache-2.0 for the interface and tools, Business Source License 1.1 for the engine, a proprietary licence for the first-party packs — what each permits, what changes with the next engine release, and why the line falls there.",
       "keyContent": [
         "body"
       ],

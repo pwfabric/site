@@ -22,7 +22,7 @@ Node 22 and pnpm 10.
 
 ```bash
 pnpm install
-pnpm packs      # the packs site/pwpack.json pins, from github.com/pwfabric/packs releases
+pnpm packs      # the packs site/pwpack.json pins (see "Packs" below)
 pnpm dev        # pwf dev: serves the app and reloads on every change
 ```
 
@@ -32,6 +32,22 @@ After editing a page in `content/`:
 pnpm content    # write the Markdown into the receipts
 pnpm validate   # pwf validate: 0 errors expected
 ```
+
+## Packs
+
+The site stands on the first-party foundation pack, which is proprietary: its
+archive is never committed here (`.gitignore`, and `pnpm check:packs` in CI).
+`packs.lock.json` names the private repository whose GitHub release
+`<name>@<version>` holds each pinned archive, and pins the archive's sha256.
+`pnpm packs` downloads it with `gh release download`, so your `gh` login (or
+`GH_TOKEN`) must be able to read that repository; it checks the sha256 and
+installs the pack with `pwf add`. In CI and the deployment, only the step
+that fetches the archives holds the `PWPACKS_READ_TOKEN` secret (a fine-grained token of the phiwebs org, contents:read on phiwebs/pwpacks); installing
+and building run without it.
+
+A new foundation release: build or download the archive, run
+`pnpm exec pwf add <foundation-x.y.z.pwpack> --dir site` (it rewrites the pin
+in `site/pwpack.json`), and put its version and sha256 in `packs.lock.json`.
 
 ## Build
 
@@ -101,7 +117,9 @@ search field wide enough for its placeholder. No script.
 
 ## Licence
 
-The site's code and text are under the Apache License 2.0 (`LICENSE`).
+The site's code and text are under the Apache License 2.0 (`LICENSE`). The
+foundation pack the site is built from is not part of this repository and
+not under its licence.
 Manrope is under the SIL Open Font License 1.1
 (`site/media/fonts/manrope-LICENSE.txt`). The PhiWebs symbol
 (`site/media/phiwebs-symbol*.svg`) is not under the Apache License: it is

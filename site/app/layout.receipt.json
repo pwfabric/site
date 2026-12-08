@@ -372,7 +372,7 @@
           "id": "legal",
           "type": "prose",
           "props": {
-            "content": "PWFabric is open source: Apache-2.0 and BSL 1.1 — see [licensing](/licence). © 2026 PhiMajor Solutions.",
+            "content": "PWFabric's interface is open source (Apache-2.0); its engine is source-available (BSL 1.1) — see [licensing](/licence). © 2026 PhiMajor Solutions.",
             "tableWidth": "content"
           },
           "style": {

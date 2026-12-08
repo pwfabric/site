@@ -1,7 +1,7 @@
 ---
 title: Developer FAQ
 description: Frequently asked technical questions about PWFabric.
-updated: 2026-11-19
+updated: 2026-12-09
 ---
 
 # Developer FAQ
@@ -66,19 +66,25 @@ data, in its manifest), a TypeScript props interface and a React component. See
 
 ### Is PWFabric open source?
 
-The engine is source-available under two licences. The interface packages
-(`@pwfabric/contracts`, `@pwfabric/authoring`) and the tooling
-(`@pwfabric/pack`, `@pwfabric/cli`) are Apache-2.0. The engine packages
-(`@pwfabric/core`, `@pwfabric/runtime`, `@pwfabric/runner`,
-`@pwfabric/embed`, `@pwfabric/compiler`) are Business Source License 1.1,
-which permits production use — including hosting apps for your own customers
+Partly. The interface packages (`@pwfabric/contracts`,
+`@pwfabric/authoring`) and the tooling (`@pwfabric/pack`, `@pwfabric/cli`)
+are open source under Apache-2.0. The engine packages (`@pwfabric/core`,
+`@pwfabric/runtime`, `@pwfabric/runner`, `@pwfabric/embed`,
+`@pwfabric/compiler`) are source-available under the Business Source License
+1.1, which is not an open-source licence. In the versions released so far it
+permits production use — including hosting apps for your own customers
 and self-hosting a `pwapp` — and reserves only offering PWFabric itself as a competing
 hosted service. Each version becomes Apache-2.0 four years after its release.
-See [Licensing](/licence) and [Self-hosting](/self-host).
+The next release
+is planned to narrow that grant to an individual's own non-commercial use,
+with a commercial licence for everything else; versions already published
+keep their licence. See [Licensing](/licence) and [Self-hosting](/self-host).
 
-The open packs an app is built from — [foundation and widgets](/packs), in
-[pwfabric/packs](https://github.com/pwfabric/packs) — are Apache-2.0: an app
-may use, change, fork and republish them.
+The first-party packs an app is built from — [foundation and widgets](/packs)
+— are proprietary, not open source: each is under the licence in its
+`LICENSE` file, and they are available to PhiWebs subscribers and commercial
+licensees. Releases up to foundation 3.7.2 and widgets 3.0.4 were published
+under Apache-2.0, and copies of those stay under that licence.
 
 ## Integration & deployment
 

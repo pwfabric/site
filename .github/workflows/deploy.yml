@@ -29,6 +29,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -36,10 +38,29 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      - name: No pack archive or pack cache is committed
+        run: node scripts/check-no-packs.mjs
+
+      # The first-party packs the app pins are proprietary releases of a
+      # private repository (packs.lock.json names it and pins each archive's
+      # sha256). This step is the only one that holds the read token, and it
+      # runs before any dependency is installed: it downloads the archives
+      # into $RUNNER_TEMP/packs and checks their sha256. Every later step
+      # reads that folder without a token.
+      - name: Fetch the pinned packs (sha256 checked)
+        env:
+          GH_TOKEN: ${{ secrets.PWPACKS_READ_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::PWPACKS_READ_TOKEN is not set (a pull request from a fork gets no secrets): the pinned packs cannot be fetched."
+            exit 1
+          fi
+          node scripts/packs.mjs fetch "$RUNNER_TEMP/packs"
+
       - run: pnpm install --frozen-lockfile
 
-      - name: The packs the app pins, from their releases (sha256 checked)
-        run: pnpm packs
+      - name: Install the pinned packs from the fetched archives (no token)
+        run: pnpm packs install "$RUNNER_TEMP/packs"
 
       - name: Every receipt carries its page's Markdown
         run: pnpm check:content

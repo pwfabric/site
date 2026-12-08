@@ -11,6 +11,7 @@
   },
   "scripts": {
     "packs": "node scripts/packs.mjs",
+    "check:packs": "node scripts/check-no-packs.mjs",
     "content": "node scripts/content.mjs",
     "check:content": "node scripts/content.mjs --check",
     "validate": "pwf validate site",
@@ -24,7 +25,7 @@
     "clean": "node -e \"for (const d of ['out', 'site/.pwf/out']) require('node:fs').rmSync(d, { recursive: true, force: true })\""
   },
   "devDependencies": {
-    "@pwfabric/cli": "3.14.2"
+    "@pwfabric/cli": "3.14.3"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
