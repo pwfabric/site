@@ -89,6 +89,10 @@
             ]
           },
           {
+            "label": "Upgrading to 4.0",
+            "href": "/upgrading-to-4"
+          },
+          {
             "label": "Upgrading to 3.5",
             "href": "/upgrading-to-3-5"
           },
@@ -282,6 +286,10 @@
                         "href": "/self-host/session"
                       }
                     ]
+                  },
+                  {
+                    "label": "Upgrading to 4.0",
+                    "href": "/upgrading-to-4"
                   },
                   {
                     "label": "Upgrading to 3.5",

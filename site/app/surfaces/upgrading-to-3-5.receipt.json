@@ -123,8 +123,8 @@
                   "id": "prev",
                   "type": "link",
                   "props": {
-                    "text": "← Visitor sign-in",
-                    "href": "/self-host/session",
+                    "text": "← Upgrading to 4.0",
+                    "href": "/upgrading-to-4",
                     "underline": "hover",
                     "fontWeight": "medium"
                   }

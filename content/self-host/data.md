@@ -1,7 +1,7 @@
 ---
 title: Data and receipts
 description: What a self-hosted pwapp puts on the wire when it has data — the source model the runtime expects, the exact endpoints it calls, the request and response shapes, and what your host must therefore serve or proxy.
-updated: 2026-11-16
+updated: 2026-12-13
 ---
 
 # Data and receipts
@@ -17,7 +17,7 @@ attached, and what the response must look like.
 | A source that… | Goes through | Talks to |
 |---|---|---|
 | reads or writes the app's own records | `DataService` (`kind: 'rest'`) | the app's record API base — whichever server implements this protocol |
-| is bound to a connection (`connector: …`) | a **declared engine** on `HttpEntityConnector` | the host named in the declaration (Graph, your API…) |
+| is bound to a connection (`connector: …`) | a **declared engine** on `HttpEntityConnector` | the host named in the declaration (your API) |
 | has no address (`kind: 'entity'`, no facade) | nothing — renders `fallback` or an empty list | nobody |
 
 There is one HTTP transport (`HttpEntityConnector`); every engine is a
@@ -160,6 +160,21 @@ Who may call each route is the app's access rules (`auth.json` `access`). As
   any `/aggregate` needs `list` and runs over the rows `list` reaches: a filter
   or a sum would otherwise read field values out of rows the caller may not
   see, one number at a time.
+- **`aggregate`** is an access verb of its own: every count, sum, average and
+  `groupBy` over every record, and never a record (likes per item, votes per
+  option, without the list of who voted). A rule states
+  `aggregate: { fields: [...], minGroup? }`. A grant of `aggregate` alone,
+  with no `list` of every record, counts only by the fields the rule lists: a
+  `groupBy`, a summed `field` or a `filter` field outside them, and any `search`,
+  is refused `403 FORBIDDEN`; with `minGroup` above 1 a filter is limited to one
+  `eq` on a listed field; groups smaller than `minGroup` are left out. A field
+  that names a person (`isIdentityField`) is never allowed, listed or not. With
+  no `aggregate.fields` the grant answers the plain total only. A caller who may
+  list every record keeps every query. `pwf validate` reports a rule that lists
+  an undeclared field or a bad `minGroup` (`APP_ACCESS_AGGREGATE`).
+- The record list takes `search` (free text: every word in some text field), and
+  a data source's `aggregate.groupBy` answers one `{ key, value, count }` per
+  value, bound as `groups`.
 
 Both are stricter than format 1.0 of the definitions spec requires (there, a
 model no rule names is open and `count` covers `count`/`aggregate` over every
@@ -249,8 +264,8 @@ Source: `packages/runtime/src/render/BehaviorSurfaceProvider.tsx` (`writer`),
 A source with `connector: '<name>'` is served by the connection of that name in
 `pwpack/connections.json`, whose engine arrives as **data** in
 `engines/manifest.json` (`{ connection, atomId, kind, engine }`; a bundled
-engine carries `moduleUrl` + `integrity` instead). The declaration is seven
-facts, no code:
+engine carries `moduleUrl` + `integrity` instead). The declaration is facts,
+no code; the core of it:
 
 ```json
 { "host": "{baseUrl}", "path": "/{entityType}", "params": { "format": "json" },
@@ -270,7 +285,8 @@ Reads are `GET https://<host><path>?<params>`
 with **no** surface query parameters (the query is applied client-side);
 `read.items` names the array, `read.id` the id, `flatten: "*"` means the item
 is the row. Creates `POST` the row (wrapped in `bodyWrap` if set); deletes
-`DELETE …/<id>`; `update` is refused. Auth `bearer` attaches the app's live
+`DELETE …/<id>`; `update` is refused unless the declaration states
+`write.update` (below). Auth `bearer` attaches the app's live
 token; `none` sends no header. Retries `408 429 500 502 503 504` three times
 with backoff; 30 s timeout. These requests go to the declared host, never to
 the app's own record API. The facade is built only when the app has a live external-issuer (PKCE) sign-in **or** some
@@ -280,6 +296,66 @@ Source: `packages/contracts/src/fabric/atom.ts` (`engineDeclarationSchema`),
 `packages/runtime/src/connectors/declared-connector.ts`,
 `packages/runtime/src/entity/http-connector.ts`,
 `packages/runner/src/entity-facade.ts`, `run-app.ts` (`needsNoIdentity`).
+
+### What a declaration can state
+
+An engine names no API of its own: everything one API needs is stated as data
+in `engineDeclarationSchema`.
+
+- **`read`** names its records with exactly one of `items` (a list) and `item`
+  (one object: `"user"`, or `"$"` for the whole response). A single object that
+  carries no id is the record `id: "item"`; nothing at the path is no record,
+  and a list there is an error that names the fix. `rename` reads a row key
+  along path segments, for a key that holds dots or an `@`.
+- **`write.update`** (`method` `PATCH` or `PUT`, a `path` below the collection
+  naming `{id}`, its own `bodyWrap`) lets the engine update; a `204` answers an
+  update as success.
+- **`query`** states how a filter (dialect `odata` or `params`, with its
+  operators, booleans and numeric form), a sort, a limit, an offset and a search
+  are put to the API, how fields are named (`field`, `fieldMap`, `select`), fixed
+  `headers`, `nonIndexed` columns, `recordKey` (a filter on the record's address
+  reads that one record) and the API's next-page link, followed up to `maxPages`
+  and on the declared host only. What is not mapped is applied in the browser,
+  with a development warning.
+- **`search`** is a POST search: `path`, a JSON `body` template, `items`, `map`,
+  `more`, `pageSize`, `maxPages` and an `args` allow-list. The text, or a JSON
+  object limited to that allow-list, is bound into the body; an empty text sends
+  nothing.
+- **`enrich`** names fields only a read per row returns, optionally batched.
+- **`media`** fetches pictures with the connection's token and binds a `blob:`
+  or `data:` URL; the token goes only to the declared host. `fields`, `via`,
+  `derived` pictures addressed by the row's key, `hosts`, `extensions`, `rebase`,
+  `maxBytes`, `jsonFields` and `lazy` are declared. `media.downloadUrl` reads a
+  signed, CORS-enabled address looked up at `via` and read at `path`, with an
+  optional smaller `thumbnail` rendition (`size`, `via`, `path`) that falls back
+  to the whole file. A derived address stays under the connection's origin and
+  the template's fixed prefix. `media.hosts` join the page's `connect-src`.
+- **`write.upload`** stores files per entity type (`paths`), with an address
+  `query`, the `response` keys that say what was stored, and `pictureValue`, the
+  JSON a picture column receives.
+- **`transforms`** change a value as it is read; `json-url` builds an address
+  from a JSON value: `{ "field": "Icon", "use": "json-url", "parts": ["serverUrl", "serverRelativeUrl"] }`,
+  where `parts` names the origin member and the path member.
+
+**Downloads.** A declared engine fetches a file for the page: `GET` on the
+declared host with the connection's own bearer token, saved under the name the
+`Content-Disposition` header gives, else the path's. The surface action
+`download` (`connection`, `path`, optional `filename`, `loadingKey`,
+`errorKey`; also accepted in a write's `onSuccess`) calls it. A path that
+leaves the host, or an absolute address, is refused before any request, and a
+failure goes to `errorKey`.
+
+**Several connections for one entity type.** A source names its connection. The
+first connection to bind a type holds the plain id, and each later one
+`<connection>::<type>`. A connection name declared twice is refused.
+
+**Tokens and bases.** A connection may name its `resource`; its token is
+the one for that resource ([Visitor sign-in](/self-host/session)). A `rest`
+source needs no `authProviderRef` under a declared base: the app's own
+`auth.json` `apiBase`, or a connection's `resource` that is an absolute
+address, carries the visitor's token for every request under it. Requests that
+meet a `429` or `503` honour `Retry-After` (at most 30 s, three tries).
+A failed write dispatches `pw-write-failed` on the page, with a retry.
 
 ## Thin vs fat
 

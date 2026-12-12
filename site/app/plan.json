@@ -210,6 +210,20 @@
       "status": "applied"
     },
     {
+      "key": "upgrading-to-4",
+      "name": "Upgrading to 4.0",
+      "isEntry": false,
+      "purpose": "What changes for an app, a block and a host moving to PWFabric 4.0 — the sign-in methods, the declared door scope, per-resource tokens, the removed Graph resolver and what is new.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
       "key": "upgrading-to-3-5",
       "name": "Upgrading to 3.5",
       "isEntry": false,

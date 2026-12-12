@@ -3,8 +3,8 @@
   "repository": "phiwebs/pwpacks",
   "packs": {
     "@pwpack/foundation": {
-      "version": "3.8.0",
-      "sha256": "7a36e0bd5a7fa617b45e0dd29ac8a2287b76dab49f96219609216748a9073b1e"
+      "version": "3.8.2",
+      "sha256": "dc3b94ff0ecda09447758506fbe1d98aa2e6e8017fc3602831bcef8c38dc264a"
     }
   }
 }

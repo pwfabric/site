@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "formatVersion": "1.1",
   "engines": {
-    "pwfabric": ">=3.6 <4"
+    "pwfabric": ">=4.0 <5"
   },
   "requires": [
     {
@@ -30,6 +30,7 @@
       "self-host/envelope",
       "self-host/data",
       "self-host/session",
+      "upgrading-to-4",
       "upgrading-to-3-5",
       "upgrading-to-3",
       "specification",
@@ -41,8 +42,8 @@
   "packs": [
     {
       "id": "@pwpack/foundation",
-      "version": "3.8.0",
-      "hash": "sha256:207595b4d91518c8eea92c7db263e1aaea60e834b57dfcd4e038c8265e702156"
+      "version": "3.8.2",
+      "hash": "sha256:74350fe7de00d415d812950add15439520b8176878fd8b14b1a70a75bf1a71a0"
     }
   ]
 }
