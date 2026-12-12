@@ -1,7 +1,7 @@
 ---
 title: Visitor sign-in
 description: The session protocol a self-hosted pwapp runs when its pages are gated — the PKCE flow, the endpoints, where the session lives, refresh, sign-out, and what a self-host must configure.
-updated: 2026-11-19
+updated: 2026-12-13
 ---
 
 # Visitor sign-in and sessions
@@ -43,7 +43,8 @@ sign-in definition (`app/definitions/auth.json`):
 
 `required` is the gate switch; `topology` is `app` (default) or `external`;
 `methods` (app only) is drawn from the closed set
-`password | phiwebs | google | github | microsoft`. The contract refuses
+`password | google | github`. A sign-in at any other identity provider is an
+`external` app: it names that provider as its OIDC issuer. The contract refuses
 contradiction (an issuer with `app`, or `methods` with `external`) but allows
 `required: true` with no methods. Such an app ships no `auth.json`; the
 runner still gates it and shows the wall with a disabled sign-in button and
@@ -55,7 +56,9 @@ runner still gates it and shows the wall with a disabled sign-in button and
 // external — the build appends offline_access to the declared scopes
 { "provider": "oauth2-pkce", "issuer": "https://…", "clientId": "…",
   "scopes": ["openid","profile","email","offline_access"],
-  "audience": "api://…", "authorizeUrl": "…", "tokenUrl": "…" }
+  "audience": "api://…", "doorScope": "api://…/access",
+  "resource": "https://api.example.com", "apiBase": "https://api.example.com",
+  "authorizeUrl": "…", "tokenUrl": "…" }
 // app door with a password, optionally with provider buttons
 { "provider": "password", "loginUrl": "<base>/login", "registerUrl": "<base>/register",
   "logoutUrl": "<base>/logout", "sessionUrl": "<base>/session",
@@ -74,6 +77,14 @@ runner still gates it and shows the wall with a disabled sign-in button and
 its record API uses. A build that knows no such base ships **no** `auth.json`
 for a password app. `authorizeUrl`/`tokenUrl` in the external shape are
 optional; absent, the runner discovers them.
+
+For an app whose `app/definitions/auth.json` is `topology: "external"`, the
+build writes this envelope itself from the declaration (`issuer`, `clientId`,
+`scopes`, `audience`, `doorScope`, `resource`, `apiBase`, and the stated
+`authorizeUrl` and `tokenUrl`). `offline_access` is added to the scopes unless
+the issuer declares `refresh: false`. The sign-in button therefore works on a
+static host with no further file. A host's own `auth.json`, or a publisher's,
+replaces the written one.
 
 A provider button carries only its `method`. The client id, authorize URL and
 secret stay on the server; there is no `exchangeUrl`, no `redeem` mode and no
@@ -134,16 +145,37 @@ single-flight refresh before the first route; on failure the key is removed
 and the login button returns (not an error). `getAccessToken()` returns the
 cached token while `expiresAt − 30 s > now`, else refreshes; a response with
 no new `refresh_token` keeps the old one. If `window.__pwfabric_getToken` exists
-(SPFx host) it is asked first, for the resource `https://graph.microsoft.com`;
-if it throws or yields no token, the PKCE session is used.
+(a host that holds the visitor's tokens) it is asked first, with the resource
+the caller named, else the resource `auth.json` declares, else `undefined`;
+a host that answers one address only must answer `undefined` for the rest. If
+it throws or yields no token, the PKCE session is used.
 `offline_access` is what makes a refresh token exist; without it neither
 refresh nor the door token works, which is why the build appends it.
 
 **Door token.** When `auth.json` has `audience`, the runner redeems the
-refresh token for the scope `<audience>/.default` on first need and sends
-that token as `Authorization: Bearer` on receipt requests, so a gateway that
-gates receipts accepts an issuer visitor. The scope is never sent on the
+refresh token on first need for the scope `doorScope` names and sends that
+token as `Authorization: Bearer` on receipt requests, so a gateway that gates
+receipts accepts an issuer visitor. The scope is declared, never derived from
+`audience`: with no `doorScope` there is no door token. It is never sent on the
 authorize request.
+
+**One token per resource.** `resource` (RFC 8707) names the API a token is
+for. A connection in `connections.json` may name its own `resource`;
+`getAccessToken(resource)` returns the session token for no resource or for
+the app's own `auth.json` `resource`, and for any other redeems the refresh
+token with `resource=` on the refresh grant. Each token is kept until 30 s
+before it expires, one request per resource is shared, and redemptions run one
+after the other, carrying a rotated refresh token forward. The authorize, code
+and refresh requests carry `resource=` when `auth.json` declares one. A
+session with no refresh token, or a refresh the issuer refuses (a 4xx), ends
+the session and the visitor signs in again; an issuer that cannot be reached
+does not. The PKCE request carries a `nonce`, and an ID token without it is
+refused.
+
+**Declared bases.** An `apiBase` in `auth.json`, or a connection's `resource`
+that is an absolute address, carries the visitor's token for that resource on
+every request under it, with no `authProviderRef`. Nothing else is ever sent
+a token.
 
 **Sign-out.** `logout()` removes `pwapp_pkce_rt:<k>` and clears the session;
 no end-session request goes to the issuer. A callback with no matching
@@ -278,6 +310,15 @@ Source: `packages/runner/src/sign-in-gate.ts`, `…/login-button.ts`,
    the claims named in `identity.claims`.
 5. If the app reads data, the server serving `<base>/records/*` must know the
    app's issuer with a `jwksUri` — see [Data and receipts](/self-host/data).
+6. State `doorScope` next to `audience` when a gateway gates receipts, and
+   `resource` when the app's own API takes tokens for one.
+
+`pwf dev --issuer declared` signs in at the issuer `auth.json` names instead
+of the local stand-in, so the app's connections get a real token. The local
+host accepts that issuer's door token when its RS256 signature, issuer,
+audience, expiry and scopes check out. `issuer.subjectClaim` (default `sub`)
+and `issuer.emailClaim` (default `email`, believed only with `email_verified`)
+name the claims that hold the caller's id and e-mail.
 
 **App door**
 

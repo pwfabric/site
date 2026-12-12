@@ -1,7 +1,7 @@
 ---
 title: CLI
 description: Every pwf command and option — create, dev, build, validate, pack, add, run, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and publishing on PhiWebs.
-updated: 2026-12-09
+updated: 2026-12-13
 ---
 
 # The `pwf` command line
@@ -150,7 +150,7 @@ with [`pwf add block`](#pwf-add-block). The folder validates clean with
 
 ```text
 pwf dev [dir] [--port <n>] [--host <name>] [--router <hash|path|auto>] [--base <path>]
-        [--local-host | --no-host] [--cors <origin>]... [--debug]
+        [--local-host | --no-host] [--issuer declared] [--cors <origin>]... [--debug]
 ```
 
 | Argument / option | Meaning |
@@ -162,6 +162,7 @@ pwf dev [dir] [--port <n>] [--host <name>] [--router <hash|path|auto>] [--base <
 | `--base <path>` | The path the app is served under, for `path` and `auto`, as `pwf build --base`. The app is served at that path (`/docs` is sent on to `/docs/`). Default `/`. |
 | `--local-host` | Mount the local host for sign-in and data even when the app declares neither. |
 | `--no-host` | Do not mount the local host, even when the app declares sign-in or records. |
+| `--issuer declared` | For an app of topology `external`: sign in at the issuer `auth.json` names, so the app's connections get a real token, instead of at the local stand-in issuer ([below](#pwf-dev)). `pwf run` takes it too. |
 | `--cors <origin>` | Let pages on this exact origin read the app and the local host across origins ([below](#cross-origin-requests---cors)). Repeat for more. Default: none. |
 | `--debug` | Print an engine error with its stack trace. Without it, an engine error is one line. |
 
@@ -178,6 +179,18 @@ memory, seeded from `app/data/`; one development user signs in with any
 e-mail and password; nothing survives a restart. It answers the
 [data](/self-host/data) and [session](/self-host/session) protocols, so the
 whole loop runs on your machine.
+
+**Signing in at the declared issuer.** An app whose `auth.json` is
+`topology: "external"` normally signs in at a stand-in issuer the local host
+runs. With `--issuer declared` the visitor signs in at the issuer the app names
+(its stated `apiBase` and endpoints stand), and the local host accepts that
+issuer's door token when its RS256 signature (the issuer's published keys),
+issuer, audience (as written or without its URI scheme), expiry and scopes
+check out. `issuer.subjectClaim` (default `sub`) and `issuer.emailClaim`
+(default `email`, believed only with `email_verified`) name the claims that
+hold the caller's id and e-mail. The stand-in issuer redeems a door token only
+for the `doorScope` the app declares, so an app with an `audience` states
+`doorScope` beside it.
 
 The same pieces are a public entry for hosts of your own:
 `import { accessOf, RecordStore, rewriteEntitySources, authAddresses } from '@pwfabric/cli/host'`
@@ -207,13 +220,14 @@ only.
 ## `pwf build`
 
 ```text
-pwf build [dir] [--out <dir>] [--router <hash|path|auto>] [--base <path>]
+pwf build [dir] [--out <dir>] [--out-app <folder>] [--router <hash|path|auto>] [--base <path>]
 ```
 
 | Argument / option | Meaning |
 |---|---|
 | `dir` | The app folder. Default: the current folder. |
 | `--out <dir>` | Where to write the built app. Default `<dir>/.pwf/out/`. |
+| `--out-app <folder>` | Also write the app as a JS-free app folder for a host that mounts apps ([below](#an-app-folder-for-a-hosting-page)). |
 | `--router <mode>` | How the built app routes: the `router` it passes to `runApp()`. `hash` (default): `#/<page>` addresses, which work on every static host. `path`: clean `/<page>/` addresses; every page is a document of its own (`index.html` for the entry, `<page>/index.html`, and `404.html` for an address that names no page), which a static host serves as it is. `auto`: path routing where the browser can, else hash; the shell also carries `<meta name="pw-router" content="path">`. |
 | `--base <path>` | With `path` or `auto`: the path the app is served under, written as the shell's `<base href>`. Default `/`; `--base /shop/` for an app served at `/shop/`. |
 
@@ -249,6 +263,30 @@ words as text, the navbar and footer once at the end). A path-routed build runs 
 any static host and under [`pwf run`](#pwf-run); an unknown address is answered
 with `404.html`, status 404 (see
 [Routing on a static host](/self-host#routing-on-a-static-host)).
+
+An app whose `app/definitions/auth.json` is `topology: "external"` gets its
+sign-in envelope, `pwpack/auth.json`, from the declaration: provider
+`oauth2-pkce`, `issuer`, `clientId`, `scopes` (with `offline_access` added
+unless `issuer.refresh` is `false`), the stated `authorizeUrl` and `tokenUrl`,
+`audience`, `doorScope`, `resource` and `apiBase`. The sign-in button works on a
+static host with no further file; a host's own `auth.json` replaces it. The
+build refuses a connection name declared twice (`CONNECTION_DUPLICATE`).
+`pwf dev --no-host` writes the same envelope.
+
+#### An app folder for a hosting page
+
+`pwf build --out-app <folder>` writes the app as a folder a host page can open
+beside other apps, with no script of its own: `app.json` and `pwpack/`.
+`app.json` holds the app's id, its title and description by language tag, the
+`engine` version, the `entry`, and `requires`: the identity it needs
+(`oidc`, `password` or `none`), its `issuer`, the `scopes` and the `resources`
+they are for, and the block types it uses. It also holds `order`, `visible`,
+`host` and `audience`. `pwpack/` holds the definitions, the receipts, the
+media and `engines.json`. An app that carries a bundled engine is refused
+(`OUT_APP_BUNDLED_ENGINE`), and an app that asks for scopes must declare
+`requires.resources` in `app/launcher.json` (`OUT_APP_NEEDS_RESOURCES`). An app
+that needs no sign-in has identity `none`. The host side, `mountApp` and the
+app library, is on [Self-hosting](/self-host#mounting-apps-into-a-page).
 
 The build also writes the app's **Content Security Policy**, derived from what
 the app declares: its data addresses, its connections' engine hosts, its
@@ -315,6 +353,10 @@ app folder the way the local host reads it:
 | `SEED_INVALID` | error | An `app/data/<typeId>.json(l)` file the local host would reject. |
 | `ENTITY_INVALID` | error | `app/definitions/entities.json` is not JSON, or an entry has no `typeId` or a field no `name`. |
 | `ENTITY_UNDECLARED` | error | A page binds an entity type `entities.json` does not declare. |
+| `AUTH_NO_WAY_IN` | warning | The app requires sign-in, or an access rule in `app/definitions/auth.json` grants records to a signed-in visitor (`member`, a role, an `own` rule, a `match` on the caller), but the `app` topology names no `methods`: no visitor can sign in, so those records reach nobody. The message names the rules and the fix (`"methods": ["password"]` with `registration`, a provider, or `"topology": "external"` with an issuer). |
+| `REGISTRATION_UNSTATED` | warning | A password door does not state `registration`. The default is unchanged (`closed` when sign-in is required, else `open`); the message names the one the app gets, and with `open`, that every `member` rule is open to whoever registers. |
+| `BLOCK_IMPORT_NOT_COMPANION` | error | A block's relative value import of another block's file, which the build refuses as `NOT_A_COMPANION`. |
+| `REQUIRES_EXCLUDES_PIN` | warning | A `requires` range that the pinned build of that pack does not satisfy. |
 | `ACCESS_RULE_MISSING` | error | A model `entities.json` declares is named by no `access` rule in `app/definitions/auth.json` (or there is no `access` block). A host that publishes the app serves such a model's records to nobody; add a rule, e.g. `{ "subject": "public", "model": "Product", "rule": "read" }` for public data. |
 
 ## `pwf pack`
@@ -471,7 +513,7 @@ the family first in a font stack (`typography.fontFamily`).
 ## `pwf run`
 
 ```text
-pwf run <dir|file.pwapp> [--port <n>] [--host <name>] [--cors <origin>]...
+pwf run <dir|file.pwapp> [--port <n>] [--host <name>] [--issuer declared] [--cors <origin>]...
 ```
 
 | Argument / option | Meaning |
@@ -937,14 +979,18 @@ pwf check [out] [--links] [--weight] [--hydration] [--budget <KB>] [--widths <px
                  images it names, raw and gzipped, against --budget
   --budget <KB>  the gzipped weight a page may have (default 500)
   --hydration    open every painted page in Chromium and check that hydration
-                 adopts the first frame (the engine's hydration check). Needs
+                 adopts the first frame (the engine's hydration check). An app
+                 that requires sign-in paints no first frame: it is reported
+                 as "skipped", not as a pass. Needs
                  Playwright beside the app or pwf (an optional peer); without
                  it pwf says how to install it and exits 1
   --widths <px>  window widths for --hydration (default 390)
   --origin <url> the app's public origin: absolute links on it count as internal
   --json         the result as data
 
-Without --links, --weight or --hydration: links and weight. Links to other
+Without --links, --weight or --hydration: links and weight. Under
+--json, hydration.status is "passed", "failed" or "skipped" (with a reason).
+A skip does not fail the run; pages are checked up to four at a time. Links to other
 origins are not followed (pwf makes no network request). Under --hydration a
 build made with --base other than / is served at the root, so its addresses
 do not match: check such a build without --base. Exit 1 when a link is

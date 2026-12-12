@@ -1,7 +1,7 @@
 ---
 title: Self-hosting
 description: Run a pwapp on your own static host — what the runner needs from the host, and which protocols a server must speak when the app needs data or sign-in.
-updated: 2026-11-20
+updated: 2026-12-13
 ---
 
 # Self-hosting a pwapp
@@ -117,6 +117,62 @@ the files sit next to `index.html`.
 | `version` | none | the publish this page belongs to; every file read under `source` (envelope JSON, receipts) is asked for as `?v=<version>`, so a cache never mixes two publishes |
 
 Source: `packages/runner/src/types.ts` (`RunAppOptions`).
+
+## Mounting apps into a page
+
+`runApp` takes over a whole document. A host that shows an app inside a page
+of its own, or several apps side by side, uses `mountApp` instead:
+
+```js
+mountApp({ target, source, blocks, address, session, services, appearance, onTitle, onNavigate, onError })
+```
+
+`target` is an element of the host's page; `runApp` is `mountApp` plus the
+document, the browser address and the dynamic block source, and its options
+and behaviour are unchanged. The app never touches `location`, `history` or
+`document`: the host gives it an **address adapter** (`memoryAddress`,
+`hashAddress`, `pathAddress` or `prefixedAddress`) and the app's router,
+`createHostedRouter`, reads and writes the host's address through it. Links the
+app wrote as absolute paths are its own addresses, and an unmounted app tells
+the host nothing. Each mounted app has its own host record (`hostOf`,
+`registerHost`), not module state.
+
+Blocks come from one of two sources: `dynamicBlocks` (fetch, hash check and a
+`blob:` import, as a standalone page does) or `staticBlocks` (modules the host
+already carries: nothing is fetched or evaluated from the app's folder).
+
+**The app folder.** `pwf build --out-app <folder>` writes an app a host can
+open: `app.json` and `pwpack/` (see [`pwf build`](/cli#pwf-build)).
+`parseAppManifest` reads `app.json`, and one check, `checkApp`, decides
+whether the host can open the app, from the host's declared capabilities
+(identity, issuer, scopes, the scopes it can ask consent for, server, engine
+version, blocks, groups): `opens`, `needs-consent`, `separate-sign-in`,
+`unsupported-here`, `needs-newer-hub` or `no-access`. `requires.resources`
+lists the API addresses a token may be handed out for; it is required when
+`scopes` are asked for, and there is no default resource. `scopedSession` hands
+a child app a token only for the resources it declared (a request that names
+none is answered for the first), no door token and no sign-in of its own.
+
+**The app library.** `createAppLibrary` with a source such as
+`httpLibrarySource` lists the apps of a folder of app folders as cards (one
+`app.json` read per app), checks one with `library.check(appId)` and opens it
+with `open(appId, …)`. An app whose `audience` names groups is hidden from
+people outside them, and is not opened by its address either. Per app the host
+sets `host.followTheme` and `host.followLanguage` (and `followColorScheme`);
+embedded services let the host's own bell and account menu replace the app's.
+An app id must be a plain folder name before the library opens it.
+
+**Links between apps.** `app:<appId>/<page>` links to a sibling app: the host
+resolves it (`toHref.app`, `AppLinks`), or `navigation.json` `apps` does; an
+unknown app leaves the link as written.
+
+**Editing an app's files from a block.** An administration block that lets
+people change the app's declared files in a library calls
+`globalThis.__pwfabric_appfiles_io`, `{ policy(), bundled(file), read(file),
+write(file, text) }`. The block never fetches and never sees a token: `write`
+takes only a declared path, judges the text against the shipped copy with the
+app's edit policy (`@pwfabric/contracts/edit-policy`, `checkEditedFile`), and
+then saves it with the signed-in user's own token.
 
 ## Routing on a static host
 

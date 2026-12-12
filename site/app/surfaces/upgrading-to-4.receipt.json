@@ -1,0 +1,285 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "upgrading-to-4",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "Upgrading to 4.0",
+  "description": "What changes for an app, a block and a host moving to PWFabric 4.0 — the sign-in methods, the declared door scope, per-resource tokens, the removed Graph resolver and what is new.",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Upgrading to 4.0"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-button",
+              "props": {
+                "value": "# Upgrading to 4.0\n\n4.0 makes sign-in say what it is. The engine no longer names one vendor's\naccount or one vendor's API; an outside identity provider is an OIDC issuer the\napp declares, and an outside API is a connection that declares its engine. An\napp that signs in with `password`, `google` or `github`, and reads only its own\nrecords, needs no change. The rest of this page is what does.\n\nPacks must accept engine 4.x: a pack's `engines` range is checked against the\nengine, so move to the pack releases that declare it, and an app's own\n`pwpack.json` `engines` range includes 4.x (`>=4.0 <5`).\n\n## 1. Sign-in methods\n\n`IDENTITY_METHODS` is `password | google | github`. `microsoft` and `phiwebs`\nare gone, from the contract, from `pwf dev`'s local host, from the sign-in\ngate (`gate.provider.microsoft` and `gate.provider.phiwebs` are removed\nmessages) and from `IdentityConnection.tenant`. A project that lists one of\nthem no longer parses, and `pwf validate` refuses an `auth.json` that names it.\n\nDeclare that sign-in as an external OIDC issuer instead. The issuer's address\ncarries any tenant:\n\n```json\n{\n  \"topology\": \"external\",\n  \"issuer\": { \"issuer\": \"https://login.example.com/tenant-id/v2.0\", \"clientId\": \"…\", \"scopes\": [\"openid\", \"profile\", \"email\"] }\n}\n```\n\nOr use `password` (the app's own accounts), or a provider.\n\n## 2. The door scope is declared\n\nThe runner no longer asks for `<audience>/.default`. An `auth.json` that\ndeclares `audience` for a gateway that gates receipts adds `doorScope` beside\nit:\n\n```json\n{ \"audience\": \"api://my-api\", \"doorScope\": \"api://my-api/.default\" }\n```\n\nWithout `doorScope`, `getDoorToken()` answers undefined. `pwf dev`'s stand-in\nissuer redeems a door token only for the declared `doorScope`.\n\n## 3. One token per resource\n\n`auth.json` `issuer` takes `resource` (RFC 8707), `apiBase`, `refresh`,\n`authorizeUrl` and `tokenUrl`; a connection in `connections.json` takes its own\n`resource`. The runner keeps one access token per resource.\n\nThe host token seam `window.__pwfabric_getToken` is now called with the\nresource the caller asked for, else `auth.json` `resource`, else `undefined`.\nA host that answered only one fixed address answers `undefined` for the rest, or\nreads `auth.json` `resource`. See [Visitor sign-in](/self-host/session).\n\n## 4. Removed\n\n- `@pwfabric/runtime/graph` and `createGraphResolver`. Read that API through a\n  connector that declares its engine (`host`, `path`, `read`, `query`, `media`);\n  no code of yours is needed.\n- `MsalAuthProvider` and the provider type `'msal'`. Use `OAuth2PkceAuthProvider`\n  (`type: 'oauth2'`) against the issuer's endpoints, or the runner's auth bridge.\n- The value transform `hosted-file-url`. Use\n  `{ \"field\": \"Icon\", \"use\": \"json-url\", \"parts\": [\"serverUrl\", \"serverRelativeUrl\"] }`,\n  where `parts` names the origin member and the path member.\n- `isScopeToken`, `readScopeList` and `ScopeListReading` from `@pwfabric/core`.\n  A host that read scope lists keeps its own few lines.\n- A block id with the word `altbilgi` is no longer taken for a footer; name it\n  `footer`.\n\n## New in 4.0\n\nNothing here needs a change.\n\n- **Hosted apps.** `mountApp` puts an app into an element of a page that is not\n  its own; the app library lists and opens app folders; `pwf build --out-app`\n  writes the folder (`app.json` and `pwpack/`). See\n  [Mounting apps into a page](/self-host#mounting-apps-into-a-page) and\n  [`pwf build`](/cli#pwf-build).\n- **External issuers.** `pwf build` writes the envelope `auth.json` of an app\n  whose `auth.json` is `topology: \"external\"`, and `pwf dev --issuer declared`\n  signs in at the declared issuer. See [`pwf dev`](/cli#pwf-dev).\n- **Connectors.** A declared engine reads one object (`read.item`), updates\n  (`write.update`), maps a filter, sort and search to the API (`query`,\n  `search`), fetches pictures and signed downloads with thumbnails (`media`),\n  uploads files (`write.upload`), and two connections can serve one entity\n  type. The surface action `download` saves a file fetched through a\n  connection. See [Data and receipts](/self-host/data#what-a-declaration-can-state).\n- **Access.** The `aggregate` verb counts without ever returning a record.\n- **Checks.** `pwf validate` warns `AUTH_NO_WAY_IN` (sign-in required, no way\n  in) and `REGISTRATION_UNSTATED` (a password door that does not say who may\n  register). `pwf check --hydration` reports an app that requires sign-in as\n  skipped, not as a pass.\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed",
+                "size": "md"
+              },
+              "style": {
+                "borderRadius": "var(--pw-border-radius-sm)",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# Upgrading to 4.0\n\n4.0 makes sign-in say what it is. The engine no longer names one vendor’s\naccount or one vendor’s API; an outside identity provider is an OIDC issuer the\napp declares, and an outside API is a connection that declares its engine. An\napp that signs in with `password`, `google` or `github`, and reads only its own\nrecords, needs no change. The rest of this page is what does.\n\nPacks must accept engine 4.x: a pack’s `engines` range is checked against the\nengine, so move to the pack releases that declare it, and an app’s own\n`pwpack.json` `engines` range includes 4.x (`>=4.0 <5`).\n\n## 1. Sign-in methods\n\n`IDENTITY_METHODS` is `password | google | github`. `microsoft` and `phiwebs`\nare gone, from the contract, from `pwf dev`’s local host, from the sign-in\ngate (`gate.provider.microsoft` and `gate.provider.phiwebs` are removed\nmessages) and from `IdentityConnection.tenant`. A project that lists one of\nthem no longer parses, and `pwf validate` refuses an `auth.json` that names it.\n\nDeclare that sign-in as an external OIDC issuer instead. The issuer’s address\ncarries any tenant:\n\n```json\n{\n  \"topology\": \"external\",\n  \"issuer\": { \"issuer\": \"https://login.example.com/tenant-id/v2.0\", \"clientId\": \"…\", \"scopes\": [\"openid\", \"profile\", \"email\"] }\n}\n```\n\nOr use `password` (the app’s own accounts), or a provider.\n\n## 2. The door scope is declared\n\nThe runner no longer asks for `<audience>/.default`. An `auth.json` that\ndeclares `audience` for a gateway that gates receipts adds `doorScope` beside\nit:\n\n```json\n{ \"audience\": \"api://my-api\", \"doorScope\": \"api://my-api/.default\" }\n```\n\nWithout `doorScope`, `getDoorToken()` answers undefined. `pwf dev`’s stand-in\nissuer redeems a door token only for the declared `doorScope`.\n\n## 3. One token per resource\n\n`auth.json` `issuer` takes `resource` (RFC 8707), `apiBase`, `refresh`,\n`authorizeUrl` and `tokenUrl`; a connection in `connections.json` takes its own\n`resource`. The runner keeps one access token per resource.\n\nThe host token seam `window.__pwfabric_getToken` is now called with the\nresource the caller asked for, else `auth.json` `resource`, else `undefined`.\nA host that answered only one fixed address answers `undefined` for the rest, or\nreads `auth.json` `resource`. See [Visitor sign-in](/self-host/session).\n\n## 4. Removed\n\n- `@pwfabric/runtime/graph` and `createGraphResolver`. Read that API through a\n  connector that declares its engine (`host`, `path`, `read`, `query`, `media`);\n  no code of yours is needed.\n- `MsalAuthProvider` and the provider type `'msal'`. Use `OAuth2PkceAuthProvider`\n  (`type: 'oauth2'`) against the issuer’s endpoints, or the runner’s auth bridge.\n- The value transform `hosted-file-url`. Use\n  `{ \"field\": \"Icon\", \"use\": \"json-url\", \"parts\": [\"serverUrl\", \"serverRelativeUrl\"] }`,\n  where `parts` names the origin member and the path member.\n- `isScopeToken`, `readScopeList` and `ScopeListReading` from `@pwfabric/core`.\n  A host that read scope lists keeps its own few lines.\n- A block id with the word `altbilgi` is no longer taken for a footer; name it\n  `footer`.\n\n## New in 4.0\n\nNothing here needs a change.\n\n- **Hosted apps.** `mountApp` puts an app into an element of a page that is not\n  its own; the app library lists and opens app folders; `pwf build --out-app`\n  writes the folder (`app.json` and `pwpack/`). See\n  [Mounting apps into a page](/self-host#mounting-apps-into-a-page) and\n  [`pwf build`](/cli#pwf-build).\n- **External issuers.** `pwf build` writes the envelope `auth.json` of an app\n  whose `auth.json` is `topology: \"external\"`, and `pwf dev --issuer declared`\n  signs in at the declared issuer. See [`pwf dev`](/cli#pwf-dev).\n- **Connectors.** A declared engine reads one object (`read.item`), updates\n  (`write.update`), maps a filter, sort and search to the API (`query`,\n  `search`), fetches pictures and signed downloads with thumbnails (`media`),\n  uploads files (`write.upload`), and two connections can serve one entity\n  type. The surface action `download` saves a file fetched through a\n  connection. See [Data and receipts](/self-host/data#what-a-declaration-can-state).\n- **Access.** The `aggregate` verb counts without ever returning a record.\n- **Checks.** `pwf validate` warns `AUTH_NO_WAY_IN` (sign-in required, no way\n  in) and `REGISTRATION_UNSTATED` (a password door that does not say who may\n  register). `pwf check --hydration` reports an app that requires sign-in as\n  skipped, not as a pass.\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on December 13, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px",
+                "borderRadius": "0px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← Visitor sign-in",
+                    "href": "/self-host/session",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "id": "next",
+                  "type": "link",
+                  "props": {
+                    "text": "Upgrading to 3.5 →",
+                    "href": "/upgrading-to-3-5",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "1. Sign-in methods",
+                    "href": "#1-sign-in-methods",
+                    "level": 2
+                  },
+                  {
+                    "label": "2. The door scope is declared",
+                    "href": "#2-the-door-scope-is-declared",
+                    "level": 2
+                  },
+                  {
+                    "label": "3. One token per resource",
+                    "href": "#3-one-token-per-resource",
+                    "level": 2
+                  },
+                  {
+                    "label": "4. Removed",
+                    "href": "#4-removed",
+                    "level": 2
+                  },
+                  {
+                    "label": "New in 4.0",
+                    "href": "#new-in-40",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px",
+                "borderRadius": "0px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CUpgrading%20to%204.0%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/upgrading-to-4.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "to-top",
+                  "type": "back-to-top",
+                  "props": {
+                    "label": "Scroll to top"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}

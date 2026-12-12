@@ -1,7 +1,7 @@
 ---
 title: Quick start
 description: Three short tracks — run an exported app with pwf run, write a first block with defineBlock(), or build a PWFabric app from scratch with the pwf command line.
-updated: 2026-12-09
+updated: 2026-12-13
 ---
 
 # Quick start
@@ -30,7 +30,7 @@ npm install -g @pwfabric/cli   # puts `pwf` on your PATH
 pwf --version
 ```
 
-The packages are at `3.15.0` (the npm public registry has the versions up to
+The packages are at `4.0.0` (the npm public registry has the versions up to
 3.14.3). They are ES modules only: a project that imports them sets
 `"type": "module"` in its `package.json`. Every command lists its options with
 `pwf <command> --help`; all of them are on the [CLI](/cli) page. (To work on
