@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "formatVersion": "1.1",
   "engines": {
-    "pwfabric": ">=3.6 <4"
+    "pwfabric": ">=4.0 <5"
   },
   "requires": [
     {
@@ -30,6 +30,7 @@
       "self-host/envelope",
       "self-host/data",
       "self-host/session",
+      "upgrading-to-4",
       "upgrading-to-3-5",
       "upgrading-to-3",
       "specification",
