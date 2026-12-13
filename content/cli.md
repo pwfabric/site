@@ -1,6 +1,6 @@
 ---
 title: CLI
-description: Every pwf command and option — create, dev, build, validate, pack, add, run, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and publishing on PhiWebs.
+description: Every pwf command and option — create, dev, build, validate, pack, add, run, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its packs.
 updated: 2026-12-13
 ---
 
@@ -8,24 +8,18 @@ updated: 2026-12-13
 
 `pwf` creates, develops, checks, packs and serves PWFabric applications using
 only the engine's own packages. Those commands need no account and no network.
-`pwf mcp` serves the same work to AI coding tools. `pwf publish` puts an app
-online (or a pack in the marketplace) on [PhiWebs](https://phiwebs.com), the
-platform PWFabric was built for, after `pwf login`, `logout` and `whoami`
-sign the CLI in to it. Every other command works without an account and
-without a network.
+`pwf mcp` serves the same work to AI coding tools. A few commands talk to
+[PhiWebs](https://phiwebs.com), the platform PWFabric was built for, and need
+`pwf login`: they get the first-party packs your organisation's licence covers
+(`pwf add @pwpack/<name>`, `pwf create --foundation @pwpack/foundation`), show
+which of them are behind (`pwf outdated`) and move them (`pwf update`), and
+`pwf licence verify` checks a licence file offline. Every other command works
+without an account and without a network.
 
-Install it with Node 22. From 3.15.0 on, the `@pwfabric/*` packages are
-published on [GitHub Packages](https://github.com/orgs/pwfabric/packages);
-the npm public registry has the versions up to 3.14.3 only. GitHub Packages
-asks for a token to install any package, public ones included: create a
-GitHub personal access token (classic) with the `read:packages` scope, put it
-in an environment variable (here `NODE_AUTH_TOKEN`), and add these two lines
-to your `~/.npmrc`:
-
-```ini
-@pwfabric:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-```
+Install it with Node 22. The `@pwfabric/*` packages are on the npm public
+registry, so installing needs no token and no `.npmrc` setting. (Versions
+3.15.0 and 4.0.0 were published on GitHub Packages only; 4.1.0 is on npm
+again.)
 
 Then `npm install -g @pwfabric/cli`, or run it once with
 `npx -p @pwfabric/cli pwf <command>`. `pwf --version` prints the
@@ -50,13 +44,15 @@ pack, a missing file, a refused write), `2` wrong usage.
 | [`build`](#pwf-build) | Assemble the app into a static pwapp folder |
 | [`validate`](#pwf-validate) | Check a pwpack folder and the packs it pins |
 | [`pack`](#pwf-pack) | Write the deterministic `.pwpack` archive of a folder |
-| [`add`](#pwf-add) | Install a pack (`.pwpack` or folder) into the project and pin it |
+| [`add`](#pwf-add) | Install a pack (`.pwpack`, folder or PhiWebs pack id) into the project and pin it, add a block, or declare a connection |
 | [`run`](#pwf-run) | Serve a built pwapp (folder or `.pwapp`) on a local port |
 | [`mcp`](#pwf-mcp) | Serve the pwf tools to an MCP client (Claude Code, Cursor, VS Code, Gemini CLI, …) |
-| [`publish`](#pwf-publish) | Publish an app on PhiWebs, or a pack to its marketplace |
-| [`login`](#pwf-login) | Sign in to PhiWebs (the API and the studio) |
+| [`login`](#pwf-login) | Sign in to PhiWebs (opens the browser); only the PhiWebs pack commands need it |
 | [`logout`](#pwf-logout) | Sign out of PhiWebs and delete the saved session |
-| [`whoami`](#pwf-whoami) | Show the PhiWebs account and workspace pwf is signed in as |
+| [`whoami`](#pwf-whoami) | Show the PhiWebs e-mail and organisation pwf is signed in as |
+| [`outdated`](#pwf-outdated) | Show each pinned PhiWebs pack: pinned, newest and newest licensed version |
+| [`update`](#pwf-update) | Move pinned PhiWebs packs to the newest version your licence covers |
+| [`licence`](#pwf-licence-verify) | Verify a signed PhiWebs licence file offline |
 | [`media`](#pwf-media) | Add an image to media/, with its provenance and (in an app) its declaration |
 | [`locale`](#pwf-locale) | Add a language to the app, or show how complete each language's words are |
 | [`page`](#pwf-page) | Add a page to the app: its receipt (empty, or from a pattern) and its place in the page order |
@@ -70,15 +66,15 @@ pack, a missing file, a refused write), `2` wrong usage.
 ## `pwf create`
 
 ```text
-pwf create <name> [--dir <path>] [--foundation <folder|.pwpack|pack id>] [--server <url>] [--force]
+pwf create <name> [--dir <path>] [--foundation <folder|.pwpack|pack id>] [--auth-url <url>] [--api-url <url>] [--force]
 ```
 
 | Argument / option | Meaning |
 |---|---|
 | `<name>` | Lower-case letters, digits and hyphens. The app's id is `@pwpack/local/<name>`. |
 | `--dir <path>` | Where to write the app. Default `./<name>`. |
-| `--foundation <folder\|.pwpack\|pack id>` | The foundation pack the app stands on: a folder, a `.pwpack`, or `@pwpack/foundation[@<version>]`, downloaded from your signed-in PhiWebs workspace. Default: the `PWF_FOUNDATION` environment variable; without either, `pwf create` looks for the foundation itself (below). |
-| `--server <url>` | The PhiWebs API, for a pack id (as for `pwf login`). |
+| `--foundation <folder\|.pwpack\|pack id>` | The foundation pack the app stands on: a folder, a `.pwpack`, or `@pwpack/foundation[@<version>]`, downloaded from the PhiWebs market with your organisation's licence. Default: the `PWF_FOUNDATION` environment variable; without either, `pwf create` looks for the foundation itself (below). |
+| `--auth-url <url>`, `--api-url <url>` | The PhiWebs auth service and market API, for a pack id (as for [`pwf login`](#pwf-login)). |
 | `--force` | Write into a folder that is not empty. |
 
 Writes `pwpack.json`, `app/plan.json`, `app/definitions/appearance.json`,
@@ -105,13 +101,13 @@ available only to PhiWebs subscribers and commercial licensees. After
 pwf create my-app --foundation @pwpack/foundation
 ```
 
-`pwf` downloads it from your PhiWebs workspace, checks it against its sha256
-and pins it as it pins a local file. A workspace with neither a subscription
-nor a commercial licence is refused with `PACK_NOT_ENTITLED`.
+`pwf` lists its versions, takes the newest your organisation's licence covers,
+downloads it, checks it against its sha256 and pins it as it pins a local
+file. An organisation with no licence for it is refused with `NOT_ENTITLED`.
 
 Without `--foundation` and `PWF_FOUNDATION`, `pwf create` finds the
-foundation itself: signed in, it downloads `@pwpack/foundation` from your
-workspace; otherwise, or when that download fails, it reads the packs folder
+foundation itself: signed in, it downloads `@pwpack/foundation` from the
+market; otherwise, or when that download fails, it reads the packs folder
 of `pwf`'s config folder, where you put a foundation `.pwpack` delivered to
 you as a file:
 
@@ -178,7 +174,11 @@ mounts a development host under `/_host` beside the pages: records live in
 memory, seeded from `app/data/`; one development user signs in with any
 e-mail and password; nothing survives a restart. It answers the
 [data](/self-host/data) and [session](/self-host/session) protocols, so the
-whole loop runs on your machine.
+whole loop runs on your machine. Every provider the app declares
+(`providers` in `auth.json`, of kind `oidc` or `oauth2`) is played by a
+stand-in that makes no network call: the button opens a transaction, the
+callback redeems it once and sets the session cookie, and a declined consent
+(`error=access_denied`) returns to the app with `?auth_error=` and no session.
 
 **Signing in at the declared issuer.** An app whose `auth.json` is
 `topology: "external"` normally signs in at a stand-in issuer the local host
@@ -353,8 +353,10 @@ app folder the way the local host reads it:
 | `SEED_INVALID` | error | An `app/data/<typeId>.json(l)` file the local host would reject. |
 | `ENTITY_INVALID` | error | `app/definitions/entities.json` is not JSON, or an entry has no `typeId` or a field no `name`. |
 | `ENTITY_UNDECLARED` | error | A page binds an entity type `entities.json` does not declare. |
-| `AUTH_NO_WAY_IN` | warning | The app requires sign-in, or an access rule in `app/definitions/auth.json` grants records to a signed-in visitor (`member`, a role, an `own` rule, a `match` on the caller), but the `app` topology names no `methods`: no visitor can sign in, so those records reach nobody. The message names the rules and the fix (`"methods": ["password"]` with `registration`, a provider, or `"topology": "external"` with an issuer). |
+| `AUTH_NO_WAY_IN` | warning | The app requires sign-in, or an access rule in `app/definitions/auth.json` grants records to a signed-in visitor (`member`, a role, an `own` rule, a `match` on the caller), but the `app` topology names no `methods` and no `providers`: no visitor can sign in, so those records reach nobody. The message names the rules and the fix (`"methods": ["password"]` with `registration`, a provider, or `"topology": "external"` with an issuer). |
 | `REGISTRATION_UNSTATED` | warning | A password door does not state `registration`. The default is unchanged (`closed` when sign-in is required, else `open`); the message names the one the app gets, and with `open`, that every `member` rule is open to whoever registers. |
+| `PROVIDER_INVALID` | error | A `providers` entry of `app/definitions/auth.json` is not a valid declaration: a missing address, a public client without PKCE, a secret written into the file, a duplicate id. An app with a provider also needs the message `auth.error.email_missing`. |
+| `INSECURE_TOKEN_URL` | error | An address that would receive a token, a code or a client credential over plain http: an issuer, endpoint, provider address, `apiBase` or a connection's `resource` or base. Only `https`, or `http` on `localhost`, `127.0.0.1`, `[::1]` or `*.localhost`, is allowed. |
 | `BLOCK_IMPORT_NOT_COMPANION` | error | A block's relative value import of another block's file, which the build refuses as `NOT_A_COMPANION`. |
 | `REQUIRES_EXCLUDES_PIN` | warning | A `requires` range that the pinned build of that pack does not satisfy. |
 | `ACCESS_RULE_MISSING` | error | A model `entities.json` declares is named by no `access` rule in `app/definitions/auth.json` (or there is no `access` block). A host that publishes the app serves such a model's records to nobody; add a rule, e.g. `{ "subject": "public", "model": "Product", "rule": "read" }` for public data. |
@@ -386,39 +388,43 @@ Packed @pwpack/local/my-app@0.1.0
 
 ```text
 pwf add <path-to.pwpack|dir> [--dir <project>]
-pwf add @pwpack/[<handle>/]<name>[@<version>] [--dir <project>] [--server <url>]
+pwf add @pwpack/[<handle>/]<name>[@<version>] [--dir <project>] [--auth-url <url>] [--api-url <url>]
+pwf add block <category>/<type> [--dir <project>]
+pwf add connection <name> --origin <url> --auth <bearer|api-key|basic|none> […]
 ```
 
 | Argument / option | Meaning |
 |---|---|
 | `<path>` | A `.pwpack` (or `.tgz`) archive, or a pwpack folder. |
-| `<pack id>` | `@pwpack/<handle>/<name>`, or a first-party id such as `@pwpack/widgets`, optionally `@<version>`: a pack your PhiWebs workspace may use. Needs [`pwf login`](#pwf-login). |
+| `<pack id>` | `@pwpack/<handle>/<name>`, or a first-party id such as `@pwpack/widgets`, optionally `@<version>`: a pack of the PhiWebs market that your organisation's licence covers. Needs [`pwf login`](#pwf-login). |
 | `--dir <path>` | The project folder. Default: the current folder. |
-| `--server <url>` | The PhiWebs API the session was made with (as for `pwf login`). |
+| `--auth-url <url>`, `--api-url <url>` | The PhiWebs auth service and market API (as for [`pwf login`](#pwf-login)). |
 
 Validates the pack, copies it to `.pwf/packs/<id>@<version>/`, pins it in
 `pwpack.json` `packs[]` by content hash and adds
 `{ id, range: ^<major>.0.0 }` to `requires`.
 
-**A pack from PhiWebs.** An argument that is a pack id, and not an existing
-path, is fetched from the PhiWebs workspace you are signed in to: `pwf` asks
-the API for the packs the workspace may use on this computer
-(`GET /api/pwpacks/sources`, scope `marketplace:read`, which `pwf login`
-requests) — its marketplace installs whose source it may read — picks the one
-named (at the version given, else the one installed), downloads it, checks
-the bytes against the sha256 PhiWebs gives, and installs it exactly as a local
-`.pwpack`. The download address is short-lived and never printed. A pack
-PhiWebs does not give out is refused with the reason and what to do:
+**A pack from the market.** An argument that is a pack id, and not an existing
+path, is fetched from the PhiWebs market with the session of `pwf login`:
+`pwf` lists the pack's versions, takes the version given or else the newest
+your organisation's licence covers, asks for a signed download address
+(sending this project's id, a UUID that `pwf create` makes once per app folder
+and keeps in `pwpack.json` as `projectId`), downloads it, checks the bytes
+against the sha256 the market gave, and installs it exactly as a local
+`.pwpack`. The archive must hold the pack id and version that were asked for
+(`PACK_IDENTITY_MISMATCH`). The download address is short-lived and never
+printed. `pwf pack` leaves `projectId` out of the archive. A version may carry
+build metadata (`@1.2.0+b.7`). A request the market refuses is reported with
+what to do:
 
 | Code | Why | What to do |
 |---|---|---|
-| `PACK_NOT_LICENSED` | The workspace's licence does not include the source. | Use it in the PhiWebs studio, or get a licence with the source. |
-| `PACK_PATTERNS_ONLY` | A pattern pack stays on the server. | Use it in the PhiWebs studio. |
-| `PACK_NOT_INSTALLED` | The workspace does not have it (or not that version). | Install it from the PhiWebs marketplace first. |
-| `PACK_SOURCE_NOT_STORED`, `PACK_LISTING_MISSING`, `PACK_SOURCE_CHANGED` | PhiWebs has no usable source for that version. | Try again later, or ask the publisher. |
-| `PACK_HASH_MISMATCH` | The download does not match its sha256. | Nothing is installed; try again. |
-| `PACK_NOT_ENTITLED` | A first-party pack (`@pwpack/foundation`, `@pwpack/widgets`), for a workspace with neither a subscription nor a commercial licence. | These packs are available only to PhiWebs subscribers and commercial licensees. |
-| `NOT_SIGNED_IN` | No PhiWebs session. | Run `pwf login`. |
+| `NOT_ENTITLED` | Your organisation's licence does not include the pack. | These packs are available only to PhiWebs subscribers and commercial licensees: get a licence in your PhiWebs account. |
+| `VERSION_OUTSIDE_WINDOW` | The version asked for is newer than the licence covers. | Take a version the licence covers (leave the version off to get the newest of those), or renew the licence. |
+| `DOWNLOADS_SUSPENDED` | Your organisation's downloads are suspended. | Ask your PhiWebs organisation's owner. |
+| `PACK_IDENTITY_MISMATCH` | The archive is not the pack and version asked for. | Nothing is installed; try again. |
+| `API_MISMATCH` | The saved session belongs to another market API. | Sign in with `pwf login --api-url <url>`. |
+| not signed in | No PhiWebs session. | Run `pwf login`. |
 
 Resolving packs from npm is not supported.
 
@@ -578,13 +584,12 @@ declares; without it they are sent as before.
 ## `pwf mcp`
 
 ```text
-pwf mcp [--local-only] [--server <url>]
+pwf mcp [--auth-url <url>] [--api-url <url>]
 ```
 
 | Option | Meaning |
 |---|---|
-| `--local-only` | Serve the local tools only: no PhiWebs studio tools and no `phiwebs_sign_in`. For a client that connects to the studio's MCP endpoint itself, so its tools are not listed twice. |
-| `--server <url>` | The PhiWebs API the session was made with (as for `pwf login`). |
+| `--auth-url <url>`, `--api-url <url>` | The PhiWebs auth service and market API, for a pack id (as for [`pwf login`](#pwf-login)). |
 
 Runs a local [Model Context Protocol](https://modelcontextprotocol.io) server
 on stdin/stdout, so an AI coding tool can create and check PWFabric apps with
@@ -595,9 +600,9 @@ no account and no network.
 
 | Tool | What it does |
 |---|---|
-| `pwf_create_app` | `pwf create`: a new app folder on a foundation `.pwpack`, or on `@pwpack/foundation` from the signed-in PhiWebs workspace |
+| `pwf_create_app` | `pwf create`: a new app folder on a foundation `.pwpack`, or on `@pwpack/foundation` from the PhiWebs market (signed in, licensed) |
 | `pwf_create_pack` | `pwf create --pack`: a new, empty pack folder |
-| `pwf_add_pack` | `pwf add`: install a `.pwpack`, a pack folder, or a PhiWebs pack id `@pwpack/<handle>/<name>[@<version>]` (signed in) and pin it |
+| `pwf_add_pack` | `pwf add`: install a `.pwpack`, a pack folder, or a market pack id `@pwpack/<handle>/<name>[@<version>]` (signed in, licensed) and pin it |
 | `pwf_add_block` | `pwf add block`: a new block of the folder's own |
 | `pwf_add_connection` | `pwf add connection`: declare a connection to an outside API and, with `page`, `source` and `path`, a page source that reads through it; never a secret |
 | `pwf_describe_project` | Read-only: the folder's pages, pinned packs, and the blocks (type, prop names, purpose) and themes they offer |
@@ -605,19 +610,17 @@ no account and no network.
 | `pwf_validate` | `pwf validate`: every finding with its code and path |
 | `pwf_build` | `pwf build`: the static pwapp |
 | `pwf_pack` | `pwf pack`: the deterministic `.pwpack` |
-| `pwf_publish_pack` | `pwf publish` for a pack folder: the marketplace, as your publisher (needs `pwf login`; says so when signed out) |
 
 Every tool takes `projectDir`, an absolute path, and writes only inside it. A
 failure comes back as a tool error with its code and how to fix it. No tool
 starts a server: preview with `pwf dev` in a terminal. Foundation and widgets
 are proprietary [first-party packs](/packs): a tool downloads them only from
-the PhiWebs workspace you are signed in to, when it has a subscription or a
+the PhiWebs market, signed in, when your organisation has a subscription or a
 commercial licence.
 
 Add it to your client. With `pwf` installed globally the command is `pwf`
 with the argument `mcp`; without it, use `npx` as below (it installs
-`@pwfabric/cli` from GitHub Packages, so it needs the `.npmrc` lines at the
-top of this page).
+`@pwfabric/cli` from npm).
 
 **Claude Code**
 
@@ -658,175 +661,115 @@ claude mcp add pwfabric -- npx -y @pwfabric/cli mcp
 On Windows, a client that does not run commands through a shell needs
 `"command": "cmd", "args": ["/c", "npx", "-y", "@pwfabric/cli", "mcp"]`.
 
-### PhiWebs tools in `pwf mcp`
+### What `pwf mcp` no longer serves
 
-Next to the `pwf_*` tools, `pwf mcp` serves PhiWebs':
-
-- **Not signed in**: one tool, `phiwebs_sign_in`. It tells the assistant that
-  the user runs `pwf login` in a terminal, and what PhiWebs adds: building and
-  changing an app with the studio's AI, a private preview, publishing it at a
-  public address that PhiWebs hosts, and its connections and workspace.
-- **Signed in**: the PhiWebs studio's own tools (`list_projects`,
-  `start_turn`, `follow_turn`, `get_preview`, `publish`, …), each description
-  starting with "PhiWebs:". `pwf` reads their list from the studio's MCP
-  endpoint (`<studio>/mcp`) with the session's studio token, keeps it for a
-  minute, and forwards each call there as you. A remote tool may not take a
-  local tool's name, and its schema and hints are checked before it is
-  listed.
-
-What the studio answers is data: it reaches the assistant as tool results
-only, and never changes the server's instructions, which name both cases.
-Answers of the local tools point to PhiWebs where it fits: after `pwf_build`
-and after `pwf_pack` on an app, "the user runs `pwf publish`". With
-`--local-only`, neither the studio tools nor `phiwebs_sign_in` are served;
-`pwf_publish_pack` is local work and stays.
+Up to 4.0, `pwf mcp` also forwarded the PhiWebs studio's tools and a
+`phiwebs_sign_in` tool, and offered `--local-only`, `--server` and `--studio`.
+From 4.1.0 `pwf mcp` serves only the local `pwf_*` tools; the studio tools,
+`phiwebs_sign_in`, `pwf_publish_pack` and those options are gone. Only a market
+pack id (`pwf_add_pack`, `pwf_create_app`) reaches the network, with the
+session of `pwf login`.
 
 The server is also a library entry, `@pwfabric/cli/mcp`
 (`createPwfMcpServer`, `serveStdio`, `TOOLS`), loaded only when used, so the
-other commands never load the MCP SDK. It lists PhiWebs tools only when
-given `phiwebs` options (`pwf mcp` passes the process's environment).
-
-## `pwf publish`
-
-```text
-pwf publish [dir] [--project <id>] [--new] [--server <url>] [--studio-url <url>]
-pwf publish --status [dir] [--project <id>] [--json]
-```
-
-`--status` publishes nothing: it reads where the folder's project (or the
-`--project` one) stands — waiting for a person's approval, with the address
-to approve it in the studio (`GET <studio>/s/p/<id>/approval`); online, with
-its address (`GET <studio>/s/p/<id>/published`); or not published.
-
-| Option | Meaning |
-|---|---|
-| `dir` | The app or pack folder (default: the current folder). |
-| `--project <id>` | An app: the studio project to publish into. |
-| `--new` | An app: make a new project, even when the folder has one. |
-| `--server <url>` | The PhiWebs API the session was made with. |
-| `--studio-url <url>` | The studio's web address for this publish. Default: `PWF_PHIWEBS_STUDIO_WEB` when set, else the one saved at `pwf login`. |
-
-Needs `pwf login`. **An app** goes through the PhiWebs studio:
-
-1. `pwf pack` writes the folder's `.pwpack` (to `.pwf/publish/`), refusing on
-   errors as `pwf pack` does.
-2. The archive goes to the studio's web address (below, `<studio>`; not its
-   resource): `POST <studio>/s/projects/import` makes a
-   new project from it, `POST <studio>/s/p/<id>/import` replaces an existing
-   project's app (its history keeps each import). The studio validates it and
-   answers with its findings.
-3. The studio publishes the project (`POST <studio>/s/p/<id>/publish`, waking
-   it first when it sleeps) and `pwf` prints the address:
-
-```text
-Packed @pwpack/local/shop@0.1.0 (48211 bytes, 31 files)
-Imported as the new project p_7c1e…
-Published p_7c1e…@3f9a2c1
-  url      https://…/  (the address PhiWebs gives the app)
-  project  p_7c1e… (remembered in .pwf/phiwebs.json; --new makes another)
-```
-
-When the studio holds the publish for a person's approval (it answers `202`
-with `status: "awaiting_approval"` and an `approveUrl`), nothing is online
-yet. `pwf` prints where to approve it, never "Published", and exits `0`:
-
-```text
-Waiting for approval: p_7c1e…@3f9a2c1 is not online yet
-  approve  https://…  (where the person approves this version)
-  url      https://…/ (once approved)
-  project  p_7c1e… (remembered in .pwf/phiwebs.json; --new makes another)
-Open the approve address and approve this version in the studio before …; the app goes online then.
-```
-
-An approval answer without a usable `http(s)` approve address fails with
-`PUBLISH_FAILED`.
-
-The first publish remembers the project in `.pwf/phiwebs.json` (its id only;
-`.pwf/` is in the starter's `.gitignore`), so later publishes go to the same
-project. Keep building it with the studio's AI, or edit locally and publish
-again.
-
-**A pack** goes to the PhiWebs marketplace as your workspace's publisher:
-`pwf` checks the publisher registration (`/api/marketplace/publishers/me`),
-packs the folder, and sends the `.pwpack` with its derived manifest to
-`/api/marketplace/artifacts/publish`. The pack keeps its own id — nothing
-rewrites it — and lands in review; `pwf` prints the listing and its state. A
-workspace without an approved publisher is told how to register.
-
-Findings and refusals are printed with their codes and what to do, for
-example:
-
-```text
-PACK_NOT_AVAILABLE: packs not installable: @pwpack/acme/cards
-fix: Install @pwpack/acme/cards in your PhiWebs workspace (its marketplace), or pin only open packs, then publish again.
-```
-
-Exit codes: `0` published, `1` not signed in, refused, or the studio found
-errors (nothing is published then), `2` wrong usage (`--new` with
-`--project`, either of them on a pack).
+other commands never load the MCP SDK.
 
 ## `pwf login`
 
 ```text
-pwf login [--server <url>] [--studio <url>] [--studio-url <url>] [--no-browser]
+pwf login [--auth-url <url>] [--api-url <url>] [--no-browser]
 ```
 
 | Option | Meaning |
 |---|---|
-| `--server <url>` | The PhiWebs API. Default `https://api.phiwebs.com`, or `PWF_PHIWEBS_URL` when set (local and staging work). |
-| `--studio <url>` | The PhiWebs studio as a resource: the audience of its tokens, and its MCP endpoint `<url>/mcp`. Default: `PWF_PHIWEBS_STUDIO_URL` when set, else the one the API names in its metadata (`studio_resource`), else `https://mcp.phiwebs.com`. |
-| `--studio-url <url>` | The studio's web address: where `pwf publish` imports and publishes (`/s/…`), and the address to open. Default: `PWF_PHIWEBS_STUDIO_WEB` when set, else the one the API names (`studio_url`), else `https://studio.phiwebs.com` for PhiWebs' own resource, else the resource's address. |
+| `--auth-url <url>` | The PhiWebs auth service. Default `https://auth.phiwebs.com`, or `PWF_AUTH_URL` when set. |
+| `--api-url <url>` | The PhiWebs market API. Default `https://api.phiwebs.com`, or `PWF_API_URL` when set. |
 | `--no-browser` | Print the sign-in address without opening a browser. |
 
-Signs in with OAuth 2.1 (authorization code and PKCE). `pwf` reads the
-server's metadata (`/.well-known/oauth-authorization-server`), registers
-itself as a new client at every login (dynamic client registration, for
-the loopback port it listens on this time), opens the sign-in page in your browser (the address is printed
-too), and receives the answer on `http://127.0.0.1:<port>/callback`.
+Signs in to the PhiWebs platform with OpenID Connect: `pwf` discovers the auth
+service's endpoints, then runs the authorization code flow with PKCE (S256) as
+the client `pwf-cli`, with a `state` it checks, and receives the answer on
+`http://127.0.0.1:<port>/callback` (a random free port). The tokens are for
+the market, the resource `urn:phiwebs:market`. It asks for `openid`, `email`,
+`packs:read`, `licences:read` and `downloads:read` (and `offline_access`,
+where the server offers it).
 
-A session already saved for the server is ended first, as `pwf logout` ends
-it: its refresh token is revoked and the saved tokens are deleted, so signing
-in again never leaves an earlier "PWFabric CLI" connected app behind. A
-revocation that fails does not stop the new login; `pwf` says so in one line.
-
-One sign-in is for two resources (RFC 8707 `resource`): the API and the
-studio. The code is redeemed for an API token; the same grant is then
-refreshed for a studio token; one refresh token serves both, and each token
-is refreshed for its own resource when it expires. It asks for `openid`,
-`email` and `world:read` (who you are and which workspace),
-`marketplace:read` (the marketplace tools of `pwf mcp`),
-`marketplace:publish` (publishing a pack), and `studio:read`,
-`studio:build` and `studio:publish` (`pwf publish` and the PhiWebs tools of
-`pwf mcp`). A session made by an earlier `pwf` has no studio token: run
-`pwf login` again and it is added. A refresh the server refuses with
-`invalid_client` (its registration of `pwf` is gone) ends the session:
-`pwf login` again.
+A session already saved is ended first, as `pwf logout` ends it: its tokens
+are revoked and deleted, so signing in again never leaves an earlier session
+behind. `pwf login` refuses a token that is not for the market (for example the
+read-only token of the account panel) with `TOKEN_AUDIENCE` and saves nothing.
+The access token is refreshed when it expires, and the session is bound to
+its market API (`API_MISMATCH` otherwise: sign in with `--api-url`).
 
 The tokens are saved in your config folder — `%APPDATA%\pwfabric` on
 Windows, `$XDG_CONFIG_HOME/pwfabric` or `~/.config/pwfabric` elsewhere — in a
-file only you can read, and refreshed when they expire. The server must be
-https; plain http is accepted only on `localhost`.
+file only you can read. The auth service and the API must be https; plain
+http is accepted only on a loopback host.
+
+A session made by an earlier `pwf` is not read: run `pwf login` again.
 
 ## `pwf logout`
 
 ```text
-pwf logout [--server <url>]
+pwf logout [--auth-url <url>]
 ```
 
-Revokes the session when the server offers revocation, then deletes the saved
-tokens. When the server has no revocation endpoint, the grant stays valid
-until it expires; end it at once by removing the "PWFabric CLI" connected app
-in your PhiWebs account.
+Revokes the refresh and access tokens at the auth service, then deletes the
+saved session.
 
 ## `pwf whoami`
 
 ```text
-pwf whoami [--server <url>]
+pwf whoami [--auth-url <url>]
 ```
 
-Asks the server which account and workspace the saved session belongs to,
-and names the studio the session is signed in to. Prints "Not signed in" and
-exits `1` when there is no session.
+Shows the e-mail and the organisation of the saved session, read from its
+tokens (refreshed first when they have expired). Exits `1` when there is no
+session.
+
+## `pwf outdated`
+
+```text
+pwf outdated [--dir <app>] [--json] [--auth-url <url>] [--api-url <url>]
+```
+
+Needs [`pwf login`](#pwf-login). For each pinned pack whose id is
+`@pwpack/<name>` or `@pwpack/<handle>/<name>`, asks the market for its
+versions and prints the pinned version, the newest version, and the newest
+version your organisation's licence covers. A pack the market does not know (a
+local one) is said so. `--dir` is the app folder (default: the current folder);
+`--json` prints the rows as data.
+
+## `pwf update`
+
+```text
+pwf update [<pack id>] [--check] [--dir <app>] [--json] [--auth-url <url>] [--api-url <url>]
+```
+
+Needs [`pwf login`](#pwf-login). Moves each pinned market pack that is behind
+to the newest licensed version this engine can run: it walks down the licensed
+versions when the newest does not admit this engine, and says why when none
+does. The build is downloaded and checked against its sha256, then passed
+through the checks of [`pwf upgrade`](#pwf-upgrade) (whether its
+`engines.pwfabric` admits this engine, whether its major changed, the blocks
+and props it no longer has and the receipts that still use them, its
+CHANGELOG). A build that runs on this engine is re-pinned as `pwf add`
+installs it; one that does not is reported and the pin stays. `<pack id>`
+updates only that pack; `--check` reports and pins nothing.
+
+## `pwf licence verify`
+
+```text
+pwf licence verify <file> [--key <pem file>] [--api-url <url>]
+```
+
+Checks the Ed25519 signature of a `phiwebs-licence/1` file (from your PhiWebs
+account) and shows its organisation and grants: each pack, and the date until
+which its versions are covered. Without `--key` the market's public key is
+fetched once from `<api>/.well-known/licence-public-key` and kept in your
+config folder, so later checks are offline; with `--key <pem file>` (the
+market's public key, SPKI PEM) it needs no network at all. Exits `1` when the
+signature does not match.
 
 ## After the app exists (3.5)
 
@@ -949,9 +892,9 @@ pwf upgrade [--check] [--from <.pwpack|folder>]... [--to <pack id>@<version>] [-
   --check        report only; change nothing
   --dir <path>   the app folder (default: the current folder)
 
-pwf keeps no registry of pack versions, so the newer builds are the ones
---from names; a pack of your PhiWebs workspace is moved to the version
-installed there with `pwf add <pack id>`. For each pinned pack with a newer
+pwf looks at no registry, so the newer builds are the ones --from names.
+Packs of the PhiWebs market are checked with `pwf outdated` and moved (with
+these same checks) by `pwf update`. For each pinned pack with a newer
 build: whether its engines.pwfabric admits this engine, whether its major
 changed, the blocks, props (definition.props) and patterns the pinned build
 has and the newer one does not, with the receipts that still use them (e.g.
@@ -1087,4 +1030,4 @@ scheme: <page>@<width>[-<theme>].png. Needs Playwright beside the app or pwf
 Source: `packages/cli/src/commands/*.ts` (each command's
 `usage`), `packages/cli/src/args.ts` (option parsing),
 `packages/cli/src/mcp/` (the MCP server), `packages/cli/src/phiwebs/`
-(signing in, the studio and the marketplace).
+(signing in and the market).

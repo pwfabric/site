@@ -16,7 +16,7 @@ There are **two doors**, and the app's declaration picks one:
 | Topology | Who runs the login | What the runner does | Token |
 |---|---|---|---|
 | `external` | an OIDC issuer the app names | full-page PKCE redirect to the issuer | the issuer's JWT |
-| `app` | a session server at the app's own API base | posts email + password to that base, or sends the visitor to the app origin's `/_auth/start/<method>` for a provider | an opaque session token the session server minted |
+| `app` | a session server at the app's own API base | posts email + password to that base, or sends the visitor to the app origin's `/_auth/start/<id>` for a declared provider | an opaque session token the session server minted |
 
 Source: `packages/contracts/src/fabric/project-identity.ts`,
 `packages/runner/src/app-session.ts` (module note).
@@ -26,10 +26,10 @@ Source: `packages/contracts/src/fabric/project-identity.ts`,
 A visitor of an app is an **app principal**, which a session server stores per
 app and keys by `(app, issuer, subject)`. It is not an account of the host
 that serves the app: a principal belongs to one app, and signing into one app
-signs you into nothing else, even with the same GitHub account. A server that
+signs you into nothing else, even with the same account at a third-party provider. A server that
 also has its own users should resolve visitors separately, so that an app
 token can never be read as any other kind of session. A password visitor and a
-Google visitor with the same email are different principals, because `issuer`
+provider visitor with the same email are different principals, because `issuer`
 differs.
 
 ## What the app declares
@@ -42,13 +42,57 @@ sign-in definition (`app/definitions/auth.json`):
 ```
 
 `required` is the gate switch; `topology` is `app` (default) or `external`;
-`methods` (app only) is drawn from the closed set
-`password | google | github`. A sign-in at any other identity provider is an
-`external` app: it names that provider as its OIDC issuer. The contract refuses
+`methods` (app only) is `password` and nothing else. A sign-in at a third-party
+provider is a **provider** (below), not a method; an app whose only door is a
+directory or identity service is an `external` app that names it as its OIDC
+issuer. The contract refuses
 contradiction (an issuer with `app`, or `methods` with `external`) but allows
-`required: true` with no methods. Such an app ships no `auth.json`; the
+`required: true` with no methods and no providers. Such an app ships no `auth.json`; the
 runner still gates it and shows the wall with a disabled sign-in button and
 "This app requires sign-in, but no identity provider is configured."
+
+### Providers
+
+`app/definitions/auth.json` `providers` declares each third-party sign-in. The
+engine names no provider; the author states the provider's own addresses and
+client (4.0 had `google` and `github` as built-in methods; 4.1 removed them,
+see [Upgrading to 4](/upgrading-to-4#40-to-41)).
+
+```json
+{ "topology": "app", "methods": ["password"],
+  "providers": [
+    { "id": "google", "label": "Google", "kind": "oidc", "issuer": "https://id.example",
+      "clientId": "<client id>", "scopes": ["openid", "email", "profile"], "clientType": "confidential" },
+    { "id": "github", "label": "GitHub", "kind": "oauth2", "clientType": "confidential",
+      "clientId": "<client id>",
+      "authorizeUrl": "https://id.example/authorize", "tokenUrl": "https://id.example/token",
+      "userinfoUrl": "https://id.example/user",
+      "scopes": ["read:user", "user:email"], "scopeSeparator": ",", "pkce": false,
+      "profile": { "subject": "id", "email": "email", "name": "login" },
+      "emailLookup": { "url": "https://id.example/user/emails", "list": "", "address": "email",
+                       "primary": "primary", "verified": "verified" } }
+  ] }
+```
+
+| Member | Meaning |
+|---|---|
+| `id` | The button's `method`: lower-case letters, digits and `-`, not `password`, unique. |
+| `label`, `labelKey` | The button's text; `labelKey` is the app's own message id and wins. |
+| `kind` | `oidc` (an `issuer`; its endpoints are discovered at `{issuer}/.well-known/openid-configuration` unless `authorizeUrl`, `tokenUrl` and `userinfoUrl` are stated) or `oauth2` (`authorizeUrl`, `tokenUrl` and `userinfoUrl` required, no issuer). |
+| `clientId`, `clientType` | The registered client; `public` (the default; the code is redeemed with PKCE) or `confidential` (the host holds a secret). |
+| `scopes`, `scopeSeparator` | What to ask for, joined by `" "` (default) or `","`. |
+| `pkce` | Default `true`; `false` is refused for a public client. |
+| `authorizeParams` | Extra authorize parameters; the flow's own (`state`, `scope`, `redirect_uri`, …) are refused. |
+| `clientAuth` | `body` (default) or `basic`: how a confidential client presents its secret. |
+| `refresh` | Default `true`: keep a refresh token the provider issues. |
+| `profile` | Paths into the profile response for `subject`, `email` and `name` (defaults `sub`, `email`, `name`); dotted or indexed (`data.id`, `emails[0].value`). |
+| `emailLookup` | `oauth2` only: a second request for the e-mail when the profile has none; takes the primary verified entry of the list. |
+
+There is **no secret field**: a confidential client's secret is stored on the
+host, never in the file, and the strict schema refuses one. Every address that
+receives a code, a token or a credential must be `https` (`http` only on
+`localhost`, `127.0.0.1`, `[::1]` or `*.localhost`); `pwf validate` reports
+`INSECURE_TOKEN_URL` and `PROVIDER_INVALID`.
 
 **`pwpack/auth.json`**, one of three shapes:
 
@@ -62,12 +106,12 @@ runner still gates it and shows the wall with a disabled sign-in button and
 // app door with a password, optionally with provider buttons
 { "provider": "password", "loginUrl": "<base>/login", "registerUrl": "<base>/register",
   "logoutUrl": "<base>/logout", "sessionUrl": "<base>/session",
-  "providers": [{ "method": "google" }],
+  "providers": [{ "method": "google", "label": "Google" }],
   "startUrl": "/_auth/start", "gatewaySessionUrl": "/_auth/session",
   "gatewayLogoutUrl": "/_auth/logout", "methods": ["password","google"] }
 // app door with provider buttons only — the gateway on the app's origin,
 // so `apiBase` names where the records live
-{ "provider": "platform", "providers": [{ "method": "github" }],
+{ "provider": "platform", "providers": [{ "method": "github", "label": "GitHub" }],
   "startUrl": "/_auth/start", "gatewaySessionUrl": "/_auth/session",
   "gatewayLogoutUrl": "/_auth/logout", "methods": ["github"],
   "apiBase": "<base>" }
@@ -246,8 +290,9 @@ password  gate form ── POST loginUrl {email,password} ──► server: veri
           GET pwpack/surfaces/<page>.receipt.json   (x-app-session)
           entity reads → Authorization: Bearer → <base>/records/<type>
 
-provider  click → location.assign('/_auth/start/<method>?returnTo=<path>')   ──► app origin
-          the app origin runs the provider flow with the session server
+provider  click → location.assign('/_auth/start/<id>?returnTo=<path>')   ──► app origin
+          the app origin runs the provider flow with the session server:
+          state + PKCE, the code redeemed by the host only, userinfo, e-mail lookup
           ◄── 302 <returnTo>   session in an HttpOnly cookie on the app origin
               (failure: 302 <returnTo>?auth_error=<code>)
           boot: auth_error read and removed before routing, shown on the wall
@@ -257,12 +302,18 @@ provider  click → location.assign('/_auth/start/<method>?returnTo=<path>')   �
                     anything else (401, an index page, a network error) = no session
 ```
 
-The browser holds no provider client id, verifier or code. `returnTo` must be
+The browser holds no provider client id, verifier or code: the host redeems
+the code, whether the client is public or confidential, and the browser never
+spends one. A failed round trip returns with `?auth_error=<code>`, one of
+`access_denied` (a declined consent), `invalid_request`, `invalid_state`,
+`expired`, `email_missing` (the provider gave no verified e-mail),
+`provider_error` or `server_error`; the app words it as `auth.error.<code>`.
+`returnTo` must be
 a path on the app's own origin; anything not starting with `/`, or starting
 with `//` or `/\`, is replaced by `/`. The app origin answers
 `/_auth/session` only to requests carrying `x-pwapp-request: 1`, so another
 site cannot read a session out. Which providers reach `auth.json` is decided
-when the app is built: declared methods filtered by what the host has provider
+when the app is built: declared providers filtered by what the host has
 credentials for. See session-protocol §4.2.
 
 Source: `packages/runner/src/app-session.ts`, `…/helpers.ts` (`fetchJson`),
@@ -285,7 +336,10 @@ mounts. Every word the gate and the session pill draw is the app's own:
 `app/plan.json` `messages` (`gate.*`, `pill.*`, `session.*`, `auth.error.*` …).
 The engine has no fallback words: a missing id is drawn empty.
 
-The gate protects the *view*. A host MAY also refuse
+The gate protects the *view*. A runner never sends a token to a non-loopback
+`http:` address: the sign-in endpoints, the declared API bases and the library
+address of an edited app file are all `https` (`localhost`, `127.0.0.1`,
+`[::1]` and `*.localhost` stay allowed for development). A host MAY also refuse
 `pwpack/surfaces/*.receipt.json` without a session that `GET …/session`
 confirms (cache positive answers briefly, negative ones never). On a plain
 static host there is no such gateway: receipts are plain files, and the only

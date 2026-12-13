@@ -73,7 +73,7 @@
       "key": "cli",
       "name": "CLI",
       "isEntry": false,
-      "purpose": "Every pwf command and option — create, dev, build, validate, pack, add, run, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and publishing on PhiWebs.",
+      "purpose": "Every pwf command and option — create, dev, build, validate, pack, add, run, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its packs.",
       "keyContent": [
         "body"
       ],
@@ -211,9 +211,9 @@
     },
     {
       "key": "upgrading-to-4",
-      "name": "Upgrading to 4.0",
+      "name": "Upgrading to 4",
       "isEntry": false,
-      "purpose": "What changes for an app, a block and a host moving to PWFabric 4.0 — the sign-in methods, the declared door scope, per-resource tokens, the removed Graph resolver and what is new.",
+      "purpose": "What changes for an app, a block and a host moving to PWFabric 4.0 and then 4.1 — the sign-in methods and providers, the declared door scope, per-resource tokens, the removed Graph resolver, the edit allowlist and what is new.",
       "keyContent": [
         "body"
       ],

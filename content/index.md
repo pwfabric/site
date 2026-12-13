@@ -25,9 +25,8 @@ pwf dev      # serves the app and reloads on every change
 pwf build    # writes the static app to .pwf/out/
 ```
 
-`pwf` is the PWFabric command line: `npm install -g @pwfabric/cli`. From
-3.15.0 on, the `@pwfabric/*` packages are published on GitHub Packages, which
-needs a token with `read:packages` to install them; the
+`pwf` is the PWFabric command line: `npm install -g @pwfabric/cli`. The
+`@pwfabric/*` packages are on the npm public registry and need no token; the
 [quick start](/quickstart) shows the setup and where the foundation pack
 comes from. Coming from 2.x?
 See [Upgrading to 3.0](/upgrading-to-3).

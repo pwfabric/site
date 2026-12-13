@@ -198,7 +198,7 @@ Source: `packages/contracts/src/fabric/atom.ts` (`ATOM_KINDS`, `classifyAtom`),
   `authorizeUrl`, `tokenUrl`); `password` for an app door that takes a
   password (`loginUrl`, `registerUrl`, `logoutUrl`, `sessionUrl`, plus any
   provider buttons); or `platform` for an app door with provider buttons only.
-  Provider buttons are `providers: [{ method }]` with the app origin's
+  Provider buttons are `providers: [{ method, label?, labelKey? }]` (the declared provider id and its words) with the app origin's
   `startUrl`, `gatewaySessionUrl` and `gatewayLogoutUrl`; `methods` copies the
   declaration. A `required` app with no way in ships no `auth.json`. See
   [Visitor sign-in](/self-host/session).

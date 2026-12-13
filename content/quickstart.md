@@ -15,23 +15,18 @@ Three things bring people here. Pick the one that is yours.
 | nothing yet, and want an app of your own | [C — build a PWFabric app from scratch](#track-c--build-a-pwfabric-app-from-scratch) |
 
 Tracks A and C use `pwf`, the PWFabric command line. It needs Node 22.
-From 3.15.0 on, the `@pwfabric/*` packages are published on GitHub Packages,
-which asks for a token even for public packages: create a GitHub personal
-access token (classic) with the `read:packages` scope, put it in the
-environment variable `NODE_AUTH_TOKEN`, and add two lines to your `~/.npmrc`:
-
-```ini
-@pwfabric:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-```
+The `@pwfabric/*` packages are on the npm public registry: installing them
+needs no token and no `.npmrc` setting.
 
 ```bash
 npm install -g @pwfabric/cli   # puts `pwf` on your PATH
 pwf --version
 ```
 
-The packages are at `4.0.0` (the npm public registry has the versions up to
-3.14.3). They are ES modules only: a project that imports them sets
+The packages are at `4.1.0`. (Versions 3.15.0 and 4.0.0 were published on
+GitHub Packages only; if you installed one of them from there, remove the two
+`@pwfabric:registry` lines from your `~/.npmrc`: npm serves 4.1.0 itself.)
+They are ES modules only: a project that imports them sets
 `"type": "module"` in its `package.json`. Every command lists its options with
 `pwf <command> --help`; all of them are on the [CLI](/cli) page. (To work on
 PWFabric itself, clone [pwfabric/pwfabric](https://github.com/pwfabric/pwfabric),
@@ -143,9 +138,8 @@ pnpm add @pwfabric/authoring @pwfabric/runtime @pwfabric/contracts react react-d
 pnpm add -D typescript @types/react tsx
 ```
 
-The `@pwfabric/*` packages come from GitHub Packages through the `.npmrc`
-lines at the top of this page (in a project's own `.npmrc`, keep the token in
-the environment variable, not in the file).
+The `@pwfabric/*` packages come from the npm public registry; there is
+nothing to set up.
 
 A block needs no validation library: its props are declared as data.
 `typescript` and `@types/react` type-check the block; `tsx` runs the

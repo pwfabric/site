@@ -1,16 +1,21 @@
 ---
-title: Upgrading to 4.0
-description: What changes for an app, a block and a host moving to PWFabric 4.0 — the sign-in methods, the declared door scope, per-resource tokens, the removed Graph resolver and what is new.
+title: Upgrading to 4
+description: What changes for an app, a block and a host moving to PWFabric 4.0 and then 4.1 — the sign-in methods and providers, the declared door scope, per-resource tokens, the removed Graph resolver, the edit allowlist and what is new.
 updated: 2026-12-13
 ---
 
-# Upgrading to 4.0
+# Upgrading to 4
+
+This page covers 4.0 and, at the end, the short step from 4.0 to 4.1
+([4.0 to 4.1](#40-to-41)). Coming from 3.x straight to 4.1: read both, and
+note that 4.1 removes the `google` and `github` methods that 4.0 still kept.
 
 4.0 makes sign-in say what it is. The engine no longer names one vendor's
 account or one vendor's API; an outside identity provider is an OIDC issuer the
-app declares, and an outside API is a connection that declares its engine. An
-app that signs in with `password`, `google` or `github`, and reads only its own
-records, needs no change. The rest of this page is what does.
+app declares, and an outside API is a connection that declares its engine. In
+4.0 an app that signs in with `password`, `google` or `github`, and reads only
+its own records, needs no change (4.1 changes `google` and `github`: see the
+end of the page). The rest of this section is what 4.0 changes.
 
 Packs must accept engine 4.x: a pack's `engines` range is checked against the
 engine, so move to the pack releases that declare it, and an app's own
@@ -98,3 +103,62 @@ Nothing here needs a change.
   in) and `REGISTRATION_UNSTATED` (a password door that does not say who may
   register). `pwf check --hydration` reports an app that requires sign-in as
   skipped, not as a pass.
+
+## 4.0 to 4.1
+
+4.1.0 is on the npm public registry again (3.15.0 and 4.0.0 were on GitHub
+Packages only), so installing needs no token: remove the two
+`@pwfabric:registry` and `_authToken` lines you added to `.npmrc` for 4.0. The
+engine is `4.1.0`; packs that accept 4.x keep working. What changes:
+
+**Sign-in providers.** `auth.json` `methods` is `password` only. `google` and
+`github` are no longer methods, and `ProjectIdentity.connections` is gone; the
+engine names no provider. A third-party sign-in is a **provider** in
+`providers`, with its own addresses. Replace `"methods": ["password", "google"]`
+with `"methods": ["password"]` and declare it (the address and client id come
+from the provider's own registration; `https://id.example` stands for it):
+
+```json
+"providers": [
+  { "id": "google", "label": "Google", "kind": "oidc", "issuer": "https://id.example",
+    "clientId": "<client id>", "scopes": ["openid", "email", "profile"], "clientType": "confidential" }
+]
+```
+
+`clientType: "confidential"` when the registration has a secret (it is stored
+on the host, never in the file); `"public"` (the default) when it has none, and
+the code is redeemed with PKCE. `connections.google.clientId` is `clientId`.
+Plain OAuth 2.0 (GitHub is one) takes `kind: "oauth2"` with `authorizeUrl`,
+`tokenUrl`, `userinfoUrl`, `pkce: false`, a `profile` mapping and an
+`emailLookup`; the full shapes are on [Visitor sign-in](/self-host/session).
+The sign-in gate no longer words a provider button itself: the button's text is
+the app's own message (`labelKey`) or the provider's `label`, so
+`gate.provider.google` and `gate.provider.github` are removed, and an app with
+a provider adds the message `auth.error.email_missing`.
+
+**Security.** These are refused where 4.0 let them through:
+
+- An edit policy may only name `appearance.json`, `navigation.json`,
+  `layout.receipt.json`, `surfaces/**/*.receipt.json` and `messages/*.json`;
+  `auth.json`, `connections.json`, engine declarations and the policy itself
+  are never editable, and more path segments are locked. A policy that listed
+  one of those is refused: move the setting out of the library.
+- No token, code or client credential goes over plain http, except to
+  `localhost`, `127.0.0.1`, `[::1]` or `*.localhost` (`INSECURE_TOKEN_URL` in
+  `pwf validate`). An `auth.json` issuer, endpoint or `apiBase` that is
+  `http://` on another host must become `https://`.
+- Under `minGroup` above 1 the plain total of an `aggregate` answer is withheld
+  while a small group exists; show the grouped answer's own total.
+- A declared engine's `search.path`, `enrich.path`, `enrich.batch.path`,
+  `media.derived[].path` or an address in a `search` body may not begin with a
+  placeholder (`{x}`): start it with a fixed path or an `https://` address. A
+  value bound into an address must be one safe path segment.
+
+**The command line.** `pwf login`, `pwf whoami` and `pwf logout` sign in to the
+new PhiWebs platform (the market) instead of the studio: sign in again, an
+earlier session is not read. `pwf add @pwpack/<name>` and `pwf create
+--foundation @pwpack/foundation` take a pack from the market with your
+organisation's licence. New: `pwf outdated`, `pwf update` and `pwf licence
+verify`. Removed: `pwf publish`, `pwf publish --status`, the studio tools and
+`phiwebs_sign_in` of `pwf mcp`, and the options `--local-only`, `--server`,
+`--studio` and `--studio-url`. See the [CLI](/cli) page.
