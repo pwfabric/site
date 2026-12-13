@@ -24,9 +24,8 @@ a surface is plain JSON — but none is part of the engine.
 
 ### How do I get started?
 
-Install the command line with `npm install -g @pwfabric/cli` — from 3.15.0
-on it comes from GitHub Packages, which needs a token with `read:packages`
-(the [Quickstart](/quickstart) shows the two `.npmrc` lines) — and follow
+Install the command line with `npm install -g @pwfabric/cli` (it comes from
+the npm public registry and needs no token) and follow
 the [Quickstart](/quickstart): it runs a built app, writes a first block or
 creates an app from scratch. The packages are ES modules only.
 

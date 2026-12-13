@@ -27,7 +27,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,13 +57,8 @@ jobs:
           fi
           node scripts/packs.mjs fetch "$RUNNER_TEMP/packs"
 
-      # @pwfabric/* comes from GitHub Packages (.npmrc), which asks for a token
-      # even for public packages. The workflow's own GITHUB_TOKEN reads them
-      # (packages: read), once each package grants this repository read access.
-      # Only this step holds it.
-      - name: Install dependencies (GitHub Packages, workflow token)
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # @pwfabric/* comes from the npm public registry: no token.
+      - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Install the pinned packs from the fetched archives (no token)
