@@ -1,7 +1,7 @@
 ---
 title: CLI
 description: Every pwf command and option — create, dev, build, validate, pack, add, run, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its packs.
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # The `pwf` command line
@@ -16,10 +16,11 @@ which of them are behind (`pwf outdated`) and move them (`pwf update`), and
 `pwf licence verify` checks a licence file offline. Every other command works
 without an account and without a network.
 
-Install it with Node 22. The `@pwfabric/*` packages are on the npm public
-registry, so installing needs no token and no `.npmrc` setting. (Versions
-3.15.0 and 4.0.0 were published on GitHub Packages only; 4.1.0 is on npm
-again.)
+Install it with Node 22. A stable release of the `@pwfabric/*` packages is on
+the npm public registry, so installing needs no token and no `.npmrc` setting.
+A prerelease (a version with `-next.`, for example `4.4.0-next.2`) is
+published on GitHub Packages only and never on npm. (Versions 3.15.0 and 4.0.0
+were published on GitHub Packages only; 4.1.0 and later are on npm.)
 
 Then `npm install -g @pwfabric/cli`, or run it once with
 `npx -p @pwfabric/cli pwf <command>`. `pwf --version` prints the
@@ -153,7 +154,7 @@ pwf dev [dir] [--port <n>] [--host <name>] [--router <hash|path|auto>] [--base <
 |---|---|
 | `dir` | The app folder. Default: the current folder. |
 | `--port <n>` | Port to listen on, `0`–`65535`. Default `4600`; `0` picks any free port. |
-| `--host <name>` | Interface name or address to bind. Default `127.0.0.1`. |
+| `--host <name>` | Interface name or address to bind. Default `127.0.0.1`. The dev server answers 403 to a request whose `Host` header is not `localhost`, `127.0.0.1`, `[::1]` or this name (on `0.0.0.0` an IP address is accepted too). |
 | `--router <mode>` | How the app routes, as [`pwf build --router`](#pwf-build). Default `hash`. |
 | `--base <path>` | The path the app is served under, for `path` and `auto`, as `pwf build --base`. The app is served at that path (`/docs` is sent on to `/docs/`). Default `/`. |
 | `--local-host` | Mount the local host for sign-in and data even when the app declares neither. |
@@ -188,7 +189,7 @@ issuer's door token when its RS256 signature (the issuer's published keys),
 issuer, audience (as written or without its URI scheme), expiry and scopes
 check out. `issuer.subjectClaim` (default `sub`) and `issuer.emailClaim`
 (default `email`, believed only with `email_verified`) name the claims that
-hold the caller's id and e-mail. The stand-in issuer redeems a door token only
+hold the caller's id and e-mail. The keys come from the `jwks_uri` of the issuer's discovery document, on the issuer's own origin; an issuer whose keys are on another origin (Google) states them as `issuer.jwksUri` in `auth.json`. The stand-in issuer redeems a door token only
 for the `doorScope` the app declares, so an app with an `audience` states
 `doorScope` beside it.
 

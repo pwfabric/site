@@ -1,7 +1,7 @@
 ---
 title: PWFabric
 description: The engine that renders an app — blocks, bindings, capabilities, appearance. Public source, an open-source interface, and yours to run.
-updated: 2026-12-09
+updated: 2026-12-14
 ---
 
 # PWFabric
@@ -26,7 +26,7 @@ pwf build    # writes the static app to .pwf/out/
 ```
 
 `pwf` is the PWFabric command line: `npm install -g @pwfabric/cli`. The
-`@pwfabric/*` packages are on the npm public registry and need no token; the
+`@pwfabric/*` packages are released on the npm public registry and need no token; the
 [quick start](/quickstart) shows the setup and where the foundation pack
 comes from. Coming from 2.x?
 See [Upgrading to 3.0](/upgrading-to-3).
@@ -36,14 +36,21 @@ See [Upgrading to 3.0](/upgrading-to-3).
 | Package | What it is | Licence |
 |---|---|---|
 | `@pwfabric/contracts` | The types and schemas everything agrees on | Apache-2.0 |
-| `@pwfabric/authoring` | `defineBlock`, `defineFactory` — write your own blocks | Apache-2.0 |
 | `@pwfabric/pack` | Reads, validates, hashes and writes pwpacks | Apache-2.0 |
 | `@pwfabric/cli` | `pwf` — create, validate, pack, build and run apps | Apache-2.0 |
 | `@pwfabric/core` | Primitives the rest is built from | BSL 1.1 |
 | `@pwfabric/runtime` | The renderer | BSL 1.1 |
-| `@pwfabric/runner` | Runs a `pwapp` — routing, navigation, sign-in | BSL 1.1 |
-| `@pwfabric/embed` | Puts one surface inside a page you already have | BSL 1.1 |
+| `@pwfabric/runner` | Runs a `pwapp` — routing, navigation, sign-in; `@pwfabric/runner/embed` puts one surface inside a page you already have | BSL 1.1 |
 | `@pwfabric/compiler` | Compiles block and capability source into the modules the runtime loads | BSL 1.1 |
+
+Seven packages carry the engine: `contracts`, `core`, `runtime`, `runner`,
+`compiler` and `pack` release together under one version, and `cli` has a
+version line of its own. Two older packages are on their way out and go in 5.0:
+`@pwfabric/embed` is a deprecated shim, its code is `@pwfabric/runner/embed`
+(and `embed.js`, `static.js` live in the runner); `@pwfabric/authoring`
+(`defineBlock`, `defineFactory`) is frozen (last published 4.3.0) and a
+block still declares its props in `manifest.json`. See
+[Upgrading to 4](/upgrading-to-4#41-to-44).
 
 Source: [github.com/pwfabric/pwfabric](https://github.com/pwfabric/pwfabric).
 
