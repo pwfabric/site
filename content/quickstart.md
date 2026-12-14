@@ -141,8 +141,8 @@ pnpm add -D typescript @types/react tsx
 ```
 
 The `@pwfabric/*` packages come from the npm public registry; there is
-nothing to set up. `@pwfabric/authoring` is frozen at `4.3.1`, its last
-release: it keeps working and the renderer still resolves it, and it is removed
+nothing to set up. `@pwfabric/authoring` is frozen, last published as `4.3.0`:
+it keeps working and the renderer still resolves it, and it is removed
 in 5.0.
 
 A block needs no validation library: its props are declared as data.

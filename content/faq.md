@@ -61,7 +61,7 @@ that implements the protocols will do.
 ### Can I create custom blocks?
 
 Yes. Custom blocks are written with `defineBlock()` from
-`@pwfabric/authoring` (frozen at 4.3.1, removed in 5.0): a stable type, the props it takes (declared once, as
+`@pwfabric/authoring` (frozen, last published 4.3.0; removed in 5.0): a stable type, the props it takes (declared once, as
 data, in its manifest), a TypeScript props interface and a React component. See
 [`defineBlock()`](/authoring/define-block).
 

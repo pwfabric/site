@@ -17,7 +17,7 @@ it and a package's `LICENSE` file differ, the `LICENSE` governs.
 ## Apache License 2.0
 
 - `@pwfabric/contracts`
-- `@pwfabric/authoring` (frozen at 4.3.1)
+- `@pwfabric/authoring` (frozen, last published 4.3.0)
 - `@pwfabric/pack`
 - `@pwfabric/cli`
 

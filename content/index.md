@@ -48,7 +48,7 @@ Seven packages carry the engine: `contracts`, `core`, `runtime`, `runner`,
 version line of its own. Two older packages are on their way out and go in 5.0:
 `@pwfabric/embed` is a deprecated shim, its code is `@pwfabric/runner/embed`
 (and `embed.js`, `static.js` live in the runner); `@pwfabric/authoring`
-(`defineBlock`, `defineFactory`) is frozen at 4.3.1, its last release, and a
+(`defineBlock`, `defineFactory`) is frozen (last published 4.3.0) and a
 block still declares its props in `manifest.json`. See
 [Upgrading to 4](/upgrading-to-4#41-to-44).
 

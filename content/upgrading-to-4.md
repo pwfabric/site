@@ -194,7 +194,7 @@ that declares `"runtime": "4.3"` or lower still runs.
 
 `@pwfabric/embed` stays as a deprecated shim until 5.0 (the old specifiers keep
 working). `react` and `react-dom` are optional peers of the runner: only
-`@pwfabric/runner/embed` needs them. `@pwfabric/authoring` is frozen at 4.3.1
+`@pwfabric/runner/embed` needs them. `@pwfabric/authoring` is frozen (last published 4.3.0)
 and removed in 5.0; a block that imports `defineBlock` from it still renders.
 The engine is seven packages released together (`contracts`, `core`,
 `runtime`, `runner`, `compiler`, `pack` and the `embed` shim); `@pwfabric/cli`
