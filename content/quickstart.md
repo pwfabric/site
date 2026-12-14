@@ -1,7 +1,7 @@
 ---
 title: Quick start
 description: Three short tracks — run an exported app with pwf run, write a first block with defineBlock(), or build a PWFabric app from scratch with the pwf command line.
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # Quick start
@@ -23,10 +23,12 @@ npm install -g @pwfabric/cli   # puts `pwf` on your PATH
 pwf --version
 ```
 
-The packages are at `4.1.0`. (Versions 3.15.0 and 4.0.0 were published on
-GitHub Packages only; if you installed one of them from there, remove the two
-`@pwfabric:registry` lines from your `~/.npmrc`: npm serves 4.1.0 itself.)
-They are ES modules only: a project that imports them sets
+The packages are at `4.4.0`. A stable release is published on npm only. A
+prerelease (`4.5.0-next.1`, a version with `-next.`) is published on GitHub
+Packages only, needs a token and is never `latest`: install one only when told
+to. (Versions 3.15.0 and 4.0.0 were published on GitHub Packages only; if you
+installed one of them from there, remove the two `@pwfabric:registry` lines
+from your `~/.npmrc`.) They are ES modules only: a project that imports them sets
 `"type": "module"` in its `package.json`. Every command lists its options with
 `pwf <command> --help`; all of them are on the [CLI](/cli) page. (To work on
 PWFabric itself, clone [pwfabric/pwfabric](https://github.com/pwfabric/pwfabric),
@@ -139,7 +141,9 @@ pnpm add -D typescript @types/react tsx
 ```
 
 The `@pwfabric/*` packages come from the npm public registry; there is
-nothing to set up.
+nothing to set up. `@pwfabric/authoring` is frozen at `4.3.1`, its last
+release: it keeps working and the renderer still resolves it, and it is removed
+in 5.0.
 
 A block needs no validation library: its props are declared as data.
 `typescript` and `@types/react` type-check the block; `tsx` runs the

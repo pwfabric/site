@@ -1,7 +1,7 @@
 ---
 title: Developer FAQ
 description: Frequently asked technical questions about PWFabric.
-updated: 2026-12-09
+updated: 2026-12-14
 ---
 
 # Developer FAQ
@@ -61,7 +61,7 @@ that implements the protocols will do.
 ### Can I create custom blocks?
 
 Yes. Custom blocks are written with `defineBlock()` from
-`@pwfabric/authoring`: a stable type, the props it takes (declared once, as
+`@pwfabric/authoring` (frozen at 4.3.1, removed in 5.0): a stable type, the props it takes (declared once, as
 data, in its manifest), a TypeScript props interface and a React component. See
 [`defineBlock()`](/authoring/define-block).
 
@@ -70,7 +70,7 @@ data, in its manifest), a TypeScript props interface and a React component. See
 Partly. The interface packages (`@pwfabric/contracts`,
 `@pwfabric/authoring`) and the tooling (`@pwfabric/pack`, `@pwfabric/cli`)
 are open source under Apache-2.0. The engine packages (`@pwfabric/core`,
-`@pwfabric/runtime`, `@pwfabric/runner`, `@pwfabric/embed`,
+`@pwfabric/runtime`, `@pwfabric/runner` (with `@pwfabric/runner/embed`),
 `@pwfabric/compiler`) are source-available under the Business Source License
 1.1, which is not an open-source licence. Anyone may read, change, build with
 and test the engine. From 3.15.0 on, production use is permitted to an

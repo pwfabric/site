@@ -371,7 +371,8 @@ Source: `packages/runner/src/sign-in-gate.ts`, `…/login-button.ts`,
 of the local stand-in, so the app's connections get a real token. The local
 host accepts that issuer's door token when its RS256 signature, issuer,
 audience, expiry and scopes check out. `issuer.subjectClaim` (default `sub`)
-and `issuer.emailClaim` (default `email`, believed only with `email_verified`)
+and `issuer.emailClaim` (default `email`, believed only with `email_verified`;
+see `trustEmail` under [Upgrading to 4](/upgrading-to-4#41-to-44))
 name the claims that hold the caller's id and e-mail.
 
 **App door**

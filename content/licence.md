@@ -1,7 +1,7 @@
 ---
 title: Licensing
 description: Apache-2.0 for the interface and tools, Business Source License 1.1 for the engine with a community grant for an individual's own non-commercial use, a proprietary licence for the first-party packs — what each permits, what stays under the old terms, and why the line falls there.
-updated: 2026-12-09
+updated: 2026-12-14
 ---
 
 # Licensing
@@ -17,7 +17,7 @@ it and a package's `LICENSE` file differ, the `LICENSE` governs.
 ## Apache License 2.0
 
 - `@pwfabric/contracts`
-- `@pwfabric/authoring`
+- `@pwfabric/authoring` (frozen at 4.3.1)
 - `@pwfabric/pack`
 - `@pwfabric/cli`
 
@@ -37,8 +37,8 @@ whether you may run that app in production.
 
 - `@pwfabric/core`
 - `@pwfabric/runtime`
-- `@pwfabric/runner`
-- `@pwfabric/embed`
+- `@pwfabric/runner` (it carries `@pwfabric/runner/embed`)
+- `@pwfabric/embed` (a deprecated shim of the runner's embed)
 - `@pwfabric/compiler`
 
 The engine is source-available, not open source. Anyone — a business
