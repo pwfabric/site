@@ -166,6 +166,17 @@ verify`. Removed: `pwf publish`, `pwf publish --status`, the studio tools and
 
 ## 4.1 to 4.4
 
+**Coming from 4.2 or 4.3.x.** 4.3.1 was never published: everything in it ships
+in 4.4.0, so 4.3.0 to 4.4.0 is one step. Install `@pwfabric/cli@4.4.0` (it
+depends on the core packages at `^4.4.0`) and the packages at 4.4.0. Then, in
+this order: move `import … from '@pwfabric/embed'` to `@pwfabric/runner/embed`;
+replace `engines.pwfabric` with `"runtime"` in each `pwpack.json`; if an
+`oidc` provider's e-mail is trusted without an `email_verified` claim, add
+`"trustEmail": true`; if a query supplies a connection-config path value, pass
+it raw (see **Path values** below); if `pwf dev --issuer declared` fails for an
+issuer whose keys are on another origin, declare `issuer.jwksUri`. Then run
+`pwf validate`.
+
 4.2 adds the `pw-locationchange` event and the `{entityType}` placeholder in
 upload paths; 4.3 and 4.4 are the steps below. Packs that accept 4.x keep
 working.
@@ -200,15 +211,31 @@ The engine is seven packages released together (`contracts`, `core`,
 `runtime`, `runner`, `compiler`, `pack` and the `embed` shim); `@pwfabric/cli`
 has its own version line and tag, and depends on the core with a caret range.
 
-**Releases.** A stable release is published on npm only. A prerelease
-(`X.Y.Z-next.N`) is published on GitHub Packages only, with a read token, and
-is never on npm and never `latest`. Production runs on stable versions.
+**Releases.** A stable release is published on npm only: first under the
+dist-tag `next`, verified from a clean machine, then promoted to `latest`. A
+prerelease (`X.Y.Z-next.N`) is published on GitHub Packages only, with a read
+token, and is never on npm and never `latest`. Production runs on stable
+versions. The core packages release together under `v<version>`; the CLI has
+its own tag (`cli@<version>`).
 
 **Sign-in: `trustEmail`.** An `oidc` provider's e-mail is now treated as not
 verified when the provider sends no `email_verified` claim (before, only an
 explicit `false` blanked it). A provider whose e-mail you trust without that
 claim says so with `"trustEmail": true` in its declaration (default `false`).
 `trustEmail` cannot be edited through a library edit policy.
+
+**Issuer keys on another origin (`jwksUri`).** `pwf dev --issuer declared`
+reads the issuer's keys from the `jwks_uri` of its discovery document, which
+must be on the issuer's own origin (https, or loopback); a redirect is not
+followed. An issuer whose keys live on another origin (Google: sign-in at
+`accounts.google.com`, keys at `www.googleapis.com`) names them in `auth.json`:
+
+```json
+{ "issuer": { "issuer": "https://accounts.google.com", "clientId": "…", "jwksUri": "https://www.googleapis.com/oauth2/v3/certs" } }
+```
+
+The declaration is then used as written and the discovery document is not
+asked. The default stays strict.
 
 **Security.** These are refused or checked where 4.1 let them through:
 
@@ -221,16 +248,25 @@ claim says so with `"trustEmail": true` in its declaration (default `false`).
   stylesheet (colours, lengths, shadows and font names are unchanged).
 - A library file larger than 1 MB is not read: the bundled copy is used.
 - A value that a data source's query supplies in place of connection config
-  (a path override such as `sitePath`) is split on `/` and every segment is
-  checked: an empty middle segment, `.`, `..`, a backslash, `?`, `#`, a control
-  character or a `%` sequence that decodes to one of these is refused and no
-  request is sent. An entity type, a record id or a file name that is `.`,
-  `..` or empty, or holds `/`, `\` or a control character, is refused the same
-  way.
+  (a path override such as `sitePath`) is checked and encoded by the engine,
+  one `/`-separated segment at a time. A value that is empty in the middle, is
+  `.` or `..`, or holds `\`, `?`, `#`, a control character or a `%` sequence
+  that decodes to one of these is refused and no request is sent. An entity
+  type, a record id or a file name that is `.`, `..` or empty, or holds `/`,
+  `\` or a control character, is refused the same way.
+- **Path values: pass raw values.** The engine encodes the value once, when it
+  is read from the query (`Sayfa 1` goes out as `Sayfa%201`, `A1:C5` as
+  `A1%3AC5`). A value a pack already encoded (`Sayfa%201`) is now encoded again
+  (`Sayfa%25201`): pass the raw text and drop the pack's own encoding. Values
+  you set in the connection config are unchanged, and so are query-string
+  parameters (filter, order, limit, `params`), which were always encoded.
 - A declared connector sends the visitor's token only to an address on its
   declared origin and under its declared base path; a `path` template may not
   begin with a placeholder.
 - `pwf dev` and `pwf run` answer 403 to a request whose `Host` is not
-  `localhost`, `127.0.0.1`, `[::1]` or the `--host` name, so a page on another
-  site cannot rebind its name to the local server.
+  `localhost`, `127.0.0.1`, `[::1]` or the `--host` name. If you reach the dev
+  server under another name, give it with `--host`.
+- A pagination `next` link is followed only when it is on the connector's
+  declared host and under its base path; otherwise it is not fetched and the
+  result reports `hasMore`.
 - A literal `navigate` target that starts `//host` or `/\host` is refused.

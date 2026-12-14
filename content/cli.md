@@ -189,7 +189,7 @@ issuer's door token when its RS256 signature (the issuer's published keys),
 issuer, audience (as written or without its URI scheme), expiry and scopes
 check out. `issuer.subjectClaim` (default `sub`) and `issuer.emailClaim`
 (default `email`, believed only with `email_verified`) name the claims that
-hold the caller's id and e-mail. The stand-in issuer redeems a door token only
+hold the caller's id and e-mail. The keys come from the `jwks_uri` of the issuer's discovery document, on the issuer's own origin; an issuer whose keys are on another origin (Google) states them as `issuer.jwksUri` in `auth.json`. The stand-in issuer redeems a door token only
 for the `doorScope` the app declares, so an app with an `audience` states
 `doorScope` beside it.
 
