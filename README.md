@@ -116,12 +116,12 @@ adds one, with no WebAssembly, no `eval` and no other origin:
 
 ## The navbar's logo
 
-The navbar shows the PhiWebs symbol (`site/media/phiwebs-symbol.svg`) beside
-"PWFabric engine". The navbar takes one logo, so the site's own block
+The navbar shows the PWFabric mark (`site/media/pwfabric-mark.svg`: the PhiWebs
+symbol with a W in the same blocks) beside "pwfabric". The navbar takes one logo, so the site's own block
 `navbar-style` (`site/atoms/blocks/site/navbar-style/`), placed once in the
 layout, adds what its props do not, as one stylesheet the engine hoists into
-the page's CSS: the symbol centred on the name's line, the kit's dark symbol
-(`phiwebs-symbol-dark.svg`) painted in the same box on a dark ground (the
+the page's CSS: the symbol centred on the name's line, the dark mark
+(`pwfabric-mark-dark.svg`) painted in the same box on a dark ground (the
 visitor's dark choice, or the system's unless the visitor chose light), and a
 search field wide enough for its placeholder. No script.
 
@@ -132,7 +132,8 @@ foundation pack the site is built from is not part of this repository and
 not under its licence.
 Manrope is under the SIL Open Font License 1.1
 (`site/media/fonts/manrope-LICENSE.txt`). The PhiWebs symbol
-(`site/media/phiwebs-symbol*.svg`) is not under the Apache License: it is
-PhiMajor Solutions' proprietary mark. "PWFabric", "PhiMajor" and their
+(`site/media/phiwebs-symbol*.svg`) and the PWFabric mark
+(`site/media/pwfabric-mark*.svg`) are not under the Apache License: they are
+PhiMajor Solutions' proprietary marks. "PWFabric", "PhiMajor" and their
 marks are trademarks of PhiMajor Solutions; see
 [Licensing](https://pwfabric.com/licence).

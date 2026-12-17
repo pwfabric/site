@@ -79,6 +79,20 @@
       "source": "generated",
       "createdAt": "2026-12-17T10:42:16.113Z",
       "license": "Apache-2.0"
+    },
+    {
+      "path": "media/pwfabric-mark.svg",
+      "hash": "sha256:b3228735d61516413a7c9dedaf9536c51cc53ee4cebcb36013fca5fd8be3efab",
+      "source": "generated",
+      "createdAt": "2026-12-17T11:59:41.783Z",
+      "license": "Proprietary — PhiMajor Solutions"
+    },
+    {
+      "path": "media/pwfabric-mark-dark.svg",
+      "hash": "sha256:edaedc828efb529465721fcc6dcae426a2106ad9e5d8057cd97b2d569d4efa44",
+      "source": "generated",
+      "createdAt": "2026-12-17T11:59:41.796Z",
+      "license": "Proprietary — PhiMajor Solutions"
     }
   ]
 }

@@ -12,7 +12,7 @@
         "overflowY": "auto"
       },
       "props": {
-        "logoSrc": "pwpack/media/phiwebs-symbol.svg",
+        "logoSrc": "pwpack/media/pwfabric-mark.svg",
         "logoText": "pwfabric",
         "logoHref": "/",
         "links": [
@@ -190,7 +190,7 @@
         "position": "absolute"
       },
       "props": {
-        "darkLogoSrc": "/pwpack/media/phiwebs-symbol-dark.svg",
+        "darkLogoSrc": "/pwpack/media/pwfabric-mark-dark.svg",
         "searchWidth": 240,
         "brandSize": 26,
         "searchCollapsed": true,
