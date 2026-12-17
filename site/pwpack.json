@@ -31,6 +31,7 @@
       "self-host/envelope",
       "self-host/data",
       "self-host/session",
+      "upgrading-to-5",
       "upgrading-to-4",
       "upgrading-to-3-5",
       "upgrading-to-3",

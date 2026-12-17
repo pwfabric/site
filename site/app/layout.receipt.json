@@ -86,6 +86,10 @@
                 "href": "/self-host"
               },
               {
+                "label": "Upgrading to 5",
+                "href": "/upgrading-to-5"
+              },
+              {
                 "label": "Upgrading to 4",
                 "href": "/upgrading-to-4"
               },
@@ -293,15 +297,15 @@
                             "href": "/authoring"
                           },
                           {
-                            "label": "defineBlock()",
+                            "label": "Writing a block",
                             "href": "/authoring/define-block"
                           },
                           {
-                            "label": "defineFactory()",
+                            "label": "Patterns",
                             "href": "/authoring/define-factory"
                           },
                           {
-                            "label": "defineCapability()",
+                            "label": "Capabilities",
                             "href": "/authoring/define-capability"
                           }
                         ]
@@ -327,6 +331,10 @@
                             "href": "/self-host/session"
                           }
                         ]
+                      },
+                      {
+                        "label": "Upgrading to 5",
+                        "href": "/upgrading-to-5"
                       },
                       {
                         "label": "Upgrading to 4",

@@ -120,10 +120,12 @@ with `"methods": ["password"]` and declare it (the address and client id come
 from the provider's own registration; `https://id.example` stands for it):
 
 ```json
-"providers": [
-  { "id": "google", "label": "Google", "kind": "oidc", "issuer": "https://id.example",
-    "clientId": "<client id>", "scopes": ["openid", "email", "profile"], "clientType": "confidential" }
-]
+{
+  "providers": [
+    { "id": "google", "label": "Google", "kind": "oidc", "issuer": "https://id.example",
+      "clientId": "<client id>", "scopes": ["openid", "email", "profile"], "clientType": "confidential" }
+  ]
+}
 ```
 
 `clientType: "confidential"` when the registration has a secret (it is stored
@@ -189,7 +191,7 @@ pack it does not fit with `RUNTIME_CONTRACT_EXCLUDED`. `pwf validate` warns
 `RUNTIME_NOT_DECLARED` while `engines.pwfabric` stands alone: replace
 
 ```json
-"engines": { "pwfabric": ">=4.0 <5" }
+{ "engines": { "pwfabric": ">=4.0 <5" } }
 ```
 
 with `"runtime": "4"`. A folder that holds both is judged by `runtime`;

@@ -73,7 +73,7 @@
       "key": "quickstart",
       "name": "Quick start",
       "isEntry": false,
-      "purpose": "Three short tracks — run an exported app with pwf run, write a first block with defineBlock(), or build a PWFabric app from scratch with the pwf command line.",
+      "purpose": "Three short tracks — run an exported app with pwf run, write a first block (a manifest and a component), or build a PWFabric app from scratch with the pwf command line on the open foundation.",
       "keyContent": [
         "body"
       ],
@@ -87,7 +87,7 @@
       "key": "foundation",
       "name": "Foundation",
       "isEntry": false,
-      "purpose": "The foundation pack every PWFabric app stands on — what a foundation carries, where the first-party foundation comes from, how an app pins it, and writing a foundation of your own.",
+      "purpose": "The foundation pack every PWFabric app stands on — what a foundation carries, the open foundation 4.1.0 (Apache-2.0) that ships with pwf, how an app pins it, and writing a foundation of your own.",
       "keyContent": [
         "body"
       ],
@@ -115,7 +115,7 @@
       "key": "cli",
       "name": "CLI",
       "isEntry": false,
-      "purpose": "Every pwf command and option — create, dev, build, validate, pack, add, run, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its packs.",
+      "purpose": "Every pwf command and option in PWFabric 5.0 — create, dev, build, validate, pack, add, font, run, migrate, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its market packs.",
       "keyContent": [
         "body"
       ],
@@ -129,7 +129,7 @@
       "key": "packs",
       "name": "Packs",
       "isEntry": false,
-      "purpose": "The two packs every PWFabric app is built from — foundation, the block vocabulary with six themes, and widgets, the occasional blocks — what each carries, where to get it and how an app uses it.",
+      "purpose": "The packs a PWFabric app is built from — the open foundation pack (Apache-2.0) that ships with pwf, what it carries and how an app pins it, the PhiWebs packs of the PhiWebs Market, and writing a pack of your own.",
       "keyContent": [
         "body"
       ],
@@ -143,7 +143,7 @@
       "key": "authoring",
       "name": "Authoring",
       "isEntry": false,
-      "purpose": "The Apache-2.0 package for writing your own blocks, factories and capabilities against the same contract the first-party ones use — what it exports, how to install it, and how a block you wrote reaches a page.",
+      "purpose": "Writing your own blocks, patterns and capabilities for PWFabric 5.0 — the files each one is, how pwf checks and packs them, and how a block you wrote reaches a page.",
       "keyContent": [
         "body"
       ],
@@ -155,9 +155,9 @@
     },
     {
       "key": "authoring/define-block",
-      "name": "defineBlock()",
+      "name": "Writing a block",
       "isEntry": false,
-      "purpose": "Author a custom block — a stable type, its props declared once in the manifest, a TypeScript props interface and a React component — and validate it with validateBlockDefinition().",
+      "purpose": "Write a block for PWFabric 5.0 — its manifest (props declared once as data, the events it emits, its knowledge) and its component, as a React default export or a framework-neutral mount module; check it with pwf validate. defineBlock() and @pwfabric/authoring are gone in 5.0.",
       "keyContent": [
         "body"
       ],
@@ -169,9 +169,9 @@
     },
     {
       "key": "authoring/define-factory",
-      "name": "defineFactory()",
+      "name": "Patterns",
       "isEntry": false,
-      "purpose": "Generate a block tree from typed configuration with defineFactory() — what build() returns, when configuration is validated, and the composition helpers.",
+      "purpose": "A parameterised block tree in PWFabric 5.0 is a pattern — a JSON atom with slots that pwf page add applies to make a page. defineFactory() and @pwfabric/authoring are gone in 5.0; this page shows what replaces them.",
       "keyContent": [
         "body"
       ],
@@ -183,9 +183,9 @@
     },
     {
       "key": "authoring/define-capability",
-      "name": "defineCapability()",
+      "name": "Capabilities",
       "isEntry": false,
-      "purpose": "Author a capability — a stable id, a typed input/output contract, an executor and an optional configuration schema — with the fluent CapabilityBuilder.",
+      "purpose": "A capability in PWFabric 5.0 — an atom with no view that offers an app helpers, called in an expression, and actions, run by a behavior — its manifest (namespace, helpers, actions), its handler.ts, how an app calls it and how a build ships it.",
       "keyContent": [
         "body"
       ],
@@ -252,6 +252,20 @@
       "status": "applied"
     },
     {
+      "key": "upgrading-to-5",
+      "name": "Upgrading to 5",
+      "isEntry": false,
+      "purpose": "What changes for an app, a pack, a block and a host moving to PWFabric 5.0 — runtime \"5\" and format 1.3, pins and pack trust, namespaced events, repeat in place of the repeater, the open foundation 4.1 and its plain navbar, removed packages and APIs.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
       "key": "upgrading-to-4",
       "name": "Upgrading to 4",
       "isEntry": false,
@@ -297,7 +311,7 @@
       "key": "specification",
       "name": "Specification",
       "isEntry": false,
-      "purpose": "The sixteen documents that specify PWFabric's file formats and wire protocols, independently of any implementation.",
+      "purpose": "The nineteen documents that specify PWFabric's file formats and wire protocols, independently of any implementation.",
       "keyContent": [
         "body"
       ],
@@ -381,7 +395,7 @@
       "key": "licence",
       "name": "Licensing",
       "isEntry": false,
-      "purpose": "Apache-2.0 for the interface and tools, Business Source License 1.1 for the engine with a community grant for an individual's own non-commercial use, a proprietary licence for the first-party packs — what each permits, what stays under the old terms, and why the line falls there.",
+      "purpose": "Apache-2.0 for the interface, the tools and the foundation pack, Business Source License 1.1 for the engine with a community grant for an individual's own non-commercial use — what each permits, what stays under the old terms, where PhiWebs packs stand, and why the line falls there.",
       "keyContent": [
         "body"
       ],
