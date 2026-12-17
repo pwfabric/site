@@ -39,6 +39,10 @@
               "props": {
                 "items": [
                   {
+                    "label": "Documentation",
+                    "href": "/docs"
+                  },
+                  {
                     "label": "Authoring",
                     "href": "/authoring"
                   },

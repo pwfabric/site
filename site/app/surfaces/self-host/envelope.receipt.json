@@ -39,6 +39,10 @@
               "props": {
                 "items": [
                   {
+                    "label": "Documentation",
+                    "href": "/docs"
+                  },
+                  {
                     "label": "Self-hosting",
                     "href": "/self-host"
                   },
@@ -127,7 +131,7 @@
                   "id": "prev",
                   "type": "link",
                   "props": {
-                    "text": "← Overview",
+                    "text": "← Self-hosting",
                     "href": "/self-host",
                     "underline": "hover",
                     "fontWeight": "medium"

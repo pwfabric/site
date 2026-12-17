@@ -1,0 +1,295 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "contributing",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "Contributing",
+  "description": "How to contribute to PWFabric — where issues and pull requests go, which packages accept outside code, the rules for contracts, commits and tests, the specification and this site, and how to report a security issue.",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Contributing"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-button",
+              "props": {
+                "value": "# Contributing\n\nPWFabric is developed in public on GitHub. Issues and pull requests are\nwelcome, within the rules below; the full text is\n`CONTRIBUTING.md` in each repository.\n\n| Repository | What goes there |\n|---|---|\n| [`pwfabric/pwfabric`](https://github.com/pwfabric/pwfabric) | The engine packages: bugs, questions about a change, pull requests |\n| [`pwfabric/spec`](https://github.com/pwfabric/spec) | The file formats and protocols, their JSON Schemas and conformance fixtures |\n| [`pwfabric/site`](https://github.com/pwfabric/site) | This site: fixes to the text |\n\nQuestions and bugs go to the engine's\n[issues](https://github.com/pwfabric/pwfabric/issues). Every page of this site\nalso has \"Question? Give us feedback\" and \"Edit this page\" links.\n\n## Before you write code\n\nOpen an issue for anything larger than a fix, so someone can tell you whether\nit already exists under another name or is about to be removed. A fix with a\nfailing test attached needs no issue.\n\n## Which packages accept code\n\nMerged contributions are licensed under the licence of the package they land\nin, as its `LICENSE` file states.\n\n| Packages | Licence | Outside code |\n|---|---|---|\n| `contracts`, `authoring`, `pack`, `cli` | Apache-2.0 | Pull requests are welcome. By opening one you confirm you have the right to contribute the code and that it ships under the Apache License 2.0. |\n| `core`, `runtime`, `runner`, `embed`, `compiler` | BSL 1.1 | Not accepted until a contributor licence agreement is in place. Issues, bug reports with a reproduction, and discussion of a change are welcome; a maintainer writes the code. |\n\n## The rules\n\n- **`@pwfabric/contracts` is a promise.** Adding an optional field is a minor\n  change. Renaming, removing or narrowing anything already published is a\n  major change and ships with a migration path.\n- **The engine renders apps.** It does not learn about accounts, plans,\n  billing, tenants or marketplaces; a pull request that teaches it one of\n  those is declined. Endpoints are configuration, never constants.\n- **Tests.** A bug fix comes with the test that fails without it. A new\n  capability comes with tests for what it does when its inputs are wrong. The\n  renderer degrades rather than throws.\n- **Commits.** Conventional Commits\n  (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`), in the imperative\n  mood. The body says what changed and why the change is safe.\n- **One coherent change per pull request.** A migration is one change even\n  when it touches many files.\n\n## Running the engine repository\n\nNode 22 and pnpm 10.\n\n```bash\npnpm install\npnpm build\npnpm test\npnpm typecheck\npnpm lint\n```\n\nClone the specification into `spec/` to run the conformance checks\n(`pnpm spec:conformance`) and the CLI smoke (`pnpm smoke:cli`). In the\nspecification repository, `pnpm test` runs the schema and fixture tests.\n\n## This site\n\nEdit the page in `content/`, run `pnpm content` and `pnpm validate`, and open\na pull request into `main`. The site documents what is released on npm: a\npage that describes a change waits for the release that has it.\n\n## Security\n\nReport a vulnerability to\n[`security@phimajor.com`](mailto:security@phimajor.com), never in a public\nissue or a pull request. You get a reply confirming receipt within two working\ndays, and an assessment within ten working days. See `SECURITY.md` in the\nengine repository.\n\n## Conduct\n\nThe engine repository's `CODE_OF_CONDUCT.md` applies: argue about the work,\nnot the person, and say what you measured.\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed",
+                "size": "md"
+              },
+              "style": {
+                "borderRadius": "var(--pw-border-radius-sm)",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# Contributing\n\nPWFabric is developed in public on GitHub. Issues and pull requests are\nwelcome, within the rules below; the full text is\n`CONTRIBUTING.md` in each repository.\n\n| Repository | What goes there |\n|---|---|\n| [`pwfabric/pwfabric`](https://github.com/pwfabric/pwfabric) | The engine packages: bugs, questions about a change, pull requests |\n| [`pwfabric/spec`](https://github.com/pwfabric/spec) | The file formats and protocols, their JSON Schemas and conformance fixtures |\n| [`pwfabric/site`](https://github.com/pwfabric/site) | This site: fixes to the text |\n\nQuestions and bugs go to the engine’s\n[issues](https://github.com/pwfabric/pwfabric/issues). Every page of this site\nalso has “Question? Give us feedback” and “Edit this page” links.\n\n## Before you write code\n\nOpen an issue for anything larger than a fix, so someone can tell you whether\nit already exists under another name or is about to be removed. A fix with a\nfailing test attached needs no issue.\n\n## Which packages accept code\n\nMerged contributions are licensed under the licence of the package they land\nin, as its `LICENSE` file states.\n\n| Packages | Licence | Outside code |\n|---|---|---|\n| `contracts`, `authoring`, `pack`, `cli` | Apache-2.0 | Pull requests are welcome. By opening one you confirm you have the right to contribute the code and that it ships under the Apache License 2.0. |\n| `core`, `runtime`, `runner`, `embed`, `compiler` | BSL 1.1 | Not accepted until a contributor licence agreement is in place. Issues, bug reports with a reproduction, and discussion of a change are welcome; a maintainer writes the code. |\n\n## The rules\n\n- **`@pwfabric/contracts` is a promise.** Adding an optional field is a minor\n  change. Renaming, removing or narrowing anything already published is a\n  major change and ships with a migration path.\n- **The engine renders apps.** It does not learn about accounts, plans,\n  billing, tenants or marketplaces; a pull request that teaches it one of\n  those is declined. Endpoints are configuration, never constants.\n- **Tests.** A bug fix comes with the test that fails without it. A new\n  capability comes with tests for what it does when its inputs are wrong. The\n  renderer degrades rather than throws.\n- **Commits.** Conventional Commits\n  (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`), in the imperative\n  mood. The body says what changed and why the change is safe.\n- **One coherent change per pull request.** A migration is one change even\n  when it touches many files.\n\n## Running the engine repository\n\nNode 22 and pnpm 10.\n\n```bash\npnpm install\npnpm build\npnpm test\npnpm typecheck\npnpm lint\n```\n\nClone the specification into `spec/` to run the conformance checks\n(`pnpm spec:conformance`) and the CLI smoke (`pnpm smoke:cli`). In the\nspecification repository, `pnpm test` runs the schema and fixture tests.\n\n## This site\n\nEdit the page in `content/`, run `pnpm content` and `pnpm validate`, and open\na pull request into `main`. The site documents what is released on npm: a\npage that describes a change waits for the release that has it.\n\n## Security\n\nReport a vulnerability to\n[`security@phimajor.com`](mailto:security@phimajor.com), never in a public\nissue or a pull request. You get a reply confirming receipt within two working\ndays, and an assessment within ten working days. See `SECURITY.md` in the\nengine repository.\n\n## Conduct\n\nThe engine repository’s `CODE_OF_CONDUCT.md` applies: argue about the work,\nnot the person, and say what you measured.\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on December 17, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px",
+                "borderRadius": "0px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← Changelog",
+                    "href": "/changelog",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "id": "next",
+                  "type": "link",
+                  "props": {
+                    "text": "Licensing →",
+                    "href": "/licence",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "Before you write code",
+                    "href": "#before-you-write-code",
+                    "level": 2
+                  },
+                  {
+                    "label": "Which packages accept code",
+                    "href": "#which-packages-accept-code",
+                    "level": 2
+                  },
+                  {
+                    "label": "The rules",
+                    "href": "#the-rules",
+                    "level": 2
+                  },
+                  {
+                    "label": "Running the engine repository",
+                    "href": "#running-the-engine-repository",
+                    "level": 2
+                  },
+                  {
+                    "label": "This site",
+                    "href": "#this-site",
+                    "level": 2
+                  },
+                  {
+                    "label": "Security",
+                    "href": "#security",
+                    "level": 2
+                  },
+                  {
+                    "label": "Conduct",
+                    "href": "#conduct",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px",
+                "borderRadius": "0px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CContributing%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/contributing.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "to-top",
+                  "type": "back-to-top",
+                  "props": {
+                    "label": "Scroll to top"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}

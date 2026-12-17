@@ -133,8 +133,8 @@
                   "id": "next",
                   "type": "link",
                   "props": {
-                    "text": "Licensing →",
-                    "href": "/licence",
+                    "text": "Examples →",
+                    "href": "/examples",
                     "underline": "hover",
                     "fontWeight": "medium"
                   }

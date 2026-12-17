@@ -19,7 +19,10 @@
     "entry": "home",
     "surfaceOrder": [
       "home",
+      "architecture",
       "quickstart",
+      "foundation",
+      "docs",
       "cli",
       "packs",
       "authoring",
@@ -34,6 +37,11 @@
       "upgrading-to-3-5",
       "upgrading-to-3",
       "specification",
+      "examples",
+      "integrations",
+      "ai",
+      "changelog",
+      "contributing",
       "licence",
       "faq"
     ],

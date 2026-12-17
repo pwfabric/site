@@ -1,0 +1,280 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "foundation",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "Foundation",
+  "description": "The foundation pack every PWFabric app stands on — what a foundation carries, where the first-party foundation comes from, how an app pins it, and writing a foundation of your own.",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Foundation"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-button",
+              "props": {
+                "value": "# Foundation\n\nEvery PWFabric app stands on a **foundation pack**: a pack that carries the\nbasic blocks, page shells and themes an app is made of. The engine has no\nblocks of its own; [`pwf create`](/cli#pwf-create) starts an app on a\nfoundation, and every page draws its blocks from it or from packs added later.\n\n## What a foundation carries\n\nA foundation is a pack like any other: a folder of atoms with a\n`pwpack.json`, specified in the [pwpack format](/specification).\n\n| Atom | What it is |\n|---|---|\n| Blocks | The building units of a page: layout, text, controls, forms, data, containers, feedback, overlays. Each has a `manifest.json` that declares its props, their defaults and JSON schemas, and its `knowledge`. |\n| Patterns | Ready block trees with slots: page shells and page parts. |\n| Themes | Appearance tokens with a dark variant, chosen in `app/definitions/appearance.json` or on a page. |\n| Capabilities | An id, a typed input and output contract, and an executor. The first-party foundation's cover entities, persistence, navigation and interaction. |\n| Connectors | How an app reads an outside API. |\n\nA block's `knowledge` is what a composer, a person or a model, reads to choose\nit: one sentence of purpose, the situations that should reach for it, the\nblocks it pairs with, and when not to use it.\n\n## The first-party foundation\n\n`@pwpack/foundation` is the first-party foundation of PhiMajor Solutions. Its\nblocks, patterns and themes are listed on [Packs](/packs), beside `widgets`,\nthe pack of occasional blocks.\n\nIt is **proprietary**: not open source, not part of the engine, and not under\nthe engine's community grant. Its licence is in its own `LICENSE` file and\ndoes not allow redistributing it. It is available to PhiWebs subscribers and\ncommercial licensees: from their PhiWebs workspace after\n[`pwf login`](/cli#pwf-login), or as a `.pwpack` file delivered to them.\nReleases up to foundation 3.7.2 were published under Apache-2.0; copies of\nthose stay under that licence. See [Licensing](/licence#packs).\n\n## Using it\n\n```bash\npwf login                                          # once\npwf create my-app --foundation @pwpack/foundation\ncd my-app\npwf dev\n```\n\n`--foundation` takes the pack id, a `.pwpack` file or a pack folder. Without\nit, `pwf create` downloads `@pwpack/foundation` when you are signed in, and\notherwise takes the highest version in the packs folder of `pwf`'s config\nfolder:\n\n| System | Folder |\n|---|---|\n| Windows | `%APPDATA%\\pwfabric\\packs` |\n| macOS, Linux | `$XDG_CONFIG_HOME/pwfabric/packs`, or `~/.config/pwfabric/packs` |\n\n`pwf create` copies the pack into the app's `.pwf/packs/` and pins it in\n`pwpack.json` by content hash, so the app builds against exactly the\nfoundation it was written for, offline.\n\n## A foundation of your own\n\nThe engine does not require the first-party foundation. A foundation pack you\nwrite yourself works the same way: start it with\n[`pwf create --pack`](/cli#pwf-create---pack), add blocks with\n[`pwf add block`](/cli#pwf-add-block), check it with `pwf validate` and pack\nit with `pwf pack`. Then pass its `.pwpack` or its folder to\n`pwf create --foundation`. A pack you write is yours, under the licence you\nchoose.\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed",
+                "size": "md"
+              },
+              "style": {
+                "borderRadius": "var(--pw-border-radius-sm)",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# Foundation\n\nEvery PWFabric app stands on a **foundation pack**: a pack that carries the\nbasic blocks, page shells and themes an app is made of. The engine has no\nblocks of its own; [`pwf create`](/cli#pwf-create) starts an app on a\nfoundation, and every page draws its blocks from it or from packs added later.\n\n## What a foundation carries\n\nA foundation is a pack like any other: a folder of atoms with a\n`pwpack.json`, specified in the [pwpack format](/specification).\n\n| Atom | What it is |\n|---|---|\n| Blocks | The building units of a page: layout, text, controls, forms, data, containers, feedback, overlays. Each has a `manifest.json` that declares its props, their defaults and JSON schemas, and its `knowledge`. |\n| Patterns | Ready block trees with slots: page shells and page parts. |\n| Themes | Appearance tokens with a dark variant, chosen in `app/definitions/appearance.json` or on a page. |\n| Capabilities | An id, a typed input and output contract, and an executor. The first-party foundation’s cover entities, persistence, navigation and interaction. |\n| Connectors | How an app reads an outside API. |\n\nA block’s `knowledge` is what a composer, a person or a model, reads to choose\nit: one sentence of purpose, the situations that should reach for it, the\nblocks it pairs with, and when not to use it.\n\n## The first-party foundation\n\n`@pwpack/foundation` is the first-party foundation of PhiMajor Solutions. Its\nblocks, patterns and themes are listed on [Packs](/packs), beside `widgets`,\nthe pack of occasional blocks.\n\nIt is **proprietary**: not open source, not part of the engine, and not under\nthe engine’s community grant. Its licence is in its own `LICENSE` file and\ndoes not allow redistributing it. It is available to PhiWebs subscribers and\ncommercial licensees: from their PhiWebs workspace after\n[`pwf login`](/cli#pwf-login), or as a `.pwpack` file delivered to them.\nReleases up to foundation 3.7.2 were published under Apache-2.0; copies of\nthose stay under that licence. See [Licensing](/licence#packs).\n\n## Using it\n\n```bash\npwf login                                          # once\npwf create my-app --foundation @pwpack/foundation\ncd my-app\npwf dev\n```\n\n`--foundation` takes the pack id, a `.pwpack` file or a pack folder. Without\nit, `pwf create` downloads `@pwpack/foundation` when you are signed in, and\notherwise takes the highest version in the packs folder of `pwf`’s config\nfolder:\n\n| System | Folder |\n|---|---|\n| Windows | `%APPDATA%\\pwfabric\\packs` |\n| macOS, Linux | `$XDG_CONFIG_HOME/pwfabric/packs`, or `~/.config/pwfabric/packs` |\n\n`pwf create` copies the pack into the app’s `.pwf/packs/` and pins it in\n`pwpack.json` by content hash, so the app builds against exactly the\nfoundation it was written for, offline.\n\n## A foundation of your own\n\nThe engine does not require the first-party foundation. A foundation pack you\nwrite yourself works the same way: start it with\n[`pwf create --pack`](/cli#pwf-create---pack), add blocks with\n[`pwf add block`](/cli#pwf-add-block), check it with `pwf validate` and pack\nit with `pwf pack`. Then pass its `.pwpack` or its folder to\n`pwf create --foundation`. A pack you write is yours, under the licence you\nchoose.\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on December 17, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px",
+                "borderRadius": "0px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← Quickstart",
+                    "href": "/quickstart",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "id": "next",
+                  "type": "link",
+                  "props": {
+                    "text": "Documentation →",
+                    "href": "/docs",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "What a foundation carries",
+                    "href": "#what-a-foundation-carries",
+                    "level": 2
+                  },
+                  {
+                    "label": "The first-party foundation",
+                    "href": "#the-first-party-foundation",
+                    "level": 2
+                  },
+                  {
+                    "label": "Using it",
+                    "href": "#using-it",
+                    "level": 2
+                  },
+                  {
+                    "label": "A foundation of your own",
+                    "href": "#a-foundation-of-your-own",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px",
+                "borderRadius": "0px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CFoundation%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/foundation.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "to-top",
+                  "type": "back-to-top",
+                  "props": {
+                    "label": "Scroll to top"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}

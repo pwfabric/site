@@ -1,0 +1,275 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "integrations",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "Integrations",
+  "description": "Where a PWFabric app runs and what it connects to — any static host, a page you already have, your own API, records server and identity provider, React, and AI coding tools.",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Integrations"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-button",
+              "props": {
+                "value": "# Integrations\n\nWhat a PWFabric app can be served from and connect to with the released\npackages. Each row links to the page that documents it.\n\n| Integration | How | Read more |\n|---|---|---|\n| Any static host | `pwf build` writes a folder that runs on anything that serves files, with no Node process | [Self-hosting](/self-host) |\n| Your own machine | `pwf run` serves a built app folder or a `.pwapp` | [`pwf run`](/cli#pwf-run) |\n| A page you already have | `mountApp` mounts an app into an element of your page; the renderer alone is `@pwfabric/runner/embed` | [Mounting apps into a page](/self-host#mounting-apps-into-a-page) |\n| A host that shows several apps | `pwf build --out-app` writes an app folder with `app.json`; the runner's app library lists, checks and opens such apps | [Mounting apps into a page](/self-host#mounting-apps-into-a-page) |\n| An outside API | `pwf add connection` declares the API's origin and the kind of credential it takes; the credential itself is never written into the app | [`pwf add connection`](/cli#pwf-add-connection) |\n| Your own records server | The app reads and writes records through the data protocol | [Data and receipts](/self-host/data) |\n| Your identity provider | An external OAuth 2.1 / OIDC issuer (the runner runs the PKCE flow), or a session server you run | [Visitor sign-in](/self-host/session) |\n| AI coding tools | `pwf mcp`, a local MCP server | [AI development](/ai) |\n\n## Static hosts\n\nA static app needs only a host that serves files. Built with\n`--router path`, every page has a document of its own and an unknown address\nis answered with `404.html`, so the app runs as it is on any static host; see\n[Routing on a static host](/self-host#routing-on-a-static-host). A built app\ncarries a copy of the runner, and putting it into production is production\nuse of the engine: see [Licensing](/licence).\n\n## Servers\n\nA static app makes no request beyond its own files. An app that has data or\ngated pages talks to a server through two documented protocols, and the\nserver's address comes from the app's own files, so any implementation will\ndo:\n\n- the [data protocol](/self-host/data), for records;\n- the [session protocol](/self-host/session), for visitor sign-in.\n\nThe normative versions are the `data-protocol` and `session-protocol`\ndocuments of the [specification](/specification), with `hosting-security`\nfor what the host itself must do.\n\n## Front-end stack\n\nThe packages are written for React 19, and the renderer also accepts\nReact 18. Anything that can render React can render a PWFabric page.\nAdapters for other frameworks are not part of the engine. The packages are ES\nmodules only.\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed",
+                "size": "md"
+              },
+              "style": {
+                "borderRadius": "var(--pw-border-radius-sm)",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# Integrations\n\nWhat a PWFabric app can be served from and connect to with the released\npackages. Each row links to the page that documents it.\n\n| Integration | How | Read more |\n|---|---|---|\n| Any static host | `pwf build` writes a folder that runs on anything that serves files, with no Node process | [Self-hosting](/self-host) |\n| Your own machine | `pwf run` serves a built app folder or a `.pwapp` | [`pwf run`](/cli#pwf-run) |\n| A page you already have | `mountApp` mounts an app into an element of your page; the renderer alone is `@pwfabric/runner/embed` | [Mounting apps into a page](/self-host#mounting-apps-into-a-page) |\n| A host that shows several apps | `pwf build --out-app` writes an app folder with `app.json`; the runner’s app library lists, checks and opens such apps | [Mounting apps into a page](/self-host#mounting-apps-into-a-page) |\n| An outside API | `pwf add connection` declares the API’s origin and the kind of credential it takes; the credential itself is never written into the app | [`pwf add connection`](/cli#pwf-add-connection) |\n| Your own records server | The app reads and writes records through the data protocol | [Data and receipts](/self-host/data) |\n| Your identity provider | An external OAuth 2.1 / OIDC issuer (the runner runs the PKCE flow), or a session server you run | [Visitor sign-in](/self-host/session) |\n| AI coding tools | `pwf mcp`, a local MCP server | [AI development](/ai) |\n\n## Static hosts\n\nA static app needs only a host that serves files. Built with\n`--router path`, every page has a document of its own and an unknown address\nis answered with `404.html`, so the app runs as it is on any static host; see\n[Routing on a static host](/self-host#routing-on-a-static-host). A built app\ncarries a copy of the runner, and putting it into production is production\nuse of the engine: see [Licensing](/licence).\n\n## Servers\n\nA static app makes no request beyond its own files. An app that has data or\ngated pages talks to a server through two documented protocols, and the\nserver’s address comes from the app’s own files, so any implementation will\ndo:\n\n- the [data protocol](/self-host/data), for records;\n- the [session protocol](/self-host/session), for visitor sign-in.\n\nThe normative versions are the `data-protocol` and `session-protocol`\ndocuments of the [specification](/specification), with `hosting-security`\nfor what the host itself must do.\n\n## Front-end stack\n\nThe packages are written for React 19, and the renderer also accepts\nReact 18. Anything that can render React can render a PWFabric page.\nAdapters for other frameworks are not part of the engine. The packages are ES\nmodules only.\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on December 17, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px",
+                "borderRadius": "0px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← Examples",
+                    "href": "/examples",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "id": "next",
+                  "type": "link",
+                  "props": {
+                    "text": "AI development →",
+                    "href": "/ai",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "Static hosts",
+                    "href": "#static-hosts",
+                    "level": 2
+                  },
+                  {
+                    "label": "Servers",
+                    "href": "#servers",
+                    "level": 2
+                  },
+                  {
+                    "label": "Front-end stack",
+                    "href": "#front-end-stack",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px",
+                "borderRadius": "0px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CIntegrations%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/integrations.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "to-top",
+                  "type": "back-to-top",
+                  "props": {
+                    "label": "Scroll to top"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}

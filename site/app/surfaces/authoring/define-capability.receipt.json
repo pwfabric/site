@@ -39,6 +39,10 @@
               "props": {
                 "items": [
                   {
+                    "label": "Documentation",
+                    "href": "/docs"
+                  },
+                  {
                     "label": "Authoring",
                     "href": "/authoring"
                   },
@@ -137,7 +141,7 @@
                   "id": "next",
                   "type": "link",
                   "props": {
-                    "text": "Overview →",
+                    "text": "Self-hosting →",
                     "href": "/self-host",
                     "underline": "hover",
                     "fontWeight": "medium"

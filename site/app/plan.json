@@ -56,10 +56,52 @@
       "status": "applied"
     },
     {
+      "key": "architecture",
+      "name": "Architecture",
+      "isEntry": false,
+      "purpose": "How PWFabric turns an app written as JSON documents into a running page — the files of an app, the packages that read, build and run it, and the pwpack and pwapp forms it travels in.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
       "key": "quickstart",
       "name": "Quick start",
       "isEntry": false,
       "purpose": "Three short tracks — run an exported app with pwf run, write a first block with defineBlock(), or build a PWFabric app from scratch with the pwf command line.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "foundation",
+      "name": "Foundation",
+      "isEntry": false,
+      "purpose": "The foundation pack every PWFabric app stands on — what a foundation carries, where the first-party foundation comes from, how an app pins it, and writing a foundation of your own.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "docs",
+      "name": "Documentation",
+      "isEntry": false,
+      "purpose": "Every documentation page in one list — getting started, the command line, packs, authoring blocks, self-hosting a built app, the reference, and the upgrade guides.",
       "keyContent": [
         "body"
       ],
@@ -256,6 +298,76 @@
       "name": "Specification",
       "isEntry": false,
       "purpose": "The thirteen documents that specify PWFabric's file formats and wire protocols, independently of any implementation.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "examples",
+      "name": "Examples",
+      "isEntry": false,
+      "purpose": "The complete PWFabric apps and documents you can read today — the specification's round-trip apps, its valid and invalid examples, and the worked examples in this documentation.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "integrations",
+      "name": "Integrations",
+      "isEntry": false,
+      "purpose": "Where a PWFabric app runs and what it connects to — any static host, a page you already have, your own API, records server and identity provider, React, and AI coding tools.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "ai",
+      "name": "AI development",
+      "isEntry": false,
+      "purpose": "Building PWFabric apps with an AI coding tool — the local MCP server pwf mcp, apps written as checkable JSON, the knowledge every block carries, and the llms.txt files a build writes.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "changelog",
+      "name": "Changelog",
+      "isEntry": false,
+      "purpose": "Where PWFabric's release history is kept — the GitHub releases of pwfabric/pwfabric, the changelog of each package, and the list of stable releases published there.",
+      "keyContent": [
+        "body"
+      ],
+      "linksTo": [],
+      "usesCapabilities": [],
+      "usesMedia": [],
+      "usesCustomBlocks": [],
+      "status": "applied"
+    },
+    {
+      "key": "contributing",
+      "name": "Contributing",
+      "isEntry": false,
+      "purpose": "How to contribute to PWFabric — where issues and pull requests go, which packages accept outside code, the rules for contracts, commits and tests, the specification and this site, and how to report a security issue.",
       "keyContent": [
         "body"
       ],

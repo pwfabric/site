@@ -39,6 +39,10 @@
               "props": {
                 "items": [
                   {
+                    "label": "Documentation",
+                    "href": "/docs"
+                  },
+                  {
                     "label": "CLI"
                   }
                 ],
@@ -123,8 +127,8 @@
                   "id": "prev",
                   "type": "link",
                   "props": {
-                    "text": "← Quickstart",
-                    "href": "/quickstart",
+                    "text": "← Documentation",
+                    "href": "/docs",
                     "underline": "hover",
                     "fontWeight": "medium"
                   }

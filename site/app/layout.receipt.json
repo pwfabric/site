@@ -33,76 +33,78 @@
             "href": "/"
           },
           {
+            "label": "Architecture",
+            "href": "/architecture"
+          },
+          {
             "label": "Quickstart",
             "href": "/quickstart"
           },
           {
-            "label": "CLI",
-            "href": "/cli"
+            "label": "Foundation",
+            "href": "/foundation"
           },
           {
-            "label": "Packs",
-            "href": "/packs"
-          },
-          {
-            "label": "Authoring",
-            "href": "/authoring",
+            "label": "Documentation",
+            "href": "/docs",
             "items": [
               {
                 "label": "Overview",
+                "href": "/docs"
+              },
+              {
+                "label": "CLI",
+                "href": "/cli"
+              },
+              {
+                "label": "Packs",
+                "href": "/packs"
+              },
+              {
+                "label": "Authoring",
                 "href": "/authoring"
               },
               {
-                "label": "defineBlock()",
-                "href": "/authoring/define-block"
-              },
-              {
-                "label": "defineFactory()",
-                "href": "/authoring/define-factory"
-              },
-              {
-                "label": "defineCapability()",
-                "href": "/authoring/define-capability"
-              }
-            ]
-          },
-          {
-            "label": "Self-hosting",
-            "href": "/self-host",
-            "items": [
-              {
-                "label": "Overview",
+                "label": "Self-hosting",
                 "href": "/self-host"
               },
               {
-                "label": "The envelope",
-                "href": "/self-host/envelope"
+                "label": "Upgrading to 4",
+                "href": "/upgrading-to-4"
               },
               {
-                "label": "Data and receipts",
-                "href": "/self-host/data"
+                "label": "Upgrading to 3.5",
+                "href": "/upgrading-to-3-5"
               },
               {
-                "label": "Visitor sign-in",
-                "href": "/self-host/session"
+                "label": "Upgrading to 3.0",
+                "href": "/upgrading-to-3"
               }
             ]
-          },
-          {
-            "label": "Upgrading to 4",
-            "href": "/upgrading-to-4"
-          },
-          {
-            "label": "Upgrading to 3.5",
-            "href": "/upgrading-to-3-5"
-          },
-          {
-            "label": "Upgrading to 3.0",
-            "href": "/upgrading-to-3"
           },
           {
             "label": "Specification",
             "href": "/specification"
+          },
+          {
+            "label": "Examples",
+            "href": "/examples"
+          },
+          {
+            "label": "Integrations",
+            "href": "/integrations"
+          },
+          {
+            "label": "AI development",
+            "href": "/ai"
+          },
+          {
+            "label": "Changelog",
+            "href": "/changelog"
+          },
+          {
+            "label": "Contributing",
+            "href": "/contributing"
           },
           {
             "label": "Licensing",
@@ -232,76 +234,114 @@
                     "href": "/"
                   },
                   {
+                    "label": "Architecture",
+                    "href": "/architecture"
+                  },
+                  {
                     "label": "Quickstart",
                     "href": "/quickstart"
                   },
                   {
-                    "label": "CLI",
-                    "href": "/cli"
+                    "label": "Foundation",
+                    "href": "/foundation"
                   },
                   {
-                    "label": "Packs",
-                    "href": "/packs"
-                  },
-                  {
-                    "label": "Authoring",
-                    "href": "/authoring",
+                    "label": "Documentation",
+                    "href": "/docs",
                     "children": [
                       {
                         "label": "Overview",
-                        "href": "/authoring"
+                        "href": "/docs"
                       },
                       {
-                        "label": "defineBlock()",
-                        "href": "/authoring/define-block"
+                        "label": "CLI",
+                        "href": "/cli"
                       },
                       {
-                        "label": "defineFactory()",
-                        "href": "/authoring/define-factory"
+                        "label": "Packs",
+                        "href": "/packs"
                       },
                       {
-                        "label": "defineCapability()",
-                        "href": "/authoring/define-capability"
+                        "label": "Authoring",
+                        "href": "/authoring",
+                        "children": [
+                          {
+                            "label": "Overview",
+                            "href": "/authoring"
+                          },
+                          {
+                            "label": "defineBlock()",
+                            "href": "/authoring/define-block"
+                          },
+                          {
+                            "label": "defineFactory()",
+                            "href": "/authoring/define-factory"
+                          },
+                          {
+                            "label": "defineCapability()",
+                            "href": "/authoring/define-capability"
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Self-hosting",
+                        "href": "/self-host",
+                        "children": [
+                          {
+                            "label": "Overview",
+                            "href": "/self-host"
+                          },
+                          {
+                            "label": "The envelope",
+                            "href": "/self-host/envelope"
+                          },
+                          {
+                            "label": "Data and receipts",
+                            "href": "/self-host/data"
+                          },
+                          {
+                            "label": "Visitor sign-in",
+                            "href": "/self-host/session"
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Upgrading to 4",
+                        "href": "/upgrading-to-4"
+                      },
+                      {
+                        "label": "Upgrading to 3.5",
+                        "href": "/upgrading-to-3-5"
+                      },
+                      {
+                        "label": "Upgrading to 3.0",
+                        "href": "/upgrading-to-3"
                       }
                     ]
-                  },
-                  {
-                    "label": "Self-hosting",
-                    "href": "/self-host",
-                    "children": [
-                      {
-                        "label": "Overview",
-                        "href": "/self-host"
-                      },
-                      {
-                        "label": "The envelope",
-                        "href": "/self-host/envelope"
-                      },
-                      {
-                        "label": "Data and receipts",
-                        "href": "/self-host/data"
-                      },
-                      {
-                        "label": "Visitor sign-in",
-                        "href": "/self-host/session"
-                      }
-                    ]
-                  },
-                  {
-                    "label": "Upgrading to 4",
-                    "href": "/upgrading-to-4"
-                  },
-                  {
-                    "label": "Upgrading to 3.5",
-                    "href": "/upgrading-to-3-5"
-                  },
-                  {
-                    "label": "Upgrading to 3.0",
-                    "href": "/upgrading-to-3"
                   },
                   {
                     "label": "Specification",
                     "href": "/specification"
+                  },
+                  {
+                    "label": "Examples",
+                    "href": "/examples"
+                  },
+                  {
+                    "label": "Integrations",
+                    "href": "/integrations"
+                  },
+                  {
+                    "label": "AI development",
+                    "href": "/ai"
+                  },
+                  {
+                    "label": "Changelog",
+                    "href": "/changelog"
+                  },
+                  {
+                    "label": "Contributing",
+                    "href": "/contributing"
                   },
                   {
                     "label": "Licensing",

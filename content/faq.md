@@ -1,7 +1,7 @@
 ---
 title: Developer FAQ
 description: Frequently asked technical questions about PWFabric.
-updated: 2026-12-14
+updated: 2026-12-17
 ---
 
 # Developer FAQ
@@ -90,6 +90,21 @@ commercial licensees. Releases up to foundation 3.7.2 and widgets 3.0.4 were pub
 under Apache-2.0, and copies of those stay under that licence.
 
 ## Integration & deployment
+
+### Can I self-host a PWFabric app?
+
+Yes. `pwf build` writes a folder that runs on any static host, with no Node
+process; an app that has data or sign-in also needs a server that speaks the
+documented protocols. See [Self-hosting](/self-host). A built app carries the
+engine, so running it in production is production use of the engine under
+its licence, and the first-party packs need a PhiWebs subscription or a
+commercial licence. See [Licensing](/licence).
+
+### Can I use my own AI tool?
+
+Yes. `pwf mcp` is a local MCP server that works in any MCP client, with the
+model that client runs; it needs no account. See
+[AI development](/ai).
 
 ### Can visitors sign in with my own identity provider?
 

@@ -123,8 +123,8 @@
                   "id": "prev",
                   "type": "link",
                   "props": {
-                    "text": "← Overview",
-                    "href": "/",
+                    "text": "← Architecture",
+                    "href": "/architecture",
                     "underline": "hover",
                     "fontWeight": "medium"
                   }
@@ -133,8 +133,8 @@
                   "id": "next",
                   "type": "link",
                   "props": {
-                    "text": "CLI →",
-                    "href": "/cli",
+                    "text": "Foundation →",
+                    "href": "/foundation",
                     "underline": "hover",
                     "fontWeight": "medium"
                   }

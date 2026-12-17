@@ -123,8 +123,8 @@
                   "id": "prev",
                   "type": "link",
                   "props": {
-                    "text": "← Specification",
-                    "href": "/specification",
+                    "text": "← Contributing",
+                    "href": "/contributing",
                     "underline": "hover",
                     "fontWeight": "medium"
                   }

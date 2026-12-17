@@ -1,7 +1,7 @@
 ---
 title: PWFabric
 description: The engine that renders an app — blocks, bindings, capabilities, appearance. Public source, an open-source interface, and yours to run.
-updated: 2026-12-14
+updated: 2026-12-17
 ---
 
 # PWFabric
@@ -58,12 +58,20 @@ Source: [github.com/pwfabric/pwfabric](https://github.com/pwfabric/pwfabric).
 
 | You want to… | Go to |
 |---|---|
+| See how the pieces fit together | [Architecture](/architecture) |
 | Run a built app on any static host | [Quickstart, track A](/quickstart#track-a--run-an-exported-app) |
 | Write your own block | [`defineBlock`](/authoring/define-block) |
 | Build an app of your own from scratch | [Quickstart, track C](/quickstart#track-c--build-a-pwfabric-app-from-scratch) |
+| Know what an app stands on | [Foundation](/foundation) |
+| Find a documentation page | [Documentation](/docs) |
 | Run a built app on your own host | [Self-hosting](/self-host) |
 | Look up a `pwf` command | [CLI](/cli) |
 | Read the formats themselves | [Specification](/specification) |
+| Read complete example apps | [Examples](/examples) |
+| Connect an app to a host, an API or a sign-in | [Integrations](/integrations) |
+| Build apps with an AI coding tool | [AI development](/ai) |
+| See what each release changed | [Changelog](/changelog) |
+| Report a bug or send a change | [Contributing](/contributing) |
 | Understand what you may do with the code | [Licensing](/licence) |
 
 ## Two licences, on purpose

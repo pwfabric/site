@@ -39,6 +39,10 @@
               "props": {
                 "items": [
                   {
+                    "label": "Documentation",
+                    "href": "/docs"
+                  },
+                  {
                     "label": "Authoring",
                     "href": "/authoring"
                   },
@@ -127,7 +131,7 @@
                   "id": "prev",
                   "type": "link",
                   "props": {
-                    "text": "← Overview",
+                    "text": "← Authoring",
                     "href": "/authoring",
                     "underline": "hover",
                     "fontWeight": "medium"

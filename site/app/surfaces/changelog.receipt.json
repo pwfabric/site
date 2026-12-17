@@ -1,0 +1,270 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "changelog",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "Changelog",
+  "description": "Where PWFabric's release history is kept — the GitHub releases of pwfabric/pwfabric, the changelog of each package, and the list of stable releases published there.",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Changelog"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-button",
+              "props": {
+                "value": "# Changelog\n\nThe official record of PWFabric releases is the\n[releases page of `pwfabric/pwfabric`](https://github.com/pwfabric/pwfabric/releases)\non GitHub. What changed in each version is written in the changelog of each\npackage, `packages/<name>/CHANGELOG.md` in the\n[engine repository](https://github.com/pwfabric/pwfabric).\n\n## Tags\n\n| Tag | What it releases |\n|---|---|\n| `vX.Y.Z` | The core packages, released together under one version: `contracts`, `core`, `runtime`, `runner`, `compiler`, `pack` and the deprecated `embed` shim |\n| `cli@X.Y.Z` | `@pwfabric/cli`, which has a version line of its own |\n| `v…-next.N`, `cli@…-next.N` | A prerelease, published on GitHub Packages only; never `latest` |\n\nWhere a version can be installed from (the npm public registry or GitHub\nPackages) is on the [Quickstart](/quickstart). What to change when you move\nto a new major version is in the upgrade guides:\n[Upgrading to 4](/upgrading-to-4), [Upgrading to 3.5](/upgrading-to-3-5) and\n[Upgrading to 3.0](/upgrading-to-3).\n\n## Stable releases\n\nEvery stable release on the releases page, newest first, with the date\nGitHub shows for it (UTC). Prereleases are on the releases page only.\n\n| Release | Published |\n|---|---|\n| [`cli@4.4.0`](https://github.com/pwfabric/pwfabric/releases/tag/cli%404.4.0) | 2026-12-14 |\n| [`v4.4.0`](https://github.com/pwfabric/pwfabric/releases/tag/v4.4.0) | 2026-12-14 |\n| [`v4.3.0`](https://github.com/pwfabric/pwfabric/releases/tag/v4.3.0) | 2026-12-13 |\n| [`v4.2.0`](https://github.com/pwfabric/pwfabric/releases/tag/v4.2.0) | 2026-12-13 |\n| [`v4.1.1`](https://github.com/pwfabric/pwfabric/releases/tag/v4.1.1) | 2026-12-13 |\n| [`v4.1.0`](https://github.com/pwfabric/pwfabric/releases/tag/v4.1.0) | 2026-12-13 |\n| [`v4.0.0`](https://github.com/pwfabric/pwfabric/releases/tag/v4.0.0) | 2026-12-12 |\n| [`v3.15.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.15.0) | 2026-12-08 |\n| [`v3.14.3`](https://github.com/pwfabric/pwfabric/releases/tag/v3.14.3) | 2026-12-08 |\n| [`v3.14.2`](https://github.com/pwfabric/pwfabric/releases/tag/v3.14.2) | 2026-12-07 |\n| [`v3.14.1`](https://github.com/pwfabric/pwfabric/releases/tag/v3.14.1) | 2026-12-07 |\n| [`v3.14.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.14.0) | 2026-12-07 |\n| [`v3.13.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.13.0) | 2026-12-06 |\n| [`v3.12.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.12.0) | 2026-12-04 |\n| [`v3.11.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.11.0) | 2026-12-01 |\n| [`v3.10.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.10.0) | 2026-11-30 |\n| [`v3.9.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.9.0) | 2026-11-29 |\n| [`v3.8.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.8.0) | 2026-11-28 |\n| [`v3.7.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.7.0) | 2026-11-28 |\n| [`v3.6.1`](https://github.com/pwfabric/pwfabric/releases/tag/v3.6.1) | 2026-11-27 |\n| [`v3.6.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.6.0) | 2026-11-24 |\n| [`v3.5.1`](https://github.com/pwfabric/pwfabric/releases/tag/v3.5.1) | 2026-11-23 |\n| [`v3.5.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.5.0) | 2026-11-22 |\n| [`v3.4.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.4.0) | 2026-11-20 |\n| [`v3.3.1`](https://github.com/pwfabric/pwfabric/releases/tag/v3.3.1) | 2026-11-20 |\n| [`v3.3.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.3.0) | 2026-11-20 |\n| [`v3.2.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.2.0) | 2026-11-20 |\n| [`v3.1.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.1.0) | 2026-11-19 |\n| [`v3.0.1`](https://github.com/pwfabric/pwfabric/releases/tag/v3.0.1) | 2026-11-18 |\n| [`v3.0.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.0.0) | 2026-11-18 |\n| [`v2.2.0`](https://github.com/pwfabric/pwfabric/releases/tag/v2.2.0) | 2026-11-17 |\n| [`v2.1.0`](https://github.com/pwfabric/pwfabric/releases/tag/v2.1.0) | 2026-11-17 |\n| [`v2.0.0`](https://github.com/pwfabric/pwfabric/releases/tag/v2.0.0) | 2026-11-16 |\n| [`v1.2.0`](https://github.com/pwfabric/pwfabric/releases/tag/v1.2.0) | 2026-11-09 |\n| [`v1.1.0`](https://github.com/pwfabric/pwfabric/releases/tag/v1.1.0) | 2026-10-19 |\n| [`v1.0.0`](https://github.com/pwfabric/pwfabric/releases/tag/v1.0.0) | 2026-10-11 |\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed",
+                "size": "md"
+              },
+              "style": {
+                "borderRadius": "var(--pw-border-radius-sm)",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# Changelog\n\nThe official record of PWFabric releases is the\n[releases page of `pwfabric/pwfabric`](https://github.com/pwfabric/pwfabric/releases)\non GitHub. What changed in each version is written in the changelog of each\npackage, `packages/<name>/CHANGELOG.md` in the\n[engine repository](https://github.com/pwfabric/pwfabric).\n\n## Tags\n\n| Tag | What it releases |\n|---|---|\n| `vX.Y.Z` | The core packages, released together under one version: `contracts`, `core`, `runtime`, `runner`, `compiler`, `pack` and the deprecated `embed` shim |\n| `cli@X.Y.Z` | `@pwfabric/cli`, which has a version line of its own |\n| `v…-next.N`, `cli@…-next.N` | A prerelease, published on GitHub Packages only; never `latest` |\n\nWhere a version can be installed from (the npm public registry or GitHub\nPackages) is on the [Quickstart](/quickstart). What to change when you move\nto a new major version is in the upgrade guides:\n[Upgrading to 4](/upgrading-to-4), [Upgrading to 3.5](/upgrading-to-3-5) and\n[Upgrading to 3.0](/upgrading-to-3).\n\n## Stable releases\n\nEvery stable release on the releases page, newest first, with the date\nGitHub shows for it (UTC). Prereleases are on the releases page only.\n\n| Release | Published |\n|---|---|\n| [`cli@4.4.0`](https://github.com/pwfabric/pwfabric/releases/tag/cli%404.4.0) | 2026-12-14 |\n| [`v4.4.0`](https://github.com/pwfabric/pwfabric/releases/tag/v4.4.0) | 2026-12-14 |\n| [`v4.3.0`](https://github.com/pwfabric/pwfabric/releases/tag/v4.3.0) | 2026-12-13 |\n| [`v4.2.0`](https://github.com/pwfabric/pwfabric/releases/tag/v4.2.0) | 2026-12-13 |\n| [`v4.1.1`](https://github.com/pwfabric/pwfabric/releases/tag/v4.1.1) | 2026-12-13 |\n| [`v4.1.0`](https://github.com/pwfabric/pwfabric/releases/tag/v4.1.0) | 2026-12-13 |\n| [`v4.0.0`](https://github.com/pwfabric/pwfabric/releases/tag/v4.0.0) | 2026-12-12 |\n| [`v3.15.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.15.0) | 2026-12-08 |\n| [`v3.14.3`](https://github.com/pwfabric/pwfabric/releases/tag/v3.14.3) | 2026-12-08 |\n| [`v3.14.2`](https://github.com/pwfabric/pwfabric/releases/tag/v3.14.2) | 2026-12-07 |\n| [`v3.14.1`](https://github.com/pwfabric/pwfabric/releases/tag/v3.14.1) | 2026-12-07 |\n| [`v3.14.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.14.0) | 2026-12-07 |\n| [`v3.13.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.13.0) | 2026-12-06 |\n| [`v3.12.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.12.0) | 2026-12-04 |\n| [`v3.11.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.11.0) | 2026-12-01 |\n| [`v3.10.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.10.0) | 2026-11-30 |\n| [`v3.9.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.9.0) | 2026-11-29 |\n| [`v3.8.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.8.0) | 2026-11-28 |\n| [`v3.7.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.7.0) | 2026-11-28 |\n| [`v3.6.1`](https://github.com/pwfabric/pwfabric/releases/tag/v3.6.1) | 2026-11-27 |\n| [`v3.6.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.6.0) | 2026-11-24 |\n| [`v3.5.1`](https://github.com/pwfabric/pwfabric/releases/tag/v3.5.1) | 2026-11-23 |\n| [`v3.5.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.5.0) | 2026-11-22 |\n| [`v3.4.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.4.0) | 2026-11-20 |\n| [`v3.3.1`](https://github.com/pwfabric/pwfabric/releases/tag/v3.3.1) | 2026-11-20 |\n| [`v3.3.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.3.0) | 2026-11-20 |\n| [`v3.2.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.2.0) | 2026-11-20 |\n| [`v3.1.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.1.0) | 2026-11-19 |\n| [`v3.0.1`](https://github.com/pwfabric/pwfabric/releases/tag/v3.0.1) | 2026-11-18 |\n| [`v3.0.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.0.0) | 2026-11-18 |\n| [`v2.2.0`](https://github.com/pwfabric/pwfabric/releases/tag/v2.2.0) | 2026-11-17 |\n| [`v2.1.0`](https://github.com/pwfabric/pwfabric/releases/tag/v2.1.0) | 2026-11-17 |\n| [`v2.0.0`](https://github.com/pwfabric/pwfabric/releases/tag/v2.0.0) | 2026-11-16 |\n| [`v1.2.0`](https://github.com/pwfabric/pwfabric/releases/tag/v1.2.0) | 2026-11-09 |\n| [`v1.1.0`](https://github.com/pwfabric/pwfabric/releases/tag/v1.1.0) | 2026-10-19 |\n| [`v1.0.0`](https://github.com/pwfabric/pwfabric/releases/tag/v1.0.0) | 2026-10-11 |\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on December 17, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px",
+                "borderRadius": "0px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← AI development",
+                    "href": "/ai",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "id": "next",
+                  "type": "link",
+                  "props": {
+                    "text": "Contributing →",
+                    "href": "/contributing",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "Tags",
+                    "href": "#tags",
+                    "level": 2
+                  },
+                  {
+                    "label": "Stable releases",
+                    "href": "#stable-releases",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px",
+                "borderRadius": "0px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CChangelog%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/changelog.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "to-top",
+                  "type": "back-to-top",
+                  "props": {
+                    "label": "Scroll to top"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}

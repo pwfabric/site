@@ -1,0 +1,285 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "architecture",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "Architecture",
+  "description": "How PWFabric turns an app written as JSON documents into a running page — the files of an app, the packages that read, build and run it, and the pwpack and pwapp forms it travels in.",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Architecture"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-button",
+              "props": {
+                "value": "# Architecture\n\nA PWFabric app is written as data: pages that place blocks, a plan, and\ndefinitions, all JSON. The engine validates those documents, compiles the\nblocks they place, and renders the result in a browser or on a server. It\nneeds no hosted service: what an app needs at runtime is in its bundle or\nbehind a documented protocol any host can implement.\n\n## The files of an app\n\nAn app is a folder. Every file in it has a format in the\n[specification](/specification).\n\n| File | What it holds | Format |\n|---|---|---|\n| `pwpack.json` | The app's id and version, the packs it stands on (each pinned by content hash) and the order of its pages | `pwpack-format` |\n| `app/surfaces/<key>.receipt.json` | One page: its block tree, the props of each block, bindings and capabilities | `receipt` |\n| `app/plan.json` | What the app is for, page by page, and the words its blocks read (`messages`) | `plan` |\n| `app/definitions/*.json` | Appearance, navigation, connections, entities and sign-in | `definitions` |\n| `atoms/` | The app's own blocks, if it has any: a `manifest.json` and a component per block | `block-manifest` |\n\nThe blocks a page places come from **packs**. A pack is a folder of atoms —\nblocks, patterns, themes, capabilities, connectors — and every app stands on a\n[foundation](/foundation) pack. A block's `manifest.json` declares its props\nonce, as data, with their defaults and JSON schemas, and carries its\n`knowledge`: its purpose, its use cases, what it composes with and when not to\nuse it.\n\n## The packages\n\n| Package | Its part | Licence |\n|---|---|---|\n| `@pwfabric/contracts` | The types and schemas every other part agrees on | Apache-2.0 |\n| `@pwfabric/pack` | Reads, validates, hashes and writes pwpack folders and archives | Apache-2.0 |\n| `@pwfabric/compiler` | Compiles a block or capability source into the module the runtime loads | BSL 1.1 |\n| `@pwfabric/core` | Primitives the other packages build on | BSL 1.1 |\n| `@pwfabric/runtime` | The renderer: blocks, bindings, capabilities, appearance | BSL 1.1 |\n| `@pwfabric/runner` | Runs a pwapp — routing, navigation, sign-in — and carries the renderer it draws with (`@pwfabric/runner/embed`, `embed.js`, `static.js`) | BSL 1.1 |\n| `@pwfabric/cli` | `pwf`: create, validate, build, pack and run apps from the command line | Apache-2.0 |\n\nThe core packages release together under one version; the CLI has a version\nline of its own. See [Licensing](/licence) for what each licence permits.\n\n## From source to a running page\n\n```bash\npwf create my-app --foundation <pack>   # the app folder\npwf validate                            # every finding\npwf build                               # the pwapp, in .pwf/out/\npwf pack                                # the .pwpack archive\n```\n\n1. **Create.** [`pwf create`](/cli#pwf-create) writes the folder and pins the\n   foundation pack in `pwpack.json`; [`pwf add`](/cli#pwf-add) pins more packs.\n   Each pack is copied into `.pwf/packs/`, so the app builds offline against\n   exactly the packs it was written for.\n2. **Validate.** [`pwf validate`](/cli#pwf-validate) checks every document\n   against its contract and reports each finding with a code and the path of\n   the file and value it is about.\n3. **Build.** [`pwf build`](/cli#pwf-build) compiles each block the app places\n   into one hash-pinned bundle and writes the **pwapp**: an `index.html` shell,\n   the app's declaration files in `pwpack/`, the block bundles in `blocks/`,\n   and the runner and renderer in `assets/`. With `--router path`, every\n   page's document also holds that page's first frame as plain HTML.\n4. **Run.** In the browser, the runner reads the declaration files, mounts the\n   renderer and adds routing, navigation and visitor sign-in. The renderer\n   fills in each block's prop defaults and checks their shapes before the\n   block renders.\n\n## pwpack and pwapp\n\nAn app travels in two forms.\n\n| Form | What it is | Runs by itself |\n|---|---|---|\n| **pwpack** | The app's source: the folder above, or the deterministic `.pwpack` archive [`pwf pack`](/cli#pwf-pack) writes. Its content hash is computed from paths and bytes only. | No: it has no engine in it |\n| **pwapp** | The built app: the source plus the compiled blocks and a copy of the runner. | Yes, on any static host, with no Node process |\n\nThe [envelope](/self-host/envelope) page lists the files of a pwapp;\n[Self-hosting](/self-host) shows how a host serves one.\n\n## What the engine leaves to others\n\nThe engine renders apps. It does not know about accounts, plans, billing,\ntenants or marketplaces: those belong to platforms built on top of it.\nAddresses are configuration, never constants. When an app reads or writes\nrecords, or signs its visitors in, it does so through two documented\nprotocols, the [data protocol](/self-host/data) and the\n[session protocol](/self-host/session), so any server that implements them\nwill do. A static app makes no request beyond its own files.\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed",
+                "size": "md"
+              },
+              "style": {
+                "borderRadius": "var(--pw-border-radius-sm)",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# Architecture\n\nA PWFabric app is written as data: pages that place blocks, a plan, and\ndefinitions, all JSON. The engine validates those documents, compiles the\nblocks they place, and renders the result in a browser or on a server. It\nneeds no hosted service: what an app needs at runtime is in its bundle or\nbehind a documented protocol any host can implement.\n\n## The files of an app\n\nAn app is a folder. Every file in it has a format in the\n[specification](/specification).\n\n| File | What it holds | Format |\n|---|---|---|\n| `pwpack.json` | The app’s id and version, the packs it stands on (each pinned by content hash) and the order of its pages | `pwpack-format` |\n| `app/surfaces/<key>.receipt.json` | One page: its block tree, the props of each block, bindings and capabilities | `receipt` |\n| `app/plan.json` | What the app is for, page by page, and the words its blocks read (`messages`) | `plan` |\n| `app/definitions/*.json` | Appearance, navigation, connections, entities and sign-in | `definitions` |\n| `atoms/` | The app’s own blocks, if it has any: a `manifest.json` and a component per block | `block-manifest` |\n\nThe blocks a page places come from **packs**. A pack is a folder of atoms —\nblocks, patterns, themes, capabilities, connectors — and every app stands on a\n[foundation](/foundation) pack. A block’s `manifest.json` declares its props\nonce, as data, with their defaults and JSON schemas, and carries its\n`knowledge`: its purpose, its use cases, what it composes with and when not to\nuse it.\n\n## The packages\n\n| Package | Its part | Licence |\n|---|---|---|\n| `@pwfabric/contracts` | The types and schemas every other part agrees on | Apache-2.0 |\n| `@pwfabric/pack` | Reads, validates, hashes and writes pwpack folders and archives | Apache-2.0 |\n| `@pwfabric/compiler` | Compiles a block or capability source into the module the runtime loads | BSL 1.1 |\n| `@pwfabric/core` | Primitives the other packages build on | BSL 1.1 |\n| `@pwfabric/runtime` | The renderer: blocks, bindings, capabilities, appearance | BSL 1.1 |\n| `@pwfabric/runner` | Runs a pwapp — routing, navigation, sign-in — and carries the renderer it draws with (`@pwfabric/runner/embed`, `embed.js`, `static.js`) | BSL 1.1 |\n| `@pwfabric/cli` | `pwf`: create, validate, build, pack and run apps from the command line | Apache-2.0 |\n\nThe core packages release together under one version; the CLI has a version\nline of its own. See [Licensing](/licence) for what each licence permits.\n\n## From source to a running page\n\n```bash\npwf create my-app --foundation <pack>   # the app folder\npwf validate                            # every finding\npwf build                               # the pwapp, in .pwf/out/\npwf pack                                # the .pwpack archive\n```\n\n1. **Create.** [`pwf create`](/cli#pwf-create) writes the folder and pins the\n   foundation pack in `pwpack.json`; [`pwf add`](/cli#pwf-add) pins more packs.\n   Each pack is copied into `.pwf/packs/`, so the app builds offline against\n   exactly the packs it was written for.\n2. **Validate.** [`pwf validate`](/cli#pwf-validate) checks every document\n   against its contract and reports each finding with a code and the path of\n   the file and value it is about.\n3. **Build.** [`pwf build`](/cli#pwf-build) compiles each block the app places\n   into one hash-pinned bundle and writes the **pwapp**: an `index.html` shell,\n   the app’s declaration files in `pwpack/`, the block bundles in `blocks/`,\n   and the runner and renderer in `assets/`. With `--router path`, every\n   page’s document also holds that page’s first frame as plain HTML.\n4. **Run.** In the browser, the runner reads the declaration files, mounts the\n   renderer and adds routing, navigation and visitor sign-in. The renderer\n   fills in each block’s prop defaults and checks their shapes before the\n   block renders.\n\n## pwpack and pwapp\n\nAn app travels in two forms.\n\n| Form | What it is | Runs by itself |\n|---|---|---|\n| **pwpack** | The app’s source: the folder above, or the deterministic `.pwpack` archive [`pwf pack`](/cli#pwf-pack) writes. Its content hash is computed from paths and bytes only. | No: it has no engine in it |\n| **pwapp** | The built app: the source plus the compiled blocks and a copy of the runner. | Yes, on any static host, with no Node process |\n\nThe [envelope](/self-host/envelope) page lists the files of a pwapp;\n[Self-hosting](/self-host) shows how a host serves one.\n\n## What the engine leaves to others\n\nThe engine renders apps. It does not know about accounts, plans, billing,\ntenants or marketplaces: those belong to platforms built on top of it.\nAddresses are configuration, never constants. When an app reads or writes\nrecords, or signs its visitors in, it does so through two documented\nprotocols, the [data protocol](/self-host/data) and the\n[session protocol](/self-host/session), so any server that implements them\nwill do. A static app makes no request beyond its own files.\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on December 17, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px",
+                "borderRadius": "0px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← Overview",
+                    "href": "/",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "id": "next",
+                  "type": "link",
+                  "props": {
+                    "text": "Quickstart →",
+                    "href": "/quickstart",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "The files of an app",
+                    "href": "#the-files-of-an-app",
+                    "level": 2
+                  },
+                  {
+                    "label": "The packages",
+                    "href": "#the-packages",
+                    "level": 2
+                  },
+                  {
+                    "label": "From source to a running page",
+                    "href": "#from-source-to-a-running-page",
+                    "level": 2
+                  },
+                  {
+                    "label": "pwpack and pwapp",
+                    "href": "#pwpack-and-pwapp",
+                    "level": 2
+                  },
+                  {
+                    "label": "What the engine leaves to others",
+                    "href": "#what-the-engine-leaves-to-others",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px",
+                "borderRadius": "0px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CArchitecture%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/architecture.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "to-top",
+                  "type": "back-to-top",
+                  "props": {
+                    "label": "Scroll to top"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}
