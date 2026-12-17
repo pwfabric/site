@@ -1,212 +1,163 @@
 ---
-title: defineCapability()
-description: Author a capability — a stable id, a typed input/output contract, an executor and an optional configuration schema — with the fluent CapabilityBuilder.
-updated: 2026-11-16
+title: Capabilities
+description: A capability in PWFabric 5.0 — an atom with no view that offers an app helpers, called in an expression, and actions, run by a behavior — its manifest (namespace, helpers, actions), its handler.ts, how an app calls it and how a build ships it.
+updated: 2026-12-18
 ---
 
-# `defineCapability()`
+# Capabilities
 
-`defineCapability()` returns a fluent `CapabilityBuilder`. You chain the
-capability's identity, its contract and its executor, then call `.build()` to
-get a `Capability` object. The function and the class live in
-`@pwfabric/contracts` and are re-exported by `@pwfabric/core` and by the
-authoring package; the contract and configuration builders are imported from `core`.
+A capability is a pack atom with no view of its own: functions an app calls.
+It offers **helpers**, called in an expression (`{{iban.format(state.iban)}}`),
+and **actions**, run by a behavior or a block's action
+(`{ "type": "capability", "capability": "iban", "action": "check" }`). Use one
+for what a block should not do: formatting and checking values, small sums,
+an export, a call to a host service.
 
-```ts
-import { defineCapability } from '@pwfabric/authoring'
-import { defineContract, objectSchema } from '@pwfabric/core'
-
-export const SearchCapability = defineCapability<{ query: string }, { hits: string[] }>()
-  .id('app/search')
-  .version('1.0.0')
-  .name('Full-text search')
-  .description('Searches the indexed content for a query.')
-  .state('stable')
-  .contract(
-    defineContract()
-      .id('app/search.query')
-      .name('Search query')
-      .input(objectSchema<{ query: string }>())
-      .output(objectSchema<{ hits: string[] }>())
-      .build(),
-  )
-  .execute(async (input, ctx) => {
-    ctx.logger.info('search', { query: input.query })
-    return { hits: [] }
-  })
-  .build()
+```text
+atoms/capabilities/<name>/manifest.json   what it offers: its namespace, helpers and actions
+atoms/capabilities/<name>/handler.ts      the module that exports them
 ```
 
-## Signature
+The atom's id is `capability.<name>` (4.x wrote `platform/<name>`).
 
-```ts
-function defineCapability<TInput = unknown, TOutput = unknown>(): CapabilityBuilder<TInput, TOutput>
+**From 4.x.** In 4.x a capability atom was a declaration (an id, a typed
+contract, an executor, built with `defineCapability()`) that no app could
+call by name. 5.0 makes it callable: a 4.x capability atom (one without
+`namespace`) is reported `CAPABILITY_NOT_CALLABLE` and never shipped. The
+engine's own services a page binds (`platform/persistence` for data and
+state, `platform/entities` for records) are unchanged: see
+[Data and receipts](/self-host/data). See [Upgrading to 5.0](/upgrading-to-5).
+
+## The manifest
+
+```json
+{
+  "id": "capability.iban",
+  "kind": "capability",
+  "version": "0.1.0",
+  "name": "IBAN",
+  "state": "stable",
+  "namespace": "iban",
+  "helpers": [
+    { "name": "format", "description": "An IBAN in groups of four characters." }
+  ],
+  "actions": [
+    { "name": "check", "description": "Whether an IBAN is well formed: { ok: boolean }." }
+  ]
+}
 ```
 
-`.contract()` re-types the builder from the contract's input and output, so
-the type parameters on `defineCapability` are optional.
-
-Source: `packages/contracts/src/capability/builder.ts` (`defineCapability`, `CapabilityBuilder`).
-
-## Builder methods
-
-### Required before `.build()`
-
-| Method | Purpose |
-|---|---|
-| `.id(id)` | Stable capability id, e.g. `'app/search'` |
-| `.name(name)` | Display name |
-| `.contract(contract)` | The typed input/output contract, from `defineContract()` |
-| `.execute(fn)` | `(input, ctx) => Promise<output>` — the implementation |
-
-`.build()` throws `Capability ID is required`, `Capability name is required`,
-`Capability contract is required` or `Capability executor is required` when
-one is missing; nothing else is checked at build time.
-
-### Optional metadata
-
-| Method | Default | Purpose |
+| Member | Required | Meaning |
 |---|---|---|
-| `.version(semver)` | `'0.1.0'` | Parsed into `{ major, minor, patch }`; an unparsable string falls back to the contracts' initial version |
-| `.description(text)` | — | Free text |
-| `.state(state)` | `'draft'` | `'draft'` · `'alpha'` · `'beta'` · `'stable'` · `'deprecated'` |
-| `.domain(domainId)` | — | Grouping domain, a `DomainId` (make one with `domainId()` from `@pwfabric/contracts`) |
-| `.tags(tags)` | — | Free-form tags |
-| `.timeout(ms)` | — | Recorded on `metadata.timeout` |
-| `.retryable(value = true)` | — | Recorded on `metadata.retryable` |
-| `.idempotent(value = true)` | — | Recorded on `metadata.idempotent` |
+| `namespace` | yes | `^[a-z][a-z0-9_]{0,31}$`: what an app writes before the dot. Unique among the app and the packs it pins (`CAPABILITY_NAMESPACE_DUPLICATE`) |
+| `helpers` | one of the two | `{ name, description }[]`: the helpers the module exports |
+| `actions` | one of the two | `{ name, description, input? }[]`: the actions it exports; `input` is an optional JSON Schema of their input |
 
-### Wiring
+A name is `^[a-z][A-Za-z0-9_]{0,63}$`, unique within the capability. The
+manifest names what the module exports, so a builder and a validator know
+them without running it; a fault in it is `CAPABILITY_INVALID` (an error).
 
-| Method | Purpose |
-|---|---|
-| `.dependsOn(id)` | Appends to `dependencies`; call one per dependency |
-| `.configSchema(schema)` | A `ConfigSchema` from `defineConfigSchema()` |
+## The module
 
-Source: `packages/contracts/src/capability/builder.ts`,
-`packages/contracts/src/fabric/capability.ts` (`CapabilityState`, `CapabilityMetadata`).
+```ts
+export const helpers = {
+  format: (iban: unknown): string =>
+    String(iban ?? '').replace(/\s+/g, '').replace(/(.{4})/g, '$1 ').trim(),
+}
 
-## What `.build()` returns
+export const actions = {
+  check: async (input: { iban?: unknown }): Promise<{ ok: boolean }> => ({
+    ok: /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(String(input.iban ?? '').replace(/\s+/g, '')),
+  }),
+}
+```
 
-A `Capability` with:
+- **Helpers** are synchronous and pure: they run while a page is drawn, the
+  static first paint included, with no DOM, no network and no state.
+- **Actions** take a JSON object and a context (`signal`, aborted when the
+  page goes; `locale`; `interactive`, `false` on an inert page, where an
+  action must not write or send) and return a JSON value or a promise of one.
+  Only JSON reaches the page.
 
-| Member | Type |
-|---|---|
-| `id` | `CapabilityId` |
-| `version` | `SemanticVersion` — `{ major, minor, patch, prerelease? }` |
-| `contract` | `Contract<TInput, TOutput>` |
-| `dependencies` | `readonly CapabilityId[]` |
-| `metadata` | `{ name, state, description?, domain?, tags?, timeout?, retryable?, idempotent? }` |
-| `configSchema` | `ConfigSchema?` — only if you set one |
-| `execute(input, ctx)` | Calls your executor directly |
+## Calling it from a page
 
-The built object does not validate input or output itself: `execute` hands
-`input` to your function as-is. The contract carries `validateInput()` and
-`validateOutput()` for whoever runs the capability to call.
+A helper is called in any expression, `{{<namespace>.<helper>(…)}}`. A page's
+own names (a source, a state key) win over a namespace of the same name.
 
-Source: `packages/contracts/src/capability/builder.ts` (`SimpleCapability`),
-`packages/core/src/contract-builder.ts` (`SimpleContract`).
+```json
+{ "id": "pay-to", "type": "text", "props": { "content": "Pay to {{iban.format(state.iban)}}" } }
+```
 
-## The execution context
+An action is run by a behavior (or a block's `action` prop):
 
-Your executor's second argument is an `ExecutionContext`:
+```json
+{
+  "capability": "platform/persistence",
+  "required": true,
+  "config": {
+    "initialState": { "iban": "TR330006100519786457841326", "check": null, "checking": false },
+    "behaviors": [
+      {
+        "id": "check-iban",
+        "event": "block:click",
+        "targetBlockId": "check",
+        "actions": [
+          { "type": "capability", "capability": "iban", "action": "check",
+            "input": { "iban": "{{state.iban}}" }, "loadingKey": "checking", "resultKey": "check" }
+        ]
+      }
+    ]
+  }
+}
+```
 
 | Member | Meaning |
 |---|---|
-| `traceId`, `spanId`, `parentSpanId?` | Correlation ids |
-| `fabricId`, `manifestationId?` | Where the call runs |
-| `startedAt`, `timeout?` | Timing |
-| `data` | `Record<string, unknown>` passed through the execution |
-| `logger` | `debug` / `info` / `warn` / `error` `(message, data?)` |
-| `invoke(capabilityId, input)` | Runs a dependency, named by a `CapabilityId` (`capabilityId()` from `@pwfabric/contracts`); resolves to `{ success: true, data }` or `{ success: false, error }` |
-| `child(spanId)` | A nested context |
+| `capability`, `action` | The namespace and the action's name |
+| `input` | A JSON object, resolved like the rest of the action |
+| `loadingKey` | A state key set to `true` while the action runs |
+| `resultKey` | A state key that receives the JSON result |
+| `errorKey` | A state key that receives the reason of a failure (cleared when it starts); the failure is also written to the console |
+| `onSuccess` | Actions run after it succeeded; a string in them may read `result` |
 
-Dependencies you declared with `.dependsOn()` are the ones you call through
-`ctx.invoke()`:
+An inert page (an editor, a preview) runs nothing.
 
-```ts
-import { capabilityId } from '@pwfabric/contracts'
+## How a build ships it
 
-defineCapability()
-  .id('app/checkout')
-  .name('Checkout flow')
-  .dependsOn('platform/persistence')
-  .dependsOn('app/payments')
-  .contract(/* … */)
-  .execute(async (input, ctx) => {
-    const paid = await ctx.invoke(capabilityId('app/payments'), { amount: input.total })
-    if (!paid.success) throw new Error(paid.error.message)
-    return { orderId: '…' }
-  })
-  .build()
+`pwf build` compiles every capability atom of the app and its pinned packs
+and ships the ones the app uses (an expression that calls `<namespace>.` or
+an action naming the namespace, anywhere in `app/`) as
+`capabilities/<namespace>.<hash>.mjs`, listed in
+`capabilities/manifest.json`:
+
+```json
+[{ "namespace": "iban", "moduleUrl": "capabilities/iban.34ade4a4.mjs", "integrity": "<sha256 hex>",
+   "helpers": ["format"], "actions": ["check"], "execution": { "mode": "trusted", "profile": "native" } }]
 ```
 
-Source: `packages/contracts/src/fabric/execution.ts`
-(`ExecutionContext`, `ExecutionLogger`, `ExecutionResult`).
+Each module carries its integrity and the build's execution decision, as a
+block module does. The runner verifies a module's bytes before evaluating it
+and loads the modules before the first page is drawn, so a helper draws in
+the first frame; the boot script's `manifestLocks` lock the manifest. A
+capability of a pack drawn from its `view/1` data only is not shipped
+(`EXECUTION_BLOCKED`).
 
-## Contracts and schemas
+Source: `packages/contracts/src/fabric/capability-module.ts`
+(`CapabilityModule`, `CapabilityActionContext`, `CAPABILITY_NAMESPACE_PATTERN`,
+`CapabilityModuleDescriptor`),
+`packages/contracts/src/fabric/surface-schema.schema.ts` (the `capability`
+action), `packages/runtime/src/capability-modules.ts`,
+`packages/cli/src/dev/capabilities.ts`; the specification's
+`capability-module.md`.
 
-`defineContract()` is the same kind of builder: `.id()`, `.name()`,
-`.version()`, `.description()`, `.state()`, `.tags()`, `.input(schema)`,
-`.output(schema)`, `.build()`. Build throws without an id or a name. Input and
-output default to `anySchema()`.
+## `defineCapability()` in a host
 
-Two schema constructors ship with `core`:
-
-| Constructor | What it checks |
-|---|---|
-| `anySchema<T>()` | Nothing; every value passes |
-| `objectSchema<T>()` | That the value is a non-null object. Fields are **not** checked; the type parameter is for inference only |
-
-Source: `packages/core/src/contract-builder.ts`
-(`ContractBuilder`, `anySchema`, `objectSchema`).
-
-## Configuration schema
-
-A capability that needs values from whoever installs it declares a
-`ConfigSchema`:
-
-```ts
-import { defineCapability } from '@pwfabric/authoring'
-import { defineConfigSchema } from '@pwfabric/core'
-
-defineCapability()
-  .id('integrations/payments')
-  .name('Payments')
-  .configSchema(
-    defineConfigSchema()
-      .field('publishableKey', (f) => f.string().required().label('Publishable key'))
-      .field('webhookSecret', (f) => f.string().required().sensitive().label('Webhook secret'))
-      .field('currency', (f) => f.select(['USD', 'EUR', 'GBP']).default('USD').label('Currency'))
-      .build(),
-  )
-  .contract(/* … */)
-  .execute(/* … */)
-  .build()
-```
-
-`FieldBuilder` methods: `string()`, `number()`, `boolean()`,
-`select(options)`, `multiSelect(options)`, `url()`, `email()`, `json()`,
-`required()`, `default(value)`, `label(text)`, `description(text)`,
-`sensitive()`, `min(n)`, `max(n)`, `pattern(source, message?)` (a regular expression as a string). Fields can be
-grouped with `.group(name, (g) => g.field(…))`.
-
-Source: `packages/core/src/config-schema-builder.ts`
-(`FieldBuilder`, `ConfigSchemaBuilder`, `defineConfigSchema`).
-
-## Shipping the capability
-
-In a pwpack source tree a capability is `capabilities/<name>/handler.ts` with
-a `manifest.json` beside it (`kind: "capability"`; the manifest's `config`
-field is derived from your `configSchema` at build). Like a block it is
-bundled to an ES module and travels by hash. See
-[How a block reaches a page](/authoring#how-a-block-reaches-a-page) for the
-manifest and bundle shapes, which are shared.
-
-Source: `packages/contracts/src/fabric/atom.ts`
-(`ATOM_KIND_META.capability.pathConvention`, `AtomFileManifest.config`).
+`@pwfabric/contracts` (and `@pwfabric/core`) still export
+`defineCapability()` and `CapabilityBuilder`, a fluent builder of `Capability`
+objects for code that runs in a host. They are not how an app calls a
+capability: an app reaches functions only through a capability atom as above.
 
 ## See also
 
-- [`defineBlock()`](/authoring/define-block) — author a single block type
-- [`defineFactory()`](/authoring/define-factory) — generate a block tree from configuration
+- [Writing a block](/authoring/define-block): the units a page places
+- [Patterns](/authoring/define-factory): a block tree with slots, applied to make a page

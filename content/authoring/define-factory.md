@@ -1,161 +1,109 @@
 ---
-title: defineFactory()
-description: Generate a block tree from typed configuration with defineFactory() — what build() returns, when configuration is validated, and the composition helpers.
-updated: 2026-11-16
+title: Patterns
+description: A parameterised block tree in PWFabric 5.0 is a pattern — a JSON atom with slots that pwf page add applies to make a page. defineFactory() and @pwfabric/authoring are gone in 5.0; this page shows what replaces them.
+updated: 2026-12-18
 ---
 
-# `defineFactory()`
+# Patterns
 
-`defineFactory()` registers a builder that turns a configuration object into
-an array of blocks with generated ids. Factories are how you write a
-parameterised fragment — a hero, a feature grid, a whole pricing section — as
-code, once.
+A pattern is a block tree with **slots**: a hero, a feature band, a whole
+pricing section, written once and filled in each time it is used. A pack
+ships each pattern as one JSON file, `atoms/patterns/<name>.json`, and
+[`pwf page add --pattern`](/cli#pwf-page) applies it to make a page.
 
-```ts
-import { defineFactory } from '@pwfabric/authoring'
-import { z } from 'zod'
+**From 4.x.** `defineFactory()` (a TypeScript builder whose `build(config)`
+returned blocks with generated ids), `composeFactoryOutputs`,
+`wrapInContainer` and the rest of `@pwfabric/authoring` are gone in 5.0. A
+fragment you generated with a factory is a pattern now: its configuration
+becomes the pattern's slots, its block tree the pattern's `snippet`, and the
+generated ids an `{{ID}}` prefix. Code that has to compute a page at build
+time writes the receipt JSON itself; the engine reads receipts, not
+factories. See [Upgrading to 5.0](/upgrading-to-5).
 
-export const LandingPageFactory = defineFactory({
-  id: 'landing-page',
-  name: 'Landing Page',
-  configSchema: z.object({
-    title: z.string(),
-    subtitle: z.string().optional(),
-    ctaLabel: z.string().default('Get started'),
-    ctaHref: z.string().url(),
-  }),
-  build: (config) => [
-    { type: 'heading', props: { content: config.title, level: 1, align: 'center' } },
-    { type: 'text', props: { content: config.subtitle ?? '', align: 'center' } },
-    { type: 'button', props: { label: config.ctaLabel, href: config.ctaHref, variant: 'primary' } },
-  ],
-})
+## A pattern
 
-const blocks = LandingPageFactory.build({ title: 'Welcome', ctaLabel: 'Start', ctaHref: 'https://example.com' })
-```
-
-## Signature
-
-```ts
-function defineFactory<TConfig extends Record<string, unknown> = Record<string, unknown>>(
-  options: FactoryOptions<TConfig>
-): FactoryDefinition<TConfig>
-```
-
-The result is `Object.freeze`d.
-
-Source: `packages/authoring/src/define-factory.ts` (`defineFactory`),
-`packages/authoring/src/types.ts` (`FactoryOptions`, `FactoryDefinition`).
-
-## Options
-
-| Field | Type | Required | Meaning |
-|---|---|---|---|
-| `id` | `string` | yes | 2–50 characters, kebab-case (`^[a-z][a-z0-9]*(-[a-z0-9]+)*$`); anything else throws |
-| `build` | `(config: TConfig) => readonly BlockSpec[]` | yes | Returns block specs; a non-function throws `Factory build function is required` |
-| `name` | `string` | no | Defaults to `id` |
-| `description` | `string` | no | Defaults to `''` |
-| `configSchema` | `ZodSchema<TConfig>` | no | Used by `validateConfig()` only, see below |
-
-A `BlockSpec` is `{ type, props, children? }` — a block without an `id`.
-
-Source: `packages/authoring/src/define-factory.ts` (`validateFactoryId`),
-`packages/authoring/src/types.ts` (`BlockSpec`, `FactoryOptions`).
-
-## What you get back
-
-| Member | Type | Meaning |
-|---|---|---|
-| `id`, `name`, `description` | `string` | As given, with the defaults above |
-| `configSchema` | `ZodSchema?` | Present only if you passed one |
-| `build(config)` | `(config) => readonly Block[]` | Your `build`, with every spec turned into a `Block` |
-| `validateConfig(config)` | `(config: unknown) => FactoryValidationResult` | Checks `config` against `configSchema` |
-
-`build()` converts each spec by adding an `id` of the form
-`<type>-<counter>-<base36 time>` and a `layout` — the registered default
-layout for that block type, or the engine default
-`{ span: { xs: 4, sm: 8, md: 8, lg: 12 } }`. Children are converted
-recursively.
-
-Source: `packages/authoring/src/define-factory.ts`
-(`specToBlock`, `generateBlockId`),
-`packages/core/src/blocks/layout-schema.ts` (`DEFAULT_BLOCK_LAYOUT`).
-
-## Validation is a separate call
-
-`build()` does **not** validate its argument. It passes `config` straight to
-your function, so a wrong config produces wrong blocks, not an error. Call
-`validateConfig()` first when the input is untrusted:
-
-```ts
-const check = LandingPageFactory.validateConfig({ title: 'Welcome', ctaHref: 'not-a-url' })
-
-if (!check.valid) {
-  for (const e of check.errors ?? []) console.error(e.path, e.message)
-} else {
-  const blocks = LandingPageFactory.build(check.config!)
+```json
+{
+  "name": "call-to-action",
+  "role": "band",
+  "body": "any",
+  "layoutOnly": true,
+  "description": "A heading, a sentence and one button that asks the visitor to act.",
+  "provenPattern": "The closing band of this app's own landing pages.",
+  "knowledge": {
+    "purpose": "Ask the visitor to take the one next step",
+    "useCases": ["The end of a landing page", "A sign-up prompt after a feature list"],
+    "composesWith": ["page-header"],
+    "antiPatterns": ["Two competing buttons: keep one action"]
+  },
+  "mobileCollapse": "Already one column; the button takes the full width.",
+  "placeholders": {
+    "{{TITLE}}": "heading.text — e.g. Start today",
+    "{{BODY}}": "text.content — one sentence",
+    "{{LABEL}}": "button.label — e.g. Create an account",
+    "{{HREF}}": { "description": "where the button goes, an app path such as /signup", "type": "url" }
+  },
+  "usesBlocks": ["section", "heading", "text", "button"],
+  "snippet": {
+    "id": "{{ID}}", "type": "section", "props": {},
+    "children": [
+      { "id": "{{ID}}-title", "type": "heading", "props": { "text": "{{TITLE}}", "level": "h2" } },
+      { "id": "{{ID}}-body", "type": "text", "props": { "content": "{{BODY}}" } },
+      { "id": "{{ID}}-go", "type": "button", "props": { "label": "{{LABEL}}", "href": "{{HREF}}", "variant": "primary" } }
+    ]
+  }
 }
 ```
 
-The result is `{ valid: true, config }` (the parsed config, Zod defaults
-applied) or `{ valid: false, errors: [{ path, message }] }`. With no
-`configSchema`, every config is valid and returned as given.
+Put it in an app's (or a pack's) `atoms/patterns/call-to-action.json`, then:
 
-Source: `packages/authoring/src/define-factory.ts` (`validateConfig`),
-`packages/authoring/src/types.ts` (`FactoryValidationResult`, `FactoryValidationError`).
-
-## Composing
-
-A factory's `build` returns specs by `type`, so it can reference any block
-the surface will be able to resolve — first-party, installed, or one of your
-own `defineBlock` types.
-
-```ts
-defineFactory({
-  id: 'pricing-section',
-  configSchema: z.object({
-    heading: z.string(),
-    tiers: z.array(z.object({ name: z.string(), price: z.number(), features: z.array(z.string()) })),
-  }),
-  build: (config) => [
-    { type: 'heading', props: { content: config.heading, level: 2, align: 'center' } },
-    {
-      type: 'grid',
-      props: { columns: config.tiers.length, gap: 'lg' },
-      children: config.tiers.map((tier) => ({
-        type: 'pricing-card',
-        props: { title: tier.name, price: tier.price, features: tier.features },
-      })),
-    },
-  ],
-})
+```bash
+pwf page add join --title "Join us" --pattern call-to-action \
+  --slot TITLE="Start today" --slot BODY="It takes a minute." \
+  --slot LABEL="Create an account" --slot HREF=/signup
 ```
 
-Three helpers work on `build()` output:
+`pwf page add` writes `app/surfaces/join.receipt.json` with the snippet
+filled in (ids `join`, `join-title`, `join-body`, `join-go`: `--id` sets
+another prefix) and adds `join` to the page order. Every slot needs a value:
+a missing one is refused with `PATTERN_SLOT_MISSING`, which lists each slot
+with its description, and nothing is invented. A value that reads as JSON (a
+list, an object, a number, a boolean, `null`) is put in as JSON.
+`--pattern <pack id>/<name>` takes a pattern of a pinned pack; a bare name
+looks in the app's own `atoms/patterns/` first, then in its pinned packs.
 
-| Helper | Returns |
-|---|---|
-| `composeFactoryOutputs(a, b, …)` | One flat block array |
-| `wrapInContainer(blocks, props?)` | A single `container` block whose `children` are `blocks`; `props` defaults to `{ direction: 'column', gap: 24 }` and is spread over |
-| `isFactoryDefinition(value)` | Type guard: `id`, `name`, `build`, `validateConfig` present |
+## Members
 
-`resetIdCounter()` resets the counter used in generated ids, for
-deterministic tests.
+| Member | Required | Meaning |
+|---|---|---|
+| `name` | yes | `[a-z0-9-]`, the file's stem |
+| `role` | yes | `band` (a full-width slab rooted in a `section`), `part` (goes inside a band), `shell` or `weave` (carry a main slot the bands sit in) |
+| `placeholders` | yes | Every slot: `"{{NAME}}"` → a description, or `{ description, type }` where the type carries a rule (`field`, `url`) |
+| `snippet` | yes | The block tree, as receipt block nodes, before the slots are filled |
+| `usesBlocks` | yes | Every block type the snippet places, no more and no less |
+| `layoutOnly` | one of the two | `true`: arrangement and words only, no wiring |
+| `dataSources`, `initialState`, `sessionState`, `behaviors`, `formBindings` | one of the two | The wiring the pattern moves into the page's data configuration when it is applied |
+| `body`, `chrome`, `detail` | bands and shells | The body arrangement a band belongs to (`flow`, `grid`, `dense`, `split`, `any`); a shell's navigation |
+| `description`, `knowledge`, `provenPattern`, `mobileCollapse` | `description` and `knowledge` | For the people and models who choose a pattern; they never change what it expands to |
 
-Source: `packages/authoring/src/define-factory.ts`
-(`composeFactoryOutputs`, `wrapInContainer`, `isFactoryDefinition`, `resetIdCounter`).
+`pwf validate` checks a pattern's placed blocks against their manifests as it
+checks a receipt's (a prop the block does not declare is
+`BLOCK_PROP_UNKNOWN`). The full format, with the rules no JSON Schema can
+state, is the `pattern-format` document of the
+[specification](/specification).
 
-## Where a factory lives
+## Patterns that ship with packs
 
-A factory is not an atom. The kinds a pwpack can carry are `block`,
-`surface`, `capability`, `ui-appearance`, `pattern`, `icon-set`, `connector`,
-`provider` and `auth-provider`; there is no `factory` kind and no folder for
-one. A factory is code you run: its `build()` output is blocks, and blocks go
-wherever blocks go — into a surface you save, or a receipt you write.
+The foundation carries blocks, a base theme and icons, and no patterns: in
+foundation 4.1 the page shells and page parts left it. A pack of your own
+may carry patterns beside its blocks; the PhiWebs packs on
+[phiwebs.com](https://phiwebs.com) are one source of them, and are
+documented there.
 
-Source: `packages/contracts/src/fabric/atom.ts` (`ATOM_KINDS`).
+Source: `packages/cli/src/commands/page.ts`, the specification's
+`pattern-format.md`.
 
 ## See also
 
-- [`defineBlock()`](/authoring/define-block) — author a single block type
-- [`defineCapability()`](/authoring/define-capability) — declare a behaviour with a typed contract
+- [Writing a block](/authoring/define-block): the units a pattern places
+- [Capabilities](/authoring/define-capability): functions an app calls in an expression or an action

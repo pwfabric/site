@@ -1,7 +1,7 @@
 ---
 title: Visitor sign-in
 description: The session protocol a self-hosted pwapp runs when its pages are gated — the PKCE flow, the endpoints, where the session lives, refresh, sign-out, and what a self-host must configure.
-updated: 2026-12-13
+updated: 2026-12-18
 ---
 
 # Visitor sign-in and sessions
@@ -96,7 +96,7 @@ receives a code, a token or a credential must be `https` (`http` only on
 
 **`pwpack/auth.json`**, one of three shapes:
 
-```json
+```jsonc
 // external — the build appends offline_access to the declared scopes
 { "provider": "oauth2-pkce", "issuer": "https://…", "clientId": "…",
   "scopes": ["openid","profile","email","offline_access"],
@@ -345,7 +345,7 @@ confirms (cache positive answers briefly, negative ones never). On a plain
 static host there is no such gateway: receipts are plain files, and the only
 server-side enforcement is the record server's refusal of records.
 
-Source: `packages/runner/src/sign-in-gate.ts`, `…/login-button.ts`,
+Source: `packages/runner/src/sign-in-gate.ts`,
 `…/run-app.ts`.
 
 ## Self-host checklist
@@ -355,8 +355,9 @@ Source: `packages/runner/src/sign-in-gate.ts`, `…/login-button.ts`,
 1. Register a **public client** (PKCE, no secret). `clientId` goes in
    `auth.json`; the record server expects audience `identity.issuer.audience ?? clientId`.
 2. Register **one redirect URI**: `https://<host><app base>` — the shell's
-   pathname under hash routing, the `<base href>` under path routing.
-   Legacy `redirectPath` is honoured only if a callback already lands there.
+   pathname under hash routing, the `<base href>` under path routing. The
+   runner recognises a callback on any page; 5.0 no longer reads the 4.x
+   `redirectPath` of `auth.json`.
 3. The issuer's discovery document and token endpoint must answer
    cross-origin `fetch` from your host, or state `authorizeUrl`/`tokenUrl`
    in `auth.json` to skip discovery.

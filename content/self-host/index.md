@@ -1,7 +1,7 @@
 ---
 title: Self-hosting
 description: Run a pwapp on your own static host — what the runner needs from the host, and which protocols a server must speak when the app needs data or sign-in.
-updated: 2026-12-13
+updated: 2026-12-18
 ---
 
 # Self-hosting a pwapp
@@ -31,43 +31,51 @@ PWFabric apps writes the same layout. The app's source (a `pwpack`) has no
 engine in it and is not runnable on its own.
 
 Inside the folder, the runner reads plain JSON files and resolves blocks from a
-manifest next to them:
+manifest next to them (the asset names carry a content hash, `runner.<hash>.js`):
 
 ```text
-index.html            ← the shell: import map, renderer, mount point
+index.html            ← the shell: import map, the first frame, mount point
 _headers              ← the app's Content Security Policy, for hosts that read it
 publish.json          ← what was built: atoms, hashes, the policy
 assets/
   runner.js           ← @pwfabric/runner, copied in
-  boot.js             ← starts the runner: calls runApp()
-  seed.js             ← seeds the shared globals the block bundles read
-  embed.js, theme.css ← renderer and theme
-shims/                ← import-map shims the bundles resolve against
+  boot.js             ← starts the runner: calls runApp() with the manifest locks
+  embed.js, theme.css ← the renderer (@pwfabric/runner/embed) and the theme
+shims/                ← import-map targets the bundles resolve against
 pwpack/
-  project.json        ← the app: pages, routes, surfaces (required)
+  project.json        ← the app: pages and their receipt files (required)
   navigation.json     ← menus (optional)
   appearance.json     ← theme tokens (optional)
   auth.json           ← sign-in declaration (optional)
   connections.json    ← data connections (optional)
+  surfaces/           ← one receipt per page
 blocks/
-  manifest.json       ← which block bundles exist and where
+  manifest.json       ← which block bundles exist, their hashes and execution decision
   …                   ← the bundles themselves
 engines/
   manifest.json       ← connector engines (optional)
+capabilities/
+  manifest.json       ← the capability modules the app calls (only when it calls one)
+  …                   ← the modules themselves
+LICENSES/             ← the engine's licence texts and third-party notices
 ```
 
 The exact shape of each file is in [The envelope](/self-host/envelope).
 
 The runner asks for `auth.json` only when `project.json` declares an
 identity; every optional file that is missing is read as absent.
+`project.json` must name every page's receipt in `surfaceReceiptFiles`: the
+5.0 runner infers no path.
 
 Source: `packages/runner/src/load-envelope.ts` (`loadEnvelope`),
+`packages/runner/src/helpers.ts` (`receiptFilesOf`),
 `packages/cli/src/dev/assemble.ts` (the files `pwf build` writes).
 
 ## Mounting the runner
 
-A built app already contains an `index.html` that does this; it is shown here
-so you know what to keep when you replace the shell with your own page:
+A built app already contains an `index.html` that does this; it is shown here,
+cut down, so you know what to keep when you replace the shell with your own
+page:
 
 ```html
 <!doctype html>
@@ -77,11 +85,11 @@ so you know what to keep when you replace the shell with your own page:
     <meta http-equiv="Content-Security-Policy" content="…" />
     <link rel="stylesheet" href="./assets/theme.css" />
     <script type="importmap">{ "imports": { … } }</script>
-    <script src="./assets/embed.js"></script>
-    <script src="./assets/seed.js"></script>
+    <link rel="modulepreload" href="./assets/runner.js" />
+    <script async src="./assets/embed.js"></script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="pw-root" data-pw-static="home">…the first frame…</div></div>
     <script type="module" src="./assets/boot.js"></script>
   </body>
 </html>
@@ -92,31 +100,51 @@ so you know what to keep when you replace the shell with your own page:
 ```js
 import { runApp } from './runner.js'
 
-runApp({ source: './pwpack', blocks: './blocks/', engines: './engines', router: 'hash' })
+runApp({
+  manifestLocks: { blocks: '<sha256>', engines: '<sha256>', capabilities: '<sha256>' },
+  source: './pwpack', blocks: './blocks/', engines: './engines',
+  renderer: './assets/embed.js', router: 'hash',
+})
 ```
 
-The import map is the only inline script, so the app's Content Security
-Policy allows it by one hash and nothing else. An inline `runApp()` call would
-be blocked; put your own start-up code in a file like `boot.js`. Keep
-`seed.js` before it: it seeds the shared globals the block bundles read.
+The shell's few inline scripts (the import map, the colour-scheme choice and
+the first-frame swap) are allowed by their hashes in the app's Content
+Security Policy, and nothing else inline is: an inline `runApp()` call would
+be blocked, so put your own start-up code in a file like `boot.js`. The
+renderer seeds the shared globals the block bundles read; there is no
+separate seed script.
 
-Source: `packages/cli/src/dev/shell.ts` (`buildShellHtml`, `bootScript`,
-`seedScript`).
+Source: `packages/cli/src/dev/shell.ts` (`buildShellHtml`, `bootScript`).
 
-`runApp()` takes an options object. Every field has a default that matches
-the folder layout above, so `runApp()` with no arguments is equivalent when
-the files sit next to `index.html`.
+`runApp()` takes an options object. Every path has a default that matches
+the folder layout above.
 
 | Option | Default | Meaning |
 |---|---|---|
 | `source` | `'./pwpack'` | folder path or absolute URL of the app files |
 | `blocks` | `'./blocks/'` | folder holding the block `manifest.json` |
 | `engines` | `'./engines'` | folder holding the connector-engine `manifest.json` |
+| `renderer` | `'./assets/embed.js'` | the renderer script; the runner adds it to the page the first time it draws one |
 | `router` | `'hash'` | `'hash'`, `'path'` or `'auto'` — see routing |
 | `mount` | `'#root'` | selector of the element the app renders into |
 | `version` | none | the publish this page belongs to; every file read under `source` (envelope JSON, receipts) is asked for as `?v=<version>`, so a cache never mixes two publishes |
+| `manifestLocks` | none | `{ blocks, engines, capabilities? }`, the SHA-256 of each manifest; `pwf build` writes them. With them, a manifest that does not hash to its lock stops the app before it mounts |
+| `authorizeBlock` | `defaultBlockDecision` | the host's decision for each block module: `'trusted'`, `'isolated'` or `'blocked'` (below) |
 
-Source: `packages/runner/src/types.ts` (`RunAppOptions`).
+**Which block code runs.** By default (`defaultBlockDecision`) a block module
+needs an `integrity`, which the renderer checks against the bytes before
+evaluating them, and the build's own decision in `blocks/manifest.json`
+(`execution`) is followed: `trusted` + `native` loads, and so does
+`isolated` + `view/1` (a block of a pack the build draws from its `view.json`
+data only); anything else is blocked. A blocked block type is said
+on the console, never dropped silently. The build makes that decision from
+the packs it trusts: without an operator policy every pinned pack that
+matches its pin is trusted, and a build operator narrows it with
+`PWF_TRUSTED_PACKS` (see [Upgrading to 5.0](/upgrading-to-5)).
+
+Source: `packages/runner/src/types.ts` (`RunAppOptions`),
+`packages/runner/src/run-app.ts`, `packages/runner/src/block-registry.ts`
+(`defaultBlockDecision`, `authorizedBlocks`).
 
 ## Mounting apps into a page
 
@@ -140,6 +168,10 @@ the host nothing. Each mounted app has its own host record (`hostOf`,
 Blocks come from one of two sources: `dynamicBlocks` (fetch, hash check and a
 `blob:` import, as a standalone page does) or `staticBlocks` (modules the host
 already carries: nothing is fetched or evaluated from the app's folder).
+`authorizedBlocks(registry, authorize)` puts a host's decision in front of
+either, and `mountApp` also takes `authorizeBlock`, `authorizeEngine` (for a
+bundled connector engine) and `capabilities` (the app's capability modules,
+loaded and verified before the first page is drawn).
 
 **The app folder.** `pwf build --out-app <folder>` writes an app a host can
 open: `app.json` and `pwpack/` (see [`pwf build`](/cli#pwf-build)).

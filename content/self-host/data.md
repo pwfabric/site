@@ -1,7 +1,7 @@
 ---
 title: Data and receipts
 description: What a self-hosted pwapp puts on the wire when it has data — the source model the runtime expects, the exact endpoints it calls, the request and response shapes, and what your host must therefore serve or proxy.
-updated: 2026-12-13
+updated: 2026-12-18
 ---
 
 # Data and receipts
@@ -188,10 +188,10 @@ as an error, `ACCESS_RULE_MISSING` — with no `access` block, that is every
 model. Public data needs an explicit rule:
 
 ```json
-"access": { "roles": [], "rules": [
+{ "access": { "roles": [], "rules": [
   { "subject": "public", "model": "Product", "rule": "read" },
   { "subject": "member", "model": "Order",   "rule": "create, read own" }
-] }
+] } }
 ```
 
 `Record` is `{ id, entityType, …fields, createdAt, updatedAt }` — the stored
@@ -364,13 +364,17 @@ from `blocks/manifest.json`, and no API is needed to draw the page; the data
 calls above are the only ones it makes. If a receipt declares
 `platform/entities` and no facade was built, fat mode supplies an **offline**
 in-memory facade — `kind: 'entity'` sources and their writes work for the life
-of the tab and vanish on reload. **Thin** mode is a different embed path
-(`PWFabric.render(target, { surfaceId }, { apiBaseUrl })`) that fetches
+of the tab and vanish on reload. **Thin** mode is a different path of the
+renderer (`PWFabric.render(target, { surfaceId }, { apiBaseUrl })`) that fetches
 `GET {apiBaseUrl}/api/surfaces/:id/published` or `/api/surfaces/by-slug/:tenant/:slug`
 and needs a server that publishes surfaces at those paths; a pwapp never uses it.
 
-Source: `packages/embed/src/index.ts`, `fat.ts`,
-`capabilities-stub.ts`, `thin.ts`; `packages/runner/src/run-app.ts` (`mode: 'fat'`).
+The renderer is the runner's own (`@pwfabric/runner/embed`, built as
+`assets/embed.<hash>.js`); 5.0 removed the separate `@pwfabric/embed` package.
+
+Source: `packages/runner/src/embed/index.ts`, `…/embed/fat.ts`,
+`…/embed/capabilities-stub.ts`, `…/embed/thin.ts`;
+`packages/runner/src/mount-app.ts` (`mode: 'fat'`).
 
 ## What your host must provide
 
