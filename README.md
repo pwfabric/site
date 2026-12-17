@@ -7,7 +7,7 @@ engine it documents builds it into a static site.
 | Path | What it is |
 |---|---|
 | `content/` | Each page's Markdown — the text you edit. Frontmatter: `title`, `description`, `updated` (the date "Last updated on" shows). |
-| `site/` | The PWFabric app: `pwpack.json` (page order, pinned packs), `app/` (layout, page receipts, plan, definitions), `atoms/` (the site's theme and its one block, `navbar-style`), `media/` (fonts, favicon, the PhiWebs symbol). |
+| `site/` | The PWFabric app: `pwpack.json` (page order, pinned packs), `app/` (layout, page receipts, plan, definitions), `atoms/` (the site's theme `theme-pwfabric` and its own blocks under `blocks/site/`: `navbar-style`, `landing-style`, `hero-heading`, `terminal`, `doc-nav` and `copy-page`), `app/icons/` (the GitHub mark), `media/` (fonts, favicon, the PhiWebs symbol). |
 | `public/` | Files copied into the build as they are: `CNAME` (the custom domain), `robots.txt`. |
 | `scripts/` | Small dependency-free Node scripts; each says what it does at its top. |
 | `test/` | Tests of the search scripts (`pnpm test`, Node's own test runner). |
@@ -45,8 +45,9 @@ pnpm validate   # pwf validate: 0 errors expected
 
 ## Packs
 
-The site stands on one pack, the foundation (`@pwpack/foundation`, Apache-2.0),
-which is open and ships with pwf: the pinned `@pwfabric/cli` carries it as
+The site stands on one pack, the foundation (`@pwpack/foundation` 4.1.0,
+Apache-2.0), which is open and ships with pwf: the pinned `@pwfabric/cli`
+(PWFabric 5.0, a prerelease that reports `5.0.0-next.0`) carries it as
 `foundation/foundation.pwpack`. `pnpm packs` takes that archive, checks it
 against the sha256 `packs.lock.json` pins and installs it with `pwf add` (no
 download, no token). The repository keeps no copy of the archive.
@@ -55,7 +56,14 @@ The site depends on open packs only: `packs.lock.json` lists them, and
 `pnpm check:packs` (in CI and the deployment) fails when `site/pwpack.json`
 requires or pins any other pack, such as a proprietary PhiWebs pack, or when a
 pack archive or cache is committed. An icon the foundation does not carry is
-drawn as the site's own, in `site/app/icons/` (the GitHub mark, `github.svg`).
+drawn as the site's own, in `site/app/icons/` (the GitHub mark, `github.svg`:
+foundation 4.1 carries no brand icons). What the site needs beyond the
+foundation's blocks is its own blocks, in `site/atoms/blocks/site/`.
+
+`pnpm test` also checks the documentation's code samples
+(`test/samples.test.mjs`): every JSON block in `content/` parses, and every
+`pwpack.json`, receipt and block sample is judged by the 5.0 contracts, so an
+example the engine would refuse fails the test.
 
 A new foundation comes with a new `@pwfabric/cli`: bump the cli, run
 `pnpm exec pwf add node_modules/@pwfabric/cli/foundation/foundation.pwpack --dir site`

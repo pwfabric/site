@@ -16,8 +16,9 @@
  * packs.lock.json disagree on a version, when the sha256 differs (a new
  * @pwfabric/cli carries another foundation build: update the lock), or when
  * `pwf add` changes the pin in pwpack.json (the archive is not the build the
- * app pins). `pwf add` also writes the requires range back to ^<major>.0.0;
- * the file is put back as it was, so the range's floor stays.
+ * app pins). The file is put back as it was afterwards, so pwpack.json is
+ * never changed by this script (pwf 5.0 keeps a requires range the installed
+ * version satisfies; an older pwf widened it to ^<major>.0.0).
  *
  * Dependency-free (Node 22).
  */
