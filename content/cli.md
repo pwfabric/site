@@ -1,26 +1,32 @@
 ---
 title: CLI
-description: Every pwf command and option — create, dev, build, validate, pack, add, run, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its packs.
-updated: 2026-12-14
+description: Every pwf command and option in PWFabric 5.0 — create, dev, build, validate, pack, add, font, run, migrate, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its market packs.
+updated: 2026-12-18
 ---
 
 # The `pwf` command line
 
+This page describes `pwf` 5.0 (prerelease, `5.0.0-next.0`: `pwf --version`
+prints it). The latest stable release on npm is 4.4.0; what changed between
+them is in [Upgrading to 5.0](/upgrading-to-5).
+
 `pwf` creates, develops, checks, packs and serves PWFabric applications using
-only the engine's own packages. Those commands need no account and no network.
-`pwf mcp` serves the same work to AI coding tools. A few commands talk to
+only the engine's own packages. It carries the open foundation pack
+(`@pwpack/foundation` 4.1.0, Apache-2.0), so `pwf create` starts an app with
+no account and no network, and so do the other commands. `pwf mcp` serves the
+same work to AI coding tools. A few commands talk to
 [PhiWebs](https://phiwebs.com), the platform PWFabric was built for, and need
-`pwf login`: they get the first-party packs your organisation's licence covers
-(`pwf add @pwpack/<name>`, `pwf create --foundation @pwpack/foundation`), show
-which of them are behind (`pwf outdated`) and move them (`pwf update`), and
-`pwf licence verify` checks a licence file offline. Every other command works
-without an account and without a network.
+`pwf login`: they get the PhiWebs Market packs your organisation's licence
+covers (`pwf add @pwpack/<handle>/<name>`), show which of them are behind
+(`pwf outdated`) and move them (`pwf update`), and `pwf licence verify`
+checks a licence file offline. Every other command works without an account
+and without a network.
 
 Install it with Node 22. A stable release of the `@pwfabric/*` packages is on
 the npm public registry, so installing needs no token and no `.npmrc` setting.
-A prerelease (a version with `-next.`, for example `4.4.0-next.2`) is
-published on GitHub Packages only and never on npm. (Versions 3.15.0 and 4.0.0
-were published on GitHub Packages only; 4.1.0 and later are on npm.)
+A prerelease (a version with `-next.`, such as `5.0.0-next.0`) is never
+published on npm; prereleases go to GitHub Packages only. (Versions 3.15.0
+and 4.0.0 were published on GitHub Packages only; 4.1.0 and later are on npm.)
 
 Then `npm install -g @pwfabric/cli`, or run it once with
 `npx -p @pwfabric/cli pwf <command>`. `pwf --version` prints the
@@ -32,6 +38,7 @@ through the commands in the order you use them.
 pwf <command> [options]
 pwf help                   lists the commands
 pwf <command> --help       prints one command's usage
+pwf --version              prints the version
 ```
 
 Options take a value as `--flag value` or `--flag=value`; everything after a
@@ -40,13 +47,15 @@ pack, a missing file, a refused write), `2` wrong usage.
 
 | Command | What it does |
 |---|---|
-| [`create`](#pwf-create) | Create a new app folder standing on a foundation pack |
+| [`create`](#pwf-create) | Create a new app folder standing on a foundation pack, or a new pack folder |
 | [`dev`](#pwf-dev) | Serve the app locally and reload it on every change |
 | [`build`](#pwf-build) | Assemble the app into a static pwapp folder |
 | [`validate`](#pwf-validate) | Check a pwpack folder and the packs it pins |
 | [`pack`](#pwf-pack) | Write the deterministic `.pwpack` archive of a folder |
 | [`add`](#pwf-add) | Install a pack (`.pwpack`, folder or PhiWebs pack id) into the project and pin it, add a block, or declare a connection |
+| [`font`](#pwf-font) | Add a font family's woff2 files to the app and declare them in its theme, or remove one |
 | [`run`](#pwf-run) | Serve a built pwapp (folder or `.pwapp`) on a local port |
+| [`migrate`](#pwf-migrate) | Move each block's zod schema into its manifest (engine 3.0) |
 | [`mcp`](#pwf-mcp) | Serve the pwf tools to an MCP client (Claude Code, Cursor, VS Code, Gemini CLI, …) |
 | [`login`](#pwf-login) | Sign in to PhiWebs (opens the browser); only the PhiWebs pack commands need it |
 | [`logout`](#pwf-logout) | Sign out of PhiWebs and delete the saved session |
@@ -74,53 +83,37 @@ pwf create <name> [--dir <path>] [--foundation <folder|.pwpack|pack id>] [--auth
 |---|---|
 | `<name>` | Lower-case letters, digits and hyphens. The app's id is `@pwpack/local/<name>`. |
 | `--dir <path>` | Where to write the app. Default `./<name>`. |
-| `--foundation <folder\|.pwpack\|pack id>` | The foundation pack the app stands on: a folder, a `.pwpack`, or `@pwpack/foundation[@<version>]`, downloaded from the PhiWebs market with your organisation's licence. Default: the `PWF_FOUNDATION` environment variable; without either, `pwf create` looks for the foundation itself (below). |
+| `--foundation <folder\|.pwpack\|pack id>` | Another foundation pack to stand on: a folder or a `.pwpack` (a foundation of your own), or a pack id to download from the PhiWebs market (needs [`pwf login`](#pwf-login) and a licence for it). Default: the `PWF_FOUNDATION` environment variable; without either, the foundation shipped with `pwf`. |
 | `--auth-url <url>`, `--api-url <url>` | The PhiWebs auth service and market API, for a pack id (as for [`pwf login`](#pwf-login)). |
 | `--force` | Write into a folder that is not empty. |
 
-Writes `pwpack.json`, `app/plan.json`, `app/definitions/appearance.json`,
-`app/definitions/navigation.json`, `app/surfaces/home.receipt.json`,
-`atoms/README.md` and `.gitignore`. The home page is made from the
-foundation's own heading, text and button blocks (whichever it has), and the
-theme is one of the foundation's themes. The foundation is copied into
-`.pwf/packs/<id>@<version>/` and pinned in `pwpack.json` by content hash, so
-`dev` and `run` work offline.
+Without `--foundation`, `pwf create` stands the app on the foundation pack
+that ships with `pwf`: `@pwpack/foundation` 4.1.0, Apache-2.0, carried in
+the `@pwfabric/cli` package as `foundation/foundation.pwpack` and built from
+the engine repository's `packs/foundation`. No sign-in, no network.
+
+Writes `pwpack.json` (`"formatVersion": "1.3"`, `"runtime": "5"`, the
+foundation required at `^<major>.0.0` and pinned), `app/plan.json`,
+`app/definitions/appearance.json`, `app/definitions/navigation.json`,
+`app/surfaces/home.receipt.json`, `atoms/README.md` and `.gitignore`. The
+home page is made from the foundation's own heading, text and button blocks
+(whichever it has), and the theme is one of the foundation's themes. The
+foundation is copied into `.pwf/packs/<id>@<version>/` and pinned in
+`pwpack.json` by content hash, so `dev` and `run` work offline.
 
 ```console
-$ pwf create my-app --foundation ./foundation-1.0.0.pwpack
+$ pwf create my-app
 Created @pwpack/local/my-app in …/my-app
-  foundation @pwpack/foundation@1.0.0 (sha256:88344a31…)
-  cached in  .pwf/packs/@pwpack/foundation@1.0.0
-  home page  heading, text, button; theme theme-zinc
+  foundation @pwpack/foundation@4.1.0 (sha256:31e3988b…)
+  taken from the foundation shipped with pwf
+  cached in  .pwf/packs/@pwpack/foundation@4.1.0
+  home page  heading, text, button; theme theme-base
 ```
 
-Foundation and widgets are proprietary [first-party packs](/packs),
-available only to PhiWebs subscribers and commercial licensees. After
-[`pwf login`](#pwf-login), name the foundation by its pack id:
-
-```bash
-pwf create my-app --foundation @pwpack/foundation
-```
-
-`pwf` lists its versions, takes the newest your organisation's licence covers,
-downloads it, checks it against its sha256 and pins it as it pins a local
-file. An organisation with no licence for it is refused with `NOT_ENTITLED`.
-
-Without `--foundation` and `PWF_FOUNDATION`, `pwf create` finds the
-foundation itself: signed in, it downloads `@pwpack/foundation` from the
-market; otherwise, or when that download fails, it reads the packs folder
-of `pwf`'s config folder, where you put a foundation `.pwpack` delivered to
-you as a file:
-
-| System | Packs folder |
-|---|---|
-| Windows | `%APPDATA%\pwfabric\packs` |
-| Elsewhere | `$XDG_CONFIG_HOME/pwfabric/packs`, or `~/.config/pwfabric/packs` |
-
-Of the `.pwpack` files there whose pack id ends in `/foundation`, it takes
-the highest version and validates it like a named one. When nothing is found
-it says so (`FOUNDATION_MISSING` names the folder). A foundation pack of your
-own is named with `--foundation`.
+A foundation that is not valid (`FOUNDATION_INVALID`, with its errors) or has no
+heading, text or button block (`FOUNDATION_NO_STARTER_BLOCKS`) is refused.
+A pack id is downloaded as [`pwf add`](#pwf-add) downloads one, and must hold
+the id and version asked for.
 
 ### `pwf create --pack`
 
@@ -136,9 +129,9 @@ pwf create --pack <name> [--dir <path>] [--id <pack id>] [--requires <folder|.pw
 | `--requires <folder\|.pwpack>` | A pack this one stands on. It is validated, copied into `.pwf/packs/<id>@<version>/`, pinned in `packs[]` by content hash and added to `requires` as `^<major>.0.0`, as [`pwf add`](#pwf-add) does. |
 | `--force` | Write into a folder that is not empty. |
 
-Writes an empty pack: `pwpack.json` (version `0.1.0`, format `1.1`,
-`engines.pwfabric` the running engine's release up to its next major,
-`requires` empty unless `--requires` is given), `README.md` with the next
+Writes an empty pack: `pwpack.json` (version `0.1.0`, `"formatVersion":
+"1.3"`, `"runtime": "5"`, `requires` empty unless `--requires` is given),
+`README.md` with the next
 commands, `atoms/README.md` and `.gitignore`. No block is written: add one
 with [`pwf add block`](#pwf-add-block). The folder validates clean with
 `pwf validate`.
@@ -147,7 +140,8 @@ with [`pwf add block`](#pwf-add-block). The folder validates clean with
 
 ```text
 pwf dev [dir] [--port <n>] [--host <name>] [--router <hash|path|auto>] [--base <path>]
-        [--local-host | --no-host] [--issuer declared] [--cors <origin>]... [--debug]
+        [--local-host | --no-host] [--as <role>[,<role>]] [--issuer <stand-in|declared>]
+        [--cors <origin>]... [--debug]
 ```
 
 | Argument / option | Meaning |
@@ -159,6 +153,7 @@ pwf dev [dir] [--port <n>] [--host <name>] [--router <hash|path|auto>] [--base <
 | `--base <path>` | The path the app is served under, for `path` and `auto`, as `pwf build --base`. The app is served at that path (`/docs` is sent on to `/docs/`). Default `/`. |
 | `--local-host` | Mount the local host for sign-in and data even when the app declares neither. |
 | `--no-host` | Do not mount the local host, even when the app declares sign-in or records. |
+| `--as <roles>` | Sign `dev@localhost` in with only these of the declared roles (comma-separated), or as `member` with none, to try what each role may do. Default: every declared role. |
 | `--issuer declared` | For an app of topology `external`: sign in at the issuer `auth.json` names, so the app's connections get a real token, instead of at the local stand-in issuer ([below](#pwf-dev)). `pwf run` takes it too. |
 | `--cors <origin>` | Let pages on this exact origin read the app and the local host across origins ([below](#cross-origin-requests---cors)). Repeat for more. Default: none. |
 | `--debug` | Print an engine error with its stack trace. Without it, an engine error is one line. |
@@ -172,8 +167,10 @@ its Content-Security-Policy included. Caching is off: every answer is
 
 **The local host.** When the app declares sign-in or records, `pwf dev`
 mounts a development host under `/_host` beside the pages: records live in
-memory, seeded from `app/data/`; one development user signs in with any
-e-mail and password; nothing survives a restart. It answers the
+memory, seeded from `app/content/` then `app/data/` (again whenever those or
+`entities.json` change); no password is checked; nothing survives a restart.
+The access rules of `auth.json` apply: `dev@localhost` signs in with every
+declared role (or the ones `--as` names), any other e-mail as a plain member. It answers the
 [data](/self-host/data) and [session](/self-host/session) protocols, so the
 whole loop runs on your machine. Every provider the app declares
 (`providers` in `auth.json`, of kind `oidc` or `oauth2`) is played by a
@@ -207,11 +204,11 @@ taken, it says so; pass another `--port` or `--port 0`.
 
 ```console
 $ pwf dev
-built in 1772 ms — 1 page, 3 block types, 56/57 atoms compiled (56 from cache; 1 skipped: RestConnector (connector declared as data, no code to compile))
+built in 736 ms — 1 page, 3 block types, 57/58 atoms compiled (57 from cache; 1 skipped: RestConnector (connector declared as data, no code to compile))
 watching …/my-app (file events)
 pwf dev: serving …/my-app at http://127.0.0.1:4600/
 press Ctrl+C to stop
-built in 619 ms — 1 page, 3 block types, 56/57 atoms compiled (56 from cache; 1 skipped: RestConnector (connector declared as data, no code to compile))
+built in 619 ms — 1 page, 3 block types, 57/58 atoms compiled (57 from cache; 1 skipped: RestConnector (connector declared as data, no code to compile))
 ```
 
 The last line is the rebuild after a saved change. "Skipped" names the atoms
@@ -221,14 +218,14 @@ only.
 ## `pwf build`
 
 ```text
-pwf build [dir] [--out <dir>] [--out-app <folder>] [--router <hash|path|auto>] [--base <path>]
+pwf build [dir] [--out <dir> | --out-app <dir>] [--router <hash|path|auto>] [--base <path>]
 ```
 
 | Argument / option | Meaning |
 |---|---|
 | `dir` | The app folder. Default: the current folder. |
 | `--out <dir>` | Where to write the built app. Default `<dir>/.pwf/out/`. |
-| `--out-app <folder>` | Also write the app as a JS-free app folder for a host that mounts apps ([below](#an-app-folder-for-a-hosting-page)). |
+| `--out-app <folder>` | Instead, write the app as a JS-free app folder for a host that mounts apps ([below](#an-app-folder-for-a-hosting-page)). |
 | `--router <mode>` | How the built app routes: the `router` it passes to `runApp()`. `hash` (default): `#/<page>` addresses, which work on every static host. `path`: clean `/<page>/` addresses; every page is a document of its own (`index.html` for the entry, `<page>/index.html`, and `404.html` for an address that names no page), which a static host serves as it is. `auto`: path routing where the browser can, else hash; the shell also carries `<meta name="pw-router" content="path">`. |
 | `--base <path>` | With `path` or `auto`: the path the app is served under, written as the shell's `<base href>`. Default `/`; `--base /shop/` for an app served at `/shop/`. |
 
@@ -242,14 +239,57 @@ written and the exit code is `1`. It judges the pages as
 
 ```console
 $ pwf build
-built 1 page, 3 block types, 0 engines — 56/57 atoms compiled (0 from cache; 1 skipped: RestConnector (connector declared as data, no code to compile)) in 1914 ms
-wrote 25 files to .pwf/out
+built 1 page, 3 block types, 0 engines — 57/58 atoms compiled (0 from cache; 1 skipped: RestConnector (connector declared as data, no code to compile)) in 3002 ms
+wrote 34 files to .pwf/out
 
 $ pwf build --router path
-built 1 page, 3 block types, 0 engines — 56/57 atoms compiled (56 from cache; 1 skipped: RestConnector (connector declared as data, no code to compile)) in 1713 ms
+built 1 page, 3 block types, 0 engines — 57/58 atoms compiled (57 from cache; 1 skipped: RestConnector (connector declared as data, no code to compile)) in 2017 ms
 router: path, base / — one document per page (<page>/index.html) and 404.html, which a static host serves as they are
-wrote 27 files to .pwf/out
+wrote 35 files to .pwf/out
 ```
+
+#### Which packs a build runs
+
+A pinned pack is compiled only when its cached content in `.pwf/packs/`
+still matches the pin `pwf add` wrote. A pin without a hash is
+`PACK_PIN_UNHASHED`; a cache whose content changed is `PACK_PIN_MISMATCH`.
+Both are errors: run `pwf add` for the pack again, and never edit
+`.pwf/packs/`.
+
+With no operator policy, every pack that matches its pin is trusted: that is
+a developer building their own app. A build operator (a hosted builder, a CI)
+narrows it from outside the app tree with the environment:
+
+| Variable | Holds |
+|---|---|
+| `PWF_TRUSTED_PACKS` | Pack digests, `sha256:<64 hex>` as `pwf pack` prints them, separated by commas, spaces or new lines, or a JSON array of strings. |
+| `PWF_TRUSTED_PACKS_FILE` | The path of a file holding such a list. |
+
+With either set, the build is strict: only listed packs run natively. A pack
+that is not listed but has a `view/1` rendering (`view.json`) for every block
+is drawn from that data only (`PACK_VIEW_ONLY`, a note); any other is refused
+with `PACK_NOT_APPROVED`. A list entry that is not a digest is
+`TRUST_POLICY_INVALID`. The app's own source always runs: it is the author's
+code. A refused pack does not hide the build's other findings, so the pages
+that place its blocks are reported too.
+
+```console
+$ PWF_TRUSTED_PACKS=sha256:0000…0000 pwf build
+error   pwpack.json  PACK_NOT_APPROVED  @pwpack/foundation@4.1.0 (sha256:31e3988b…) is not on the operator's trust list (PWF_TRUSTED_PACKS) and has no view/1 rendering for every block: review it and add its digest to the list
+error   app/surfaces/home.receipt.json  UNKNOWN_BLOCK_TYPE  page "home" places a block of type "button", which neither the app nor its pinned packs define
+…
+pwf build: 4 errors; nothing written
+```
+
+Each block's and capability's execution decision is written into
+`blocks/manifest.json` (and `capabilities/manifest.json`) as `execution`; one
+the execution contract refuses is `EXECUTION_BLOCKED`. The build ships the
+capability modules the app calls (an expression naming `<namespace>.` or a
+`capability` action) as `capabilities/<namespace>.<hash>.mjs`, and writes
+`manifestLocks` into the boot script, so the runner checks the blocks,
+engines and capabilities manifests before it mounts the app.
+`SOURCE_DATE_EPOCH` sets `publish.json`'s `publishedAt`, for a reproducible
+build.
 
 Every page's document holds that page's **first frame as plain HTML**, laid out
 for every window width, so a reader without scripts — and a search engine —
@@ -264,6 +304,17 @@ words as text, the navbar and footer once at the end). A path-routed build runs 
 any static host and under [`pwf run`](#pwf-run); an unknown address is answered
 with `404.html`, status 404 (see
 [Routing on a static host](/self-host#routing-on-a-static-host)).
+
+Block styles that more than one page writes, or that one page writes more
+than once (a block placed ten times), are sent once, in a shared
+`assets/frame.<hash>.css` that every page links; the page keeps an empty
+`<style data-pw-shared>` in each place, and the runner puts the text back
+before it hydrates. Only a style that means the same there as inline is
+shared: no `@import`, and every `url(…)` a `data:` URL, an `https://`
+address or a root-relative path. [`pwf check --weight`](#pwf-check) counts
+the shared stylesheet with each page that links it, so a page's figure
+changes when its styles move there (5.0 shares styles with `data:` URLs and
+rules repeated on one page, which earlier builds kept inline).
 
 An app whose `app/definitions/auth.json` is `topology: "external"` gets its
 sign-in envelope, `pwpack/auth.json`, from the declaration: provider
@@ -318,19 +369,33 @@ these is refused (`APP_PUBLIC_RESERVED`).
 ## `pwf validate`
 
 ```text
-pwf validate [dir] [--json]
+pwf validate [dir] [--json] [--edited <dir>]
 ```
 
 | Argument / option | Meaning |
 |---|---|
 | `dir` | The pwpack folder. Default: the current folder. |
 | `--json` | Print the raw result (`ok`, `issues`, `identity`, `layout`, `atoms`). |
+| `--edited <dir>` | Also judge the app's files as edited in a library (the same paths as `pwpack/`: `appearance.json`, `surfaces/home.receipt.json`, `messages/tr.json`) against the app's edit policy, `app/definitions/edit-policy.json`. |
 
 Runs the pack validator and prints its findings as errors, warnings and notes,
 with the path each is about. Every `packs[]` pin is looked up in
-`.pwf/packs/<id>@<version>/`: a build that is not there is a warning, one
-whose content hash differs from the pin is an error. Exit `1` when there is
-any error, `0` otherwise.
+`.pwf/packs/<id>@<version>/`: a build that is not there, or one whose content
+hash differs from the pin, is an error, as `pwf build` makes it. A cached
+pack the build would refuse (an older format, a runtime this engine does not
+implement) is reported with each of its errors. Exit `1` when there is any
+error, `0` otherwise.
+
+A 5.0 folder declares `"formatVersion": "1.3"` (or a later `1.x`) and
+`"runtime": "5"` in `pwpack.json`, and keeps every atom family under
+`atoms/`. An older format is `FORMAT_VERSION_UNSUPPORTED`, a runtime of
+another major `RUNTIME_UNSUPPORTED` and `RUNTIME_CONTRACT_EXCLUDED`, a folder
+with `engines.pwfabric` and no `runtime` `RUNTIME_UNSUPPORTED` (with the
+warning `RUNTIME_NOT_DECLARED`: `engines` alone no longer builds), and atom
+families at the root `LAYOUT_ROOTLESS` or `LAYOUT_MIXED`: all errors. A
+block manifest's `definition.events` must name each event
+`<namespace>:<name>` (`BLOCK_EVENT_INVALID`). See
+[Upgrading to 5.0](/upgrading-to-5).
 
 ```console
 $ pwf validate
@@ -346,8 +411,8 @@ app folder the way the local host reads it:
 
 | Code | Severity | Meaning |
 |---|---|---|
-| `PIN_NOT_CACHED` | warning | A pinned build is not in `.pwf/packs/`; `pwf add` it. |
-| `PIN_HASH_MISMATCH` | error | The cached build's content hash differs from the pin. |
+| `PIN_NOT_CACHED` | error | A pinned build is not in `.pwf/packs/`; `pwf add` it. |
+| `PIN_HASH_MISMATCH` | error | The cached build's content hash differs from the pin; `pwf build` refuses it as `PACK_PIN_MISMATCH`. Add the pack again; never edit `.pwf/packs/`. |
 | `PIN_INVALID` | error | A `packs[]` pin cannot name a cache folder. |
 | `UNKNOWN_BLOCK_TYPE` | error | A page places a block type that neither the app nor a pinned pack defines; `pwf build` refuses it with the same words. Not judged while a pinned pack is not cached. |
 | `BLOCK_ID_DUPLICATE` | error | Two blocks of one page, nested ones included, have the same `id` (an id is unique within its page); the message names both paths. `pwf build` refuses it too. |
@@ -365,24 +430,27 @@ app folder the way the local host reads it:
 ## `pwf pack`
 
 ```text
-pwf pack [dir] [--out <file>]
+pwf pack [dir] [--out <file|folder>]
 ```
 
 | Argument / option | Meaning |
 |---|---|
 | `dir` | The pwpack folder. Default: the current folder. |
-| `--out <file>` | Where to write. Default `<dir>/<name>-<version>.pwpack`, where `<name>` is the last segment of the pack id. |
+| `--out <file\|folder>` | Where to write. Default `<dir>/<name>-<version>.pwpack`, where `<name>` is the last segment of the pack id. A folder that exists gets `<name>-<version>.pwpack` inside it. |
 
-Validates first and refuses on errors. The archive never contains `.pwf/`,
-`.gitignore` or `atoms/README.md`. The same folder always gives the same
-bytes; the printed hash is the content hash that pins use.
+Validates first and refuses on errors. The archive holds the pack content
+only — `pwpack.json`, `LICENSE`, `NOTICE`, `README.md`, `app/`, `atoms/` and
+`media/` — never `.pwf/`, `.gitignore` or the author's tooling
+(`package.json`, `scripts/`, …). The same folder always gives the same
+bytes; the printed hash is the content hash that pins use, and the digest a
+build operator lists in `PWF_TRUSTED_PACKS` ([above](#which-packs-a-build-runs)).
 
 ```console
-$ pwf pack
+$ pwf pack --out ../dist
 Packed @pwpack/local/my-app@0.1.0
-  file  …/my-app/my-app-0.1.0.pwpack
-  size  1405 bytes, 6 files
-  hash  sha256:53553856…
+  file  …/dist/my-app-0.1.0.pwpack
+  size  1386 bytes, 6 files
+  hash  sha256:fc74e456…
 ```
 
 ## `pwf add`
@@ -397,13 +465,23 @@ pwf add connection <name> --origin <url> --auth <bearer|api-key|basic|none> […
 | Argument / option | Meaning |
 |---|---|
 | `<path>` | A `.pwpack` (or `.tgz`) archive, or a pwpack folder. |
-| `<pack id>` | `@pwpack/<handle>/<name>`, or a first-party id such as `@pwpack/widgets`, optionally `@<version>`: a pack of the PhiWebs market that your organisation's licence covers. Needs [`pwf login`](#pwf-login). |
+| `<pack id>` | `@pwpack/<handle>/<name>` (such as `@pwpack/phiwebs/widgets`), optionally `@<version>`: a pack of the PhiWebs market that your organisation's licence covers. Needs [`pwf login`](#pwf-login). |
 | `--dir <path>` | The project folder. Default: the current folder. |
 | `--auth-url <url>`, `--api-url <url>` | The PhiWebs auth service and market API (as for [`pwf login`](#pwf-login)). |
 
-Validates the pack, copies it to `.pwf/packs/<id>@<version>/`, pins it in
-`pwpack.json` `packs[]` by content hash and adds
-`{ id, range: ^<major>.0.0 }` to `requires`.
+Validates the pack, copies its pack content (no tooling) to
+`.pwf/packs/<id>@<version>/` and pins it in `pwpack.json` `packs[]` by
+content hash. In `requires` it writes `{ id, range: ^<major>.0.0 }`, unless
+the folder already requires the pack at a range the installed version
+satisfies: a range you tightened (`^4.1.0`) is kept, and one that excludes
+the version is replaced. Run `pwf add` again whenever a pinned pack changes,
+so the pin carries its new hash: a build refuses a cache that no longer
+matches its pin ([`PACK_PIN_MISMATCH`](#which-packs-a-build-runs)).
+
+To pin the foundation that ships with `pwf` again, name its archive in the
+installed package, as in
+`pwf add node_modules/@pwfabric/cli/foundation/foundation.pwpack` for a
+project-local install.
 
 **A pack from the market.** An argument that is a pack id, and not an existing
 path, is fetched from the PhiWebs market with the session of `pwf login`:
@@ -420,7 +498,8 @@ what to do:
 
 | Code | Why | What to do |
 |---|---|---|
-| `NOT_ENTITLED` | Your organisation's licence does not include the pack. | These packs are available only to PhiWebs subscribers and commercial licensees: get a licence in your PhiWebs account. |
+| `NOT_ENTITLED` | Your organisation's licence does not include the pack. | Get a licence for it in your PhiWebs account. |
+| `PACK_SCOPED_TO_APP` | The licence is for another project's app. | Buy the pack, or the plan that includes it, for this project. |
 | `VERSION_OUTSIDE_WINDOW` | The version asked for is newer than the licence covers. | Take a version the licence covers (leave the version off to get the newest of those), or renew the licence. |
 | `DOWNLOADS_SUSPENDED` | Your organisation's downloads are suspended. | Ask your PhiWebs organisation's owner. |
 | `PACK_IDENTITY_MISMATCH` | The archive is not the pack and version asked for. | Nothing is installed; try again. |
@@ -493,10 +572,11 @@ name already declared in another shape (`CONNECTION_EXISTS`), a page the app
 does not have (`PAGE_NOT_FOUND`) and a source id the page already has
 (`SOURCE_EXISTS`) are refused, and nothing is written.
 
-## `pwf font add`
+## `pwf font`
 
 ```text
-pwf font add <family> --from <path|https-url|npm:<package>[@<version>]> [--weight <w>[,<w>]]… [--style <s>[,<s>]]… [--subset <name>[,<name>]|all]… [--fallback <generic>] [--dir <project>]
+pwf font add <family> --from <path|https-url|npm:<package>[@<version>]> [--weight <w>[,<w>]]… [--style <s>[,<s>]]… [--subset <name>[,<name>]|all]… [--fallback <generic>] [--theme <id>] [--dir <project>]
+pwf font remove <family> [--theme <id>] [--dir <project>]
 ```
 
 | Argument / option | Meaning |
@@ -509,6 +589,7 @@ pwf font add <family> --from <path|https-url|npm:<package>[@<version>]> [--weigh
 | `--style <s>` | `normal` (default) or `italic`. Several: `--style normal,italic` or the flag repeated. |
 | `--subset <name>` | For `npm:`: the subsets taken (`latin`, `latin-ext`, `greek`, `cyrillic`, `vietnamese`, …, or `all`); default `latin` and `latin-ext`. Several: `--subset latin,greek` or the flag repeated. Each file keeps its `unicode-range`, so a page fetches only the files for the characters it draws. |
 | `--fallback <generic>` | The generic family drawn until a file arrives (`sans-serif`, `serif`, `monospace`, …). |
+| `--theme <id>` | The app's own theme (`atoms/appearance/<id>`) to declare the family in, when the app has more than one (a page wears another with `appearance.use`). Default: the theme `app/definitions/appearance.json` uses. |
 
 Copies the files into `media/fonts/`, records them in `media/provenance.json`
 and declares them in the theme's `fonts`: in the app's own theme atom (`atoms/appearance/<theme>/manifest.json`) when `app/definitions/appearance.json` uses it, else in `appearance.json` `theme.fonts`. A file
@@ -517,10 +598,17 @@ Nothing is downloaded when the app builds: fonts are the app's own files.
 Running the command again changes nothing that is already there. Then name
 the family first in a font stack (`typography.fontFamily`).
 
+`pwf font remove <family>` takes the family out of the theme's `fonts` (the
+same theme `add` chooses), deletes its files under `media/fonts/` that no
+other theme of the app still declares, with their `media/provenance.json`
+entries and the family's licence text, and drops the provenance entries of
+files that are already gone (a font removed by hand:
+`MEDIA_PROVENANCE_PATH_MISSING`).
+
 ## `pwf run`
 
 ```text
-pwf run <dir|file.pwapp> [--port <n>] [--host <name>] [--issuer declared] [--cors <origin>]...
+pwf run <dir|file.pwapp> [--port <n>] [--host <name>] [--issuer <stand-in|declared>] [--cors <origin>]...
 ```
 
 | Argument / option | Meaning |
@@ -529,6 +617,7 @@ pwf run <dir|file.pwapp> [--port <n>] [--host <name>] [--issuer declared] [--cor
 | `<file.pwapp>` | A packaged pwapp (a gzipped tar, read like a `.pwpack`), served from memory. |
 | `--port <n>` | Port to listen on. Default `4700`; `0` picks a free one. |
 | `--host <name>` | Interface to bind. Default `127.0.0.1`. |
+| `--issuer <mode>` | An app of topology `external` signs in at the local stand-in (`stand-in`, default) or at the issuer `auth.json` names (`declared`), as [`pwf dev --issuer`](#pwf-dev). |
 | `--cors <origin>` | Let pages on this exact origin read the app and its records across origins ([below](#cross-origin-requests---cors)). Repeat for more. Default: none. |
 
 ```console
@@ -582,6 +671,27 @@ and its cookie addresses still require `X-Pwapp-Request: 1`. Under `--cors`,
 `pwf run` leaves out any `Access-Control-*` header the build's `_headers`
 declares; without it they are sent as before.
 
+## `pwf migrate`
+
+```text
+pwf migrate blocks [dir] [--check] [--json]
+```
+
+| Argument / option | Meaning |
+|---|---|
+| `dir` | A pack or app folder. Default: the current folder. Every block folder under it (a `manifest.json` of kind `block` beside its entry) is read. |
+| `--check` | Report only; exit `1` when a manifest would change. |
+| `--json` | Print the raw result per block. |
+
+Moves each block's zod schema into its manifest, as engine 3.0 asked. For
+each block it reads the props schema (the definition's schema, or a
+`*PropsSchema` export), the manifest's `definition.props` and the
+component's literal fallbacks (`props.x ?? <literal>`, a destructuring
+default), reports every disagreement (only-in-schema, only-in-manifest,
+type, default, enum, required, constraint, type-string, unrepresentable) and
+writes the merged `definition.props`. Only module-level code of the block
+runs: React and the engine are inert stand-ins.
+
 ## `pwf mcp`
 
 ```text
@@ -601,9 +711,9 @@ no account and no network.
 
 | Tool | What it does |
 |---|---|
-| `pwf_create_app` | `pwf create`: a new app folder on a foundation `.pwpack`, or on `@pwpack/foundation` from the PhiWebs market (signed in, licensed) |
+| `pwf_create_app` | `pwf create`: a new app folder on the foundation shipped with `pwf` (leave `foundation` out), or on a foundation `.pwpack`, folder or PhiWebs pack id you name |
 | `pwf_create_pack` | `pwf create --pack`: a new, empty pack folder |
-| `pwf_add_pack` | `pwf add`: install a `.pwpack`, a pack folder, or a market pack id `@pwpack/<handle>/<name>[@<version>]` (signed in, licensed) and pin it |
+| `pwf_add_pack` | `pwf add`: install a `.pwpack`, a pack folder, or a PhiWebs market pack id `@pwpack/<handle>/<name>[@<version>]` (signed in, licensed) and pin it |
 | `pwf_add_block` | `pwf add block`: a new block of the folder's own |
 | `pwf_add_connection` | `pwf add connection`: declare a connection to an outside API and, with `page`, `source` and `path`, a page source that reads through it; never a secret |
 | `pwf_describe_project` | Read-only: the folder's pages, pinned packs, and the blocks (type, prop names, purpose) and themes they offer |
@@ -614,14 +724,17 @@ no account and no network.
 
 Every tool takes `projectDir`, an absolute path, and writes only inside it. A
 failure comes back as a tool error with its code and how to fix it. No tool
-starts a server: preview with `pwf dev` in a terminal. Foundation and widgets
-are proprietary [first-party packs](/packs): a tool downloads them only from
-the PhiWebs market, signed in, when your organisation has a subscription or a
-commercial licence.
+starts a server: preview with `pwf dev` in a terminal. The foundation
+(`@pwpack/foundation`, Apache-2.0) ships with `pwf`, so `pwf_create_app`
+needs no sign-in and no network. Only a PhiWebs pack id reaches the network:
+the PhiWebs packs (`@pwpack/phiwebs/<name>`) are proprietary products of the
+PhiWebs Market, downloaded with the session of `pwf login` when your
+organisation is licensed for them.
 
 Add it to your client. With `pwf` installed globally the command is `pwf`
 with the argument `mcp`; without it, use `npx` as below (it installs
-`@pwfabric/cli` from npm).
+`@pwfabric/cli` from npm, so it runs the latest stable release there until
+5.0 is published on npm).
 
 **Claude Code**
 
@@ -667,9 +780,9 @@ On Windows, a client that does not run commands through a shell needs
 Up to 4.0, `pwf mcp` also forwarded the PhiWebs studio's tools and a
 `phiwebs_sign_in` tool, and offered `--local-only`, `--server` and `--studio`.
 From 4.1.0 `pwf mcp` serves only the local `pwf_*` tools; the studio tools,
-`phiwebs_sign_in`, `pwf_publish_pack` and those options are gone. Only a market
-pack id (`pwf_add_pack`, `pwf_create_app`) reaches the network, with the
-session of `pwf login`.
+`phiwebs_sign_in`, `pwf_publish_pack` and those options are gone. Only a
+PhiWebs pack id (`pwf_add_pack`, `pwf_create_app`) reaches the network, with
+the session of `pwf login`.
 
 The server is also a library entry, `@pwfabric/cli/mcp`
 (`createPwfMcpServer`, `serveStdio`, `TOOLS`), loaded only when used, so the
@@ -785,11 +898,14 @@ prints its full usage with `--help`, as below.
 ## `pwf media`
 
 ```text
-pwf media add <file|https-url> [--name <file>] [--alt <text>] [--source <url|generated|uploaded|provided>]
+pwf media add <file|https-url>... [--name <file>] [--alt <text>] [--source <url|generated|uploaded|provided>]
               [--licence <id>] [--decorative] [--dir <project>] [--json]
 
-  <file>         an image on disk
+  <file>         an image on disk; one already in media/ (a picture the app
+                 drew there) is recorded where it is, not copied
   <https-url>    an image to download (https only; nothing is sent but the GET)
+                 Several may be given (pwf media add media/*.svg --source
+                 generated); --name and --alt then do not apply
   --name <file>  the name under media/ (default: the file's or the URL's own;
                  an extension is added when it has none)
   --alt <text>   what the image shows, written as the declaration's purpose
@@ -873,9 +989,12 @@ pwf page add <key> [--title <text>] [--pattern <name|pack id/name>] [--slot NAME
 Writes app/surfaces/<key>.receipt.json and appends <key> to pwpack.json
 app.surfaceOrder; when app/plan.json lists its pages ("surfaces"), an entry
 for the new page too (status applied). A pattern is applied as
-pattern-format §4 says: every slot needs a value (PATTERN_SLOT_MISSING lists
-each with its description — none is invented), and its wiring goes into the
-page's platform/persistence and platform/entities capabilities. Refused,
+pattern-format §4 says: every required slot needs a value (PATTERN_SLOT_MISSING
+lists each with its description — none is invented), an optional slot left
+out leaves out the prop or member it fills (the pattern's own default), and
+its wiring goes into the
+page's data configuration: the receipt's persistence and entities entries,
+engine services, not atoms of a pack. Refused,
 writing nothing: a key that exists (PAGE_EXISTS), one named like a folder of
 the served app (PAGE_KEY_RESERVED), and addresses that break the rules of
 envelope §2.3 (APP_ADDRESS_CONFLICT: a path another page has, a locale
@@ -893,9 +1012,9 @@ pwf upgrade [--check] [--from <.pwpack|folder>]... [--to <pack id>@<version>] [-
   --check        report only; change nothing
   --dir <path>   the app folder (default: the current folder)
 
-pwf looks at no registry, so the newer builds are the ones --from names.
-Packs of the PhiWebs market are checked with `pwf outdated` and moved (with
-these same checks) by `pwf update`. For each pinned pack with a newer
+pwf upgrade looks at no registry: the newer builds are the ones --from
+names. Packs of the PhiWebs market are checked with `pwf outdated` and
+moved (with these same checks) by `pwf update`. For each pinned pack with a newer
 build: whether its engines.pwfabric admits this engine, whether its major
 changed, the blocks, props (definition.props) and patterns the pinned build
 has and the newer one does not, with the receipts that still use them (e.g.
@@ -911,7 +1030,7 @@ Without --check each pack is re-pinned to its newest build this engine runs
 ## `pwf check`
 
 ```text
-pwf check [out] [--links] [--weight] [--hydration] [--budget <KB>] [--widths <px,…>] [--origin <url>] [--json]
+pwf check [out] [--links] [--weight] [--hydration] [--budget <KB>] [--app <dir>] [--widths <px,…>] [--origin <url>] [--json]
 
   out            the built pwapp: a folder with index.html, an app folder (its
                  .pwf/out) or a .pwapp (default: the current folder)
@@ -920,21 +1039,27 @@ pwf check [out] [--links] [--weight] [--hydration] [--budget <KB>] [--widths <px
                  hash route or per-locale address of the app, or a _redirects
                  rule landing on one; relative links resolve against <base href>
   --weight       each page document with the scripts, styles, preloads and
-                 images it names, raw and gzipped, against --budget
+                 images it names, raw and gzipped, against --budget; a
+                 video or audio file it does not autoplay or preload is
+                 listed apart, not counted (its poster is)
   --budget <KB>  the gzipped weight a page may have (default 500)
   --hydration    open every painted page in Chromium and check that hydration
-                 adopts the first frame (the engine's hydration check). An app
-                 that requires sign-in paints no first frame: it is reported
-                 as "skipped", not as a pass. Needs
+                 adopts the first frame (the engine's hydration check). Needs
                  Playwright beside the app or pwf (an optional peer); without
-                 it pwf says how to install it and exits 1
+                 it pwf says how to install it and exits 1. A page that
+                 draws the not-found page where it was expected fails
+  --app <dir>    the app folder the build was made from, for --hydration to
+                 serve its records and sign-in (found by itself when the build
+                 lies inside the app folder, .pwf/out or any other). The check's
+                 browser reaches this machine only
+                 An app that requires sign-in has no static first paint: its
+                 hydration check is reported "skipped" (status "skipped" in
+                 --json, with the reason), never as a pass
   --widths <px>  window widths for --hydration (default 390)
   --origin <url> the app's public origin: absolute links on it count as internal
   --json         the result as data
 
-Without --links, --weight or --hydration: links and weight. Under
---json, hydration.status is "passed", "failed" or "skipped" (with a reason).
-A skip does not fail the run; pages are checked up to four at a time. Links to other
+Without --links, --weight or --hydration: links and weight. Links to other
 origins are not followed (pwf makes no network request). Under --hydration a
 build made with --base other than / is served at the root, so its addresses
 do not match: check such a build without --base. Exit 1 when a link is
@@ -999,7 +1124,7 @@ Prints the pwf and engine versions and Node's; for a pwpack folder, its
 engines.pwfabric range and each pinned pack — cached in .pwf/packs, its
 content hash the pin's, its own engines.pwfabric admitting this engine —
 with the command that fixes each problem (PIN_NOT_CACHED: pwf add;
-ENGINE_RANGE_EXCLUDED: the range to write, or pwf upgrade); for an app also
+RUNTIME_CONTRACT_EXCLUDED / ENGINE_RANGE_EXCLUDED: the runtime to write, or pwf upgrade); for an app also
 its routing (the last build's router, the plan's origin, redirects and
 header rules), its languages and its font files (media/fonts). Then whether
 pwf is signed in to PhiWebs, read from the saved session without a network
