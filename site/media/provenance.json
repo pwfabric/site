@@ -3,9 +3,9 @@
   "items": [
     {
       "path": "media/favicon.svg",
-      "hash": "sha256:fca6f641576a7567b183cea43505f148a85badd9e8fe4b2d8f7e9bcce465514a",
-      "source": "uploaded",
-      "createdAt": "2026-12-07T12:00:00.000Z",
+      "hash": "sha256:5277dc04c33febc6e9a84762a7472d7bc3102a1657d0b6656ff6103e186e807a",
+      "source": "generated",
+      "createdAt": "2026-12-17T12:02:02.978Z",
       "license": "Proprietary — PhiMajor Solutions"
     },
     {
