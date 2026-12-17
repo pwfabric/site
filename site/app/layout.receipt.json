@@ -13,7 +13,7 @@
       },
       "props": {
         "logoSrc": "pwpack/media/phiwebs-symbol.svg",
-        "logoText": "PWFabric",
+        "logoText": "pwfabric",
         "logoHref": "/",
         "links": [
           {
@@ -35,16 +35,12 @@
           {
             "label": "AI Development",
             "href": "/ai"
-          }
-        ],
-        "socialLinks": [
+          },
           {
-            "icon": "github",
-            "href": "https://github.com/pwfabric/pwfabric",
-            "label": "GitHub"
+            "label": "GitHub ↗",
+            "href": "https://github.com/pwfabric/pwfabric"
           }
         ],
-        "logoTagline": "engine",
         "showSearch": true,
         "searchPlaceholder": "Search documentation…",
         "contentMaxWidth": 1440,
@@ -144,7 +140,8 @@
         "showCTA": true,
         "ctaLabel": "Get Started",
         "ctaHref": "/quickstart",
-        "narrowCta": "menu"
+        "narrowCta": "menu",
+        "logoHeight": 34
       },
       "layout": {
         "widthScope": {
@@ -166,27 +163,16 @@
           }
         },
         {
-          "id": "studio",
-          "type": "link",
+          "id": "view-github",
+          "type": "button",
           "props": {
-            "text": "PhiWebs Studio ↗",
-            "href": "https://phiwebs.com/en/",
-            "external": true,
-            "underline": "none",
-            "color": "var(--pw-color-primary)",
-            "fontSize": 14,
-            "fontWeight": "medium"
-          },
-          "style": {
-            "display": "inline-flex",
-            "alignItems": "center",
-            "boxSizing": "border-box",
-            "height": "32px",
-            "padding": "0 14px",
-            "border": "1px solid var(--pw-color-primary)",
-            "borderRadius": "var(--pw-border-radius-full)",
-            "whiteSpace": "nowrap",
-            "lineHeight": "1"
+            "label": "View on GitHub",
+            "href": "https://github.com/pwfabric/pwfabric",
+            "target": "_blank",
+            "variant": "outline",
+            "size": "medium",
+            "icon": "github",
+            "iconPosition": "left"
           },
           "layout": {
             "hideOn": [
@@ -205,7 +191,10 @@
       },
       "props": {
         "darkLogoSrc": "/pwpack/media/phiwebs-symbol-dark.svg",
-        "searchWidth": 184
+        "searchWidth": 240,
+        "brandSize": 26,
+        "searchCollapsed": true,
+        "linksCentered": true
       }
     },
     {
@@ -445,7 +434,7 @@
           "id": "legal",
           "type": "prose",
           "props": {
-            "content": "PWFabric's interface is open source (Apache-2.0); its engine is source-available (BSL 1.1), free in production for an individual's own non-commercial use — see [licensing](/licence). © 2026 PhiMajor Solutions.",
+            "content": "PWFabric's interface is open source (Apache-2.0); its engine is source-available (BSL 1.1), free in production for an individual's own non-commercial use — see [licensing](/licence). Built by PhiMajor Solutions for [PhiWebs Studio ↗](https://phiwebs.com/en/). © 2026 PhiMajor Solutions.",
             "tableWidth": "content"
           },
           "style": {

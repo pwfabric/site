@@ -1,0 +1,29 @@
+{
+  "id": "site.landing-style",
+  "kind": "block",
+  "version": "0.1.0",
+  "category": "site",
+  "name": "landing-style",
+  "state": "experimental",
+  "description": "The landing pages' decoration, as one stylesheet: translucent glass panels behind the hero's right side, soft waves behind the bands, and the hero's check points kept on one row. Draws nothing visible itself.",
+  "tags": ["landing", "hero", "decoration", "theme"],
+  "knowledge": {
+    "purpose": "Adds the decoration a landing page's blocks do not draw themselves: glass panels and waves behind the content, light enough to stay behind it.",
+    "useCases": [
+      "The home page and a section's landing page, whose hero has glass panels behind it",
+      "Bands with a soft wave behind them"
+    ],
+    "composesWith": ["layout.section", "site.hero-heading", "site.terminal"],
+    "antiPatterns": [
+      "Documentation pages: their ground stays plain",
+      "Placing it in the app layout: it styles the landing pages only, once each"
+    ],
+    "implementation": "Renders a hidden <div> holding one <style>, keyed on block ids. The block with id hero: its section gets position relative, overflow hidden and isolation, and a ::before with /pwpack/media/hero-glass.svg behind its right half (from 768px up). Blocks with id wave-band: a ::before with /pwpack/media/waves.svg along their bottom. The block with id hero-checks: its items on one row (from 768px up). No script, no other origin."
+  },
+  "definition": {
+    "props": [],
+    "defaultProps": {},
+    "canHaveChildren": false,
+    "icon": "◐"
+  }
+}

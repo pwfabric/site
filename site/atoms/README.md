@@ -2,10 +2,12 @@
 
 This app's own reusable parts. The app is composed from the foundation pack
 pinned in `pwpack.json`; besides its theme (`appearance/theme-pwfabric`) it
-has two blocks of its own: `blocks/site/navbar-style` (the navbar's logo
-centred, its dark-ground logo, and a wider search field, as one stylesheet)
-and `blocks/site/hero-heading` (a landing page's large h1, its closing words
-in the accent colour).
+has blocks of its own under `blocks/site/`: `navbar-style` (the navbar's
+logo, brand size, centred links and the search folded into an icon, as one
+stylesheet), `landing-style` (the landing pages' glass panels and waves),
+`hero-heading` (a landing page's large two-ink heading), `terminal` (a
+terminal window with commands and their output) and `doc-nav` (a landing
+page's documentation menu card).
 
 Add a block as `atoms/blocks/<category>/<name>/component.tsx` with a
 `manifest.json` next to it; see the pwpack format and block manifest

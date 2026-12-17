@@ -6,6 +6,8 @@
  *   architecture-flow-narrow.svg the same, stacked, for a phone
  *   architecture-stack.svg       the layers, from the built app down to where it runs
  *   architecture-stack-narrow.svg the layers alone, for a phone
+ *   hero-glass.svg               decoration: translucent glass panels behind a hero's right side
+ *   waves.svg                    decoration: soft waves behind a band
  *
  *   node scripts/diagrams.mjs
  *
@@ -106,7 +108,7 @@ const FLOW_LABEL =
 
 function flowWide() {
   const W = 1200
-  const H = 600
+  const H = 500
   const MID = H / 2
   let b = ''
   INPUTS.forEach((it, i) => {
@@ -123,12 +125,12 @@ function flowWide() {
   b += text(565, MID + 2, 'PWFabric engine', { size: 28, weight: 800 })
   b += text(640, MID + 40, ENGINE_LINE, { size: 15, fill: MUTED, anchor: 'middle' })
   b += `<path d="M805 ${MID} H840" fill="none" stroke="${BLUE}" stroke-width="2"/>`
-  const step = 70
-  const top = MID - (TARGETS.length * step - 14) / 2
+  const step = 58
+  const top = MID - (TARGETS.length * step - 10) / 2
   TARGETS.forEach((t, i) => {
     const y = top + i * step
-    b += path(`M840 ${MID} V${y + 28} H868`)
-    b += target(t, 875, y, 305, 56, { icon: 26, title: 16, sub: 12, pill: 11 })
+    b += path(`M840 ${MID} V${y + 24} H868`)
+    b += target(t, 875, y, 305, 48, { icon: 24, title: 16, sub: 12, pill: 11 })
   })
   return svg(W, H, FLOW_LABEL, b)
 }
@@ -211,7 +213,47 @@ function stack(narrow = false) {
   )
 }
 
+function heroGlass() {
+  const W = 1000
+  const H = 700
+  const panel = (x, y, w, h, r, rot, from, to, op) =>
+    `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#g${from}${to})" opacity="${op}"/><rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" rx="${r}" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="2"/></g>`
+  const grads = `<defs>
+<linearGradient id="gab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9CC8FF"/><stop offset="1" stop-color="#E6F1FF"/></linearGradient>
+<linearGradient id="gcd" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#B8F1FB"/><stop offset="1" stop-color="#7DB4FF"/></linearGradient>
+<linearGradient id="gef" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D9E9FF"/><stop offset="1" stop-color="#A7D2FF"/></linearGradient>
+<filter id="soft"><feGaussianBlur stdDeviation="1.2"/></filter>
+<radialGradient id="glow" cx="0.6" cy="0.45" r="0.6"><stop offset="0" stop-color="#7FB8FF" stop-opacity="0.55"/><stop offset="1" stop-color="#7FB8FF" stop-opacity="0"/></radialGradient>
+</defs>`
+  const body =
+    `<rect width="${W}" height="${H}" fill="url(#glow)"/>` +
+    `<g filter="url(#soft)">` +
+    panel(330, 40, 600, 380, 48, -12, 'a', 'b', 0.55) +
+    panel(170, 250, 620, 300, 44, -8, 'c', 'd', 0.42) +
+    panel(520, 330, 420, 260, 40, -16, 'e', 'f', 0.5) +
+    `</g>` +
+    `<path d="M0 640 C 220 560 420 700 640 610 S 920 520 1000 560" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="3"/>` +
+    `<path d="M0 670 C 260 600 460 720 700 640 S 940 580 1000 600" fill="none" stroke="#9CC8FF" stroke-opacity="0.5" stroke-width="2"/>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${grads}${body}</svg>\n`
+}
+
+function waves() {
+  const W = 1600
+  const H = 420
+  const wave = (y, amp, color, op, width) =>
+    `<path d="M0 ${y} C 300 ${y - amp} 500 ${y + amp} 800 ${y} S 1300 ${y - amp} 1600 ${y}" fill="none" stroke="${color}" stroke-opacity="${op}" stroke-width="${width}"/>`
+  const body =
+    `<defs><linearGradient id="wf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#CFE3FF" stop-opacity="0.0"/><stop offset="0.5" stop-color="#CFE3FF" stop-opacity="0.55"/><stop offset="1" stop-color="#BDEFF8" stop-opacity="0.35"/></linearGradient></defs>` +
+    `<path d="M0 260 C 300 180 520 330 820 250 S 1320 170 1600 230 V420 H0 Z" fill="url(#wf)"/>` +
+    wave(240, 70, '#FFFFFF', 0.9, 3) +
+    wave(280, 60, '#A9CCFF', 0.45, 2) +
+    wave(320, 50, '#BDEFF8', 0.5, 2)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" preserveAspectRatio="none" aria-hidden="true">${body}</svg>\n`
+}
+
 for (const [file, draw] of [
+  ['hero-glass.svg', heroGlass],
+  ['waves.svg', waves],
   ['architecture-flow.svg', flowWide],
   ['architecture-flow-narrow.svg', flowNarrow],
   ['architecture-stack.svg', () => stack()],

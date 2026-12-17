@@ -40,9 +40,9 @@
     },
     {
       "path": "media/architecture-flow.svg",
-      "hash": "sha256:99d69c04d8ea9cc738d17ae2104e72f8e568b78355d0321162d01a8043c72594",
+      "hash": "sha256:f0d7e735262d5004c8394f1f3d0cd19fea0d517257e39745615d951e3f9dba96",
       "source": "generated",
-      "createdAt": "2026-12-17T09:51:33.611Z",
+      "createdAt": "2026-12-17T10:45:20.430Z",
       "license": "Apache-2.0"
     },
     {
@@ -64,6 +64,20 @@
       "hash": "sha256:effa223388acdc4af11c84ffb141b463af1054fb49f5b7f6f896f6af4dfaa1cf",
       "source": "generated",
       "createdAt": "2026-12-17T09:51:33.641Z",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "media/hero-glass.svg",
+      "hash": "sha256:6f33f52f84595ef453310168acd26e480634faf06740625ff26c2678dc328c0d",
+      "source": "generated",
+      "createdAt": "2026-12-17T10:42:16.099Z",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "media/waves.svg",
+      "hash": "sha256:b1c0949a57158d33a4b1819cb473eb51624a51538913b69a0bf0a24cc5167103",
+      "source": "generated",
+      "createdAt": "2026-12-17T10:42:16.113Z",
       "license": "Apache-2.0"
     }
   ]
