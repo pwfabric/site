@@ -143,10 +143,9 @@
           }
         ],
         "skipTo": "article",
-        "showCTA": true,
-        "ctaLabel": "Get Started",
-        "ctaHref": "/quickstart",
-        "narrowCta": "menu",
+        "drawerChildren": [
+          "get-started"
+        ],
         "logoHeight": 26
       },
       "layout": {
@@ -185,6 +184,16 @@
               "xs",
               "sm"
             ]
+          }
+        },
+        {
+          "id": "get-started",
+          "type": "button",
+          "props": {
+            "label": "Get Started",
+            "href": "/quickstart",
+            "variant": "primary",
+            "size": "small"
           }
         }
       ]

@@ -6,7 +6,7 @@
   "requires": [
     {
       "id": "@pwpack/foundation",
-      "range": "^3.0.0"
+      "range": "^4.1.0"
     }
   ],
   "license": {
@@ -48,8 +48,8 @@
   "packs": [
     {
       "id": "@pwpack/foundation",
-      "version": "3.8.2",
-      "hash": "sha256:74350fe7de00d415d812950add15439520b8176878fd8b14b1a70a75bf1a71a0"
+      "version": "4.1.0",
+      "hash": "sha256:31e3988b5fdf81c2dac7f90728d81811c0c492931caf4cf27734ce08657cc7fc"
     }
   ]
 }

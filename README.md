@@ -32,7 +32,7 @@ no token and no `.npmrc` are needed.
 
 ```bash
 pnpm install
-pnpm packs      # the packs site/pwpack.json pins (see "Packs" below)
+pnpm packs      # the foundation site/pwpack.json pins, from pwf (see "Packs" below)
 pnpm dev        # pwf dev: serves the app and reloads on every change
 ```
 
@@ -45,19 +45,22 @@ pnpm validate   # pwf validate: 0 errors expected
 
 ## Packs
 
-The site stands on the first-party foundation pack, which is proprietary: its
-archive is never committed here (`.gitignore`, and `pnpm check:packs` in CI).
-`packs.lock.json` names the private repository whose GitHub release
-`<name>@<version>` holds each pinned archive, and pins the archive's sha256.
-`pnpm packs` downloads it with `gh release download`, so your `gh` login (or
-`GH_TOKEN`) must be able to read that repository; it checks the sha256 and
-installs the pack with `pwf add`. In CI and the deployment, only the step
-that fetches the archives holds the `PWPACKS_READ_TOKEN` secret (a fine-grained token of the phiwebs org, contents:read on phiwebs/pwpacks); installing
-and building run without it.
+The site stands on one pack, the foundation (`@pwpack/foundation`, Apache-2.0),
+which is open and ships with pwf: the pinned `@pwfabric/cli` carries it as
+`foundation/foundation.pwpack`. `pnpm packs` takes that archive, checks it
+against the sha256 `packs.lock.json` pins and installs it with `pwf add` (no
+download, no token). The repository keeps no copy of the archive.
 
-A new foundation release: build or download the archive, run
-`pnpm exec pwf add <foundation-x.y.z.pwpack> --dir site` (it rewrites the pin
-in `site/pwpack.json`), and put its version and sha256 in `packs.lock.json`.
+The site depends on open packs only: `packs.lock.json` lists them, and
+`pnpm check:packs` (in CI and the deployment) fails when `site/pwpack.json`
+requires or pins any other pack, such as a proprietary PhiWebs pack, or when a
+pack archive or cache is committed. An icon the foundation does not carry is
+drawn as the site's own, in `site/app/icons/` (the GitHub mark, `github.svg`).
+
+A new foundation comes with a new `@pwfabric/cli`: bump the cli, run
+`pnpm exec pwf add node_modules/@pwfabric/cli/foundation/foundation.pwpack --dir site`
+(it rewrites the pin in `site/pwpack.json`), and put the archive's version and
+sha256 in `packs.lock.json`.
 
 ## Build
 
@@ -128,8 +131,10 @@ search field wide enough for its placeholder. No script.
 ## Licence
 
 The site's code and text are under the Apache License 2.0 (`LICENSE`). The
-foundation pack the site is built from is not part of this repository and
-not under its licence.
+foundation pack the site is built from (`@pwpack/foundation`) is under the
+Apache License 2.0 too; it ships with pwf and is not part of this repository.
+The GitHub icon (`site/app/icons/github.svg`) is the site's own drawing of
+GitHub's mark, used to link to the code; the mark is GitHub's.
 Manrope is under the SIL Open Font License 1.1
 (`site/media/fonts/manrope-LICENSE.txt`). The PhiWebs symbol
 (`site/media/phiwebs-symbol*.svg`) and the PWFabric mark
