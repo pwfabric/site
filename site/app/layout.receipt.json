@@ -15,7 +15,28 @@
         "logoSrc": "pwpack/media/phiwebs-symbol.svg",
         "logoText": "PWFabric",
         "logoHref": "/",
-        "links": [],
+        "links": [
+          {
+            "label": "Docs",
+            "href": "/docs"
+          },
+          {
+            "label": "Specification",
+            "href": "/specification"
+          },
+          {
+            "label": "Foundation",
+            "href": "/foundation"
+          },
+          {
+            "label": "Examples",
+            "href": "/examples"
+          },
+          {
+            "label": "AI Development",
+            "href": "/ai"
+          }
+        ],
         "socialLinks": [
           {
             "icon": "github",
@@ -119,7 +140,11 @@
             "href": "https://phiwebs.com/en/"
           }
         ],
-        "skipTo": "article"
+        "skipTo": "article",
+        "showCTA": true,
+        "ctaLabel": "Get Started",
+        "ctaHref": "/quickstart",
+        "narrowCta": "menu"
       },
       "layout": {
         "widthScope": {

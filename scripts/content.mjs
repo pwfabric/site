@@ -14,6 +14,13 @@
  * links, and the title and description (receipt and app/plan.json).
  * Breadcrumbs, previous/next and the sidebar are the receipts' own: a new
  * page is added with `pwf page add` and those blocks by hand.
+ *
+ * A landing page (`"layout": false` in its receipt: home, architecture,
+ * foundation) draws its own hero and sections around the article, so it
+ * carries its own copies of the layout's navbar, footer and sidebar: this
+ * script keeps each copy equal to the layout's block of the same id. Its
+ * article leaves out the Markdown's h1 (the hero holds the page's h1), and it
+ * may leave out the copy button, the "On This Page" list and the edit links.
  * Dependency-free.
  */
 
@@ -145,6 +152,20 @@ function find(node, id) {
 }
 
 const pwpack = readJson(join(APP, 'pwpack.json'))
+const layout = readJson(join(APP, 'app/layout.receipt.json'))
+/** The layout blocks a landing page carries copies of. */
+const LAYOUT_COPIES = ['nav', 'nav-style', 'foot', 'side-col']
+/** Blocks a landing page may leave out. */
+const OPTIONAL_ON_LANDING = new Set(['copy-page', 'toc', 'edit', 'feedback'])
+
+/** Replace every block of `node` whose id is `id` with a copy of `block`. */
+function replaceBlock(node, id, block) {
+  if (!node || typeof node !== 'object') return
+  for (const [k, v] of Object.entries(node)) {
+    if (v && typeof v === 'object' && v.id === id && v.type) node[k] = structuredClone(block)
+    else replaceBlock(v, id, block)
+  }
+}
 const planFile = join(APP, 'app/plan.json')
 const plan = readJson(planFile)
 const stale = []
@@ -160,14 +181,18 @@ for (const key of pwpack.app.surfaceOrder) {
   const file = join(APP, 'app/surfaces', `${key}.receipt.json`)
   const before = readFileSync(file, 'utf8')
   const receipt = JSON.parse(before)
+  const landing = receipt.layout === false
+  if (landing) for (const id of LAYOUT_COPIES) replaceBlock(receipt, id, find(layout, id))
   const set = (id, props) => {
     const block = find(receipt, id)
+    if (!block && landing && OPTIONAL_ON_LANDING.has(id)) return
     if (!block) throw new Error(`${key}: no block "${id}" in its receipt`)
     Object.assign(block.props, props)
   }
   if ('title' in receipt) receipt.title = page.title // the home page has none: it is the app's title
   receipt.description = page.description
-  set('body', { content: quotes(page.body) })
+  const article = landing ? page.body.replace(/^# .*\n+/, '') : page.body
+  set('body', { content: quotes(article) })
   set('copy-page', { value: page.body })
   set('toc', { items: toc(page.body) })
   set('updated', { content: `Last updated on ${longDate(page.updated)}` })

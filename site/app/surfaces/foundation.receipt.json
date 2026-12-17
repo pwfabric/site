@@ -5,138 +5,797 @@
   "kind": "surface",
   "title": "Foundation",
   "description": "The foundation pack every PWFabric app stands on — what a foundation carries, where the first-party foundation comes from, how an app pins it, and writing a foundation of your own.",
+  "layout": false,
   "blocks": [
     {
-      "id": "cols",
-      "type": "container",
+      "id": "nav",
+      "type": "navbar",
+      "style": {
+        "position": "sticky",
+        "top": "0",
+        "zIndex": "var(--pw-z-sticky, var(--pw-z-nav))",
+        "backgroundColor": "var(--pw-color-background)",
+        "maxHeight": "100dvh",
+        "overflowY": "auto"
+      },
       "props": {
-        "direction": "row",
-        "gap": 48,
-        "padding": 0,
-        "align": "start",
-        "wrap": true
+        "logoSrc": "pwpack/media/phiwebs-symbol.svg",
+        "logoText": "PWFabric",
+        "logoHref": "/",
+        "links": [
+          {
+            "label": "Docs",
+            "href": "/docs"
+          },
+          {
+            "label": "Specification",
+            "href": "/specification"
+          },
+          {
+            "label": "Foundation",
+            "href": "/foundation"
+          },
+          {
+            "label": "Examples",
+            "href": "/examples"
+          },
+          {
+            "label": "AI Development",
+            "href": "/ai"
+          }
+        ],
+        "socialLinks": [
+          {
+            "icon": "github",
+            "href": "https://github.com/pwfabric/pwfabric",
+            "label": "GitHub"
+          }
+        ],
+        "logoTagline": "engine",
+        "showSearch": true,
+        "searchPlaceholder": "Search documentation…",
+        "contentMaxWidth": 1440,
+        "drawerLinks": [
+          {
+            "label": "Overview",
+            "href": "/"
+          },
+          {
+            "label": "Architecture",
+            "href": "/architecture"
+          },
+          {
+            "label": "Quickstart",
+            "href": "/quickstart"
+          },
+          {
+            "label": "Foundation",
+            "href": "/foundation"
+          },
+          {
+            "label": "Documentation",
+            "href": "/docs",
+            "items": [
+              {
+                "label": "Overview",
+                "href": "/docs"
+              },
+              {
+                "label": "CLI",
+                "href": "/cli"
+              },
+              {
+                "label": "Packs",
+                "href": "/packs"
+              },
+              {
+                "label": "Authoring",
+                "href": "/authoring"
+              },
+              {
+                "label": "Self-hosting",
+                "href": "/self-host"
+              },
+              {
+                "label": "Upgrading to 4",
+                "href": "/upgrading-to-4"
+              },
+              {
+                "label": "Upgrading to 3.5",
+                "href": "/upgrading-to-3-5"
+              },
+              {
+                "label": "Upgrading to 3.0",
+                "href": "/upgrading-to-3"
+              }
+            ]
+          },
+          {
+            "label": "Specification",
+            "href": "/specification"
+          },
+          {
+            "label": "Examples",
+            "href": "/examples"
+          },
+          {
+            "label": "Integrations",
+            "href": "/integrations"
+          },
+          {
+            "label": "AI development",
+            "href": "/ai"
+          },
+          {
+            "label": "Changelog",
+            "href": "/changelog"
+          },
+          {
+            "label": "Contributing",
+            "href": "/contributing"
+          },
+          {
+            "label": "Licensing",
+            "href": "/licence"
+          },
+          {
+            "label": "FAQ",
+            "href": "/faq"
+          },
+          {
+            "label": "PhiWebs Studio ↗",
+            "href": "https://phiwebs.com/en/"
+          }
+        ],
+        "skipTo": "article",
+        "showCTA": true,
+        "ctaLabel": "Get Started",
+        "ctaHref": "/quickstart",
+        "narrowCta": "menu"
+      },
+      "layout": {
+        "widthScope": {
+          "xs": "viewport"
+        }
       },
       "children": [
         {
-          "id": "article",
-          "type": "container",
+          "id": "theme-phone",
+          "type": "theme-toggle",
           "props": {
-            "direction": "column",
-            "padding": 0,
-            "landmark": "main",
-            "gap": 0
+            "variant": "icon"
+          },
+          "layout": {
+            "showOn": [
+              "xs",
+              "sm"
+            ]
+          }
+        },
+        {
+          "id": "studio",
+          "type": "link",
+          "props": {
+            "text": "PhiWebs Studio ↗",
+            "href": "https://phiwebs.com/en/",
+            "external": true,
+            "underline": "none",
+            "color": "var(--pw-color-primary)",
+            "fontSize": 14,
+            "fontWeight": "medium"
           },
           "style": {
-            "flex": "1 1 320px",
-            "minWidth": "0",
-            "maxWidth": "100%",
-            "position": "relative"
+            "display": "inline-flex",
+            "alignItems": "center",
+            "boxSizing": "border-box",
+            "height": "32px",
+            "padding": "0 14px",
+            "border": "1px solid var(--pw-color-primary)",
+            "borderRadius": "var(--pw-border-radius-full)",
+            "whiteSpace": "nowrap",
+            "lineHeight": "1"
+          },
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "nav-style",
+      "type": "navbar-style",
+      "style": {
+        "position": "absolute"
+      },
+      "props": {
+        "darkLogoSrc": "/pwpack/media/phiwebs-symbol-dark.svg",
+        "searchWidth": 184
+      }
+    },
+    {
+      "id": "article",
+      "type": "container",
+      "props": {
+        "direction": "column",
+        "padding": 0,
+        "gap": 0,
+        "landmark": "main"
+      },
+      "children": [
+        {
+          "id": "hero",
+          "type": "section",
+          "props": {
+            "paddingY": 64,
+            "paddingX": 24,
+            "backgroundGradient": {
+              "type": "radial",
+              "at": "85% 10%",
+              "from": "secondary",
+              "to": "background"
+            }
           },
           "children": [
             {
-              "id": "crumbs",
-              "type": "breadcrumb",
+              "id": "grid-151",
+              "type": "grid",
               "props": {
-                "items": [
-                  {
-                    "label": "Foundation"
-                  }
-                ],
-                "separator": "›"
+                "columns": 2,
+                "columnsXs": 1,
+                "gap": 48,
+                "alignItems": "center"
               },
               "style": {
-                "marginBottom": "8px",
-                "lineHeight": "20px"
-              }
-            },
-            {
-              "id": "copy-page",
-              "type": "copy-button",
-              "props": {
-                "value": "# Foundation\n\nEvery PWFabric app stands on a **foundation pack**: a pack that carries the\nbasic blocks, page shells and themes an app is made of. The engine has no\nblocks of its own; [`pwf create`](/cli#pwf-create) starts an app on a\nfoundation, and every page draws its blocks from it or from packs added later.\n\n## What a foundation carries\n\nA foundation is a pack like any other: a folder of atoms with a\n`pwpack.json`, specified in the [pwpack format](/specification).\n\n| Atom | What it is |\n|---|---|\n| Blocks | The building units of a page: layout, text, controls, forms, data, containers, feedback, overlays. Each has a `manifest.json` that declares its props, their defaults and JSON schemas, and its `knowledge`. |\n| Patterns | Ready block trees with slots: page shells and page parts. |\n| Themes | Appearance tokens with a dark variant, chosen in `app/definitions/appearance.json` or on a page. |\n| Capabilities | An id, a typed input and output contract, and an executor. The first-party foundation's cover entities, persistence, navigation and interaction. |\n| Connectors | How an app reads an outside API. |\n\nA block's `knowledge` is what a composer, a person or a model, reads to choose\nit: one sentence of purpose, the situations that should reach for it, the\nblocks it pairs with, and when not to use it.\n\n## The first-party foundation\n\n`@pwpack/foundation` is the first-party foundation of PhiMajor Solutions. Its\nblocks, patterns and themes are listed on [Packs](/packs), beside `widgets`,\nthe pack of occasional blocks.\n\nIt is **proprietary**: not open source, not part of the engine, and not under\nthe engine's community grant. Its licence is in its own `LICENSE` file and\ndoes not allow redistributing it. It is available to PhiWebs subscribers and\ncommercial licensees: from their PhiWebs workspace after\n[`pwf login`](/cli#pwf-login), or as a `.pwpack` file delivered to them.\nReleases up to foundation 3.7.2 were published under Apache-2.0; copies of\nthose stay under that licence. See [Licensing](/licence#packs).\n\n## Using it\n\n```bash\npwf login                                          # once\npwf create my-app --foundation @pwpack/foundation\ncd my-app\npwf dev\n```\n\n`--foundation` takes the pack id, a `.pwpack` file or a pack folder. Without\nit, `pwf create` downloads `@pwpack/foundation` when you are signed in, and\notherwise takes the highest version in the packs folder of `pwf`'s config\nfolder:\n\n| System | Folder |\n|---|---|\n| Windows | `%APPDATA%\\pwfabric\\packs` |\n| macOS, Linux | `$XDG_CONFIG_HOME/pwfabric/packs`, or `~/.config/pwfabric/packs` |\n\n`pwf create` copies the pack into the app's `.pwf/packs/` and pins it in\n`pwpack.json` by content hash, so the app builds against exactly the\nfoundation it was written for, offline.\n\n## A foundation of your own\n\nThe engine does not require the first-party foundation. A foundation pack you\nwrite yourself works the same way: start it with\n[`pwf create --pack`](/cli#pwf-create---pack), add blocks with\n[`pwf add block`](/cli#pwf-add-block), check it with `pwf validate` and pack\nit with `pwf pack`. Then pass its `.pwpack` or its folder to\n`pwf create --foundation`. A pack you write is yours, under the licence you\nchoose.\n",
-                "label": "Copy page",
-                "copiedLabel": "Copied",
-                "failedLabel": "Copy failed",
-                "size": "md"
-              },
-              "style": {
-                "borderRadius": "var(--pw-border-radius-sm)",
-                "backgroundColor": "var(--pw-color-background)",
-                "position": "absolute",
-                "right": "0",
-                "top": "28px"
-              },
-              "chrome": true,
-              "layout": {
-                "hideOn": [
-                  "xs"
-                ]
-              }
-            },
-            {
-              "id": "body",
-              "type": "prose",
-              "props": {
-                "content": "# Foundation\n\nEvery PWFabric app stands on a **foundation pack**: a pack that carries the\nbasic blocks, page shells and themes an app is made of. The engine has no\nblocks of its own; [`pwf create`](/cli#pwf-create) starts an app on a\nfoundation, and every page draws its blocks from it or from packs added later.\n\n## What a foundation carries\n\nA foundation is a pack like any other: a folder of atoms with a\n`pwpack.json`, specified in the [pwpack format](/specification).\n\n| Atom | What it is |\n|---|---|\n| Blocks | The building units of a page: layout, text, controls, forms, data, containers, feedback, overlays. Each has a `manifest.json` that declares its props, their defaults and JSON schemas, and its `knowledge`. |\n| Patterns | Ready block trees with slots: page shells and page parts. |\n| Themes | Appearance tokens with a dark variant, chosen in `app/definitions/appearance.json` or on a page. |\n| Capabilities | An id, a typed input and output contract, and an executor. The first-party foundation’s cover entities, persistence, navigation and interaction. |\n| Connectors | How an app reads an outside API. |\n\nA block’s `knowledge` is what a composer, a person or a model, reads to choose\nit: one sentence of purpose, the situations that should reach for it, the\nblocks it pairs with, and when not to use it.\n\n## The first-party foundation\n\n`@pwpack/foundation` is the first-party foundation of PhiMajor Solutions. Its\nblocks, patterns and themes are listed on [Packs](/packs), beside `widgets`,\nthe pack of occasional blocks.\n\nIt is **proprietary**: not open source, not part of the engine, and not under\nthe engine’s community grant. Its licence is in its own `LICENSE` file and\ndoes not allow redistributing it. It is available to PhiWebs subscribers and\ncommercial licensees: from their PhiWebs workspace after\n[`pwf login`](/cli#pwf-login), or as a `.pwpack` file delivered to them.\nReleases up to foundation 3.7.2 were published under Apache-2.0; copies of\nthose stay under that licence. See [Licensing](/licence#packs).\n\n## Using it\n\n```bash\npwf login                                          # once\npwf create my-app --foundation @pwpack/foundation\ncd my-app\npwf dev\n```\n\n`--foundation` takes the pack id, a `.pwpack` file or a pack folder. Without\nit, `pwf create` downloads `@pwpack/foundation` when you are signed in, and\notherwise takes the highest version in the packs folder of `pwf`’s config\nfolder:\n\n| System | Folder |\n|---|---|\n| Windows | `%APPDATA%\\pwfabric\\packs` |\n| macOS, Linux | `$XDG_CONFIG_HOME/pwfabric/packs`, or `~/.config/pwfabric/packs` |\n\n`pwf create` copies the pack into the app’s `.pwf/packs/` and pins it in\n`pwpack.json` by content hash, so the app builds against exactly the\nfoundation it was written for, offline.\n\n## A foundation of your own\n\nThe engine does not require the first-party foundation. A foundation pack you\nwrite yourself works the same way: start it with\n[`pwf create --pack`](/cli#pwf-create---pack), add blocks with\n[`pwf add block`](/cli#pwf-add-block), check it with `pwf validate` and pack\nit with `pwf pack`. Then pass its `.pwpack` or its folder to\n`pwf create --foundation`. A pack you write is yours, under the licence you\nchoose.\n",
-                "copyButton": true,
-                "headingLinks": true,
-                "anchors": "github",
-                "tableWidth": "content",
-                "copyButtonReveal": "hover"
-              }
-            },
-            {
-              "id": "updated",
-              "type": "text",
-              "chrome": true,
-              "props": {
-                "content": "Last updated on December 17, 2026",
-                "textAlign": "right",
-                "color": "var(--pw-color-text-muted)"
-              },
-              "style": {
-                "marginTop": "48px",
-                "fontSize": "var(--pw-font-size-xs)",
-                "lineHeight": "16px",
-                "fontWeight": "500"
-              }
-            },
-            {
-              "id": "pager",
-              "type": "container",
-              "props": {
-                "direction": "row",
-                "justify": "between",
-                "align": "center",
-                "gap": 16,
-                "padding": 0,
-                "keepRow": true
-              },
-              "style": {
-                "borderTop": "1px solid var(--pw-color-border)",
-                "paddingTop": "24px",
-                "marginTop": "16px",
-                "borderRadius": "0px"
+                "width": "100%",
+                "maxWidth": "1200px",
+                "marginInline": "auto",
+                "boxSizing": "border-box"
               },
               "children": [
                 {
-                  "id": "prev",
-                  "type": "link",
+                  "id": "container-150",
+                  "type": "container",
                   "props": {
-                    "text": "← Quickstart",
-                    "href": "/quickstart",
-                    "underline": "hover",
-                    "fontWeight": "medium"
-                  }
+                    "direction": "column",
+                    "padding": 0,
+                    "gap": 22
+                  },
+                  "children": [
+                    {
+                      "id": "container-135",
+                      "type": "container",
+                      "props": {
+                        "direction": "row",
+                        "padding": 0,
+                        "gap": 12,
+                        "wrap": true,
+                        "align": "center"
+                      },
+                      "children": [
+                        {
+                          "id": "badge-134",
+                          "type": "badge",
+                          "props": {
+                            "text": "Foundation",
+                            "variant": "primary",
+                            "size": "md",
+                            "rounded": true
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "hero-title",
+                      "type": "hero-heading",
+                      "props": {
+                        "text": "Composable building blocks",
+                        "accent": "for evolving applications.",
+                        "level": 1
+                      }
+                    },
+                    {
+                      "id": "text-136",
+                      "type": "text",
+                      "props": {
+                        "content": "The foundation pack carries the blocks, page shells and themes a PWFabric app is made of. Every block declares its props and its knowledge as data, in its manifest.",
+                        "fontSize": 18,
+                        "color": "var(--pw-color-text-muted)"
+                      }
+                    },
+                    {
+                      "id": "container-139",
+                      "type": "container",
+                      "props": {
+                        "direction": "row",
+                        "padding": 0,
+                        "gap": 16,
+                        "wrap": true,
+                        "align": "center"
+                      },
+                      "children": [
+                        {
+                          "id": "button-137",
+                          "type": "button",
+                          "props": {
+                            "label": "Get Started",
+                            "href": "/quickstart",
+                            "variant": "primary",
+                            "size": "large",
+                            "icon": "arrow-right",
+                            "iconPosition": "right"
+                          }
+                        },
+                        {
+                          "id": "button-138",
+                          "type": "button",
+                          "props": {
+                            "label": "Read the Docs",
+                            "href": "/packs",
+                            "variant": "outline",
+                            "size": "large",
+                            "icon": "book",
+                            "iconPosition": "right"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "container-149",
+                      "type": "container",
+                      "props": {
+                        "direction": "row",
+                        "padding": 0,
+                        "gap": 20,
+                        "wrap": true,
+                        "align": "center"
+                      },
+                      "children": [
+                        {
+                          "id": "container-142",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 6,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "icon-140",
+                              "type": "icon",
+                              "props": {
+                                "name": "check",
+                                "size": "sm",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "text-141",
+                              "type": "text",
+                              "props": {
+                                "content": "Blocks, patterns and themes",
+                                "fontSize": 14,
+                                "color": "var(--pw-color-text-muted)"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "container-145",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 6,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "icon-143",
+                              "type": "icon",
+                              "props": {
+                                "name": "check",
+                                "size": "sm",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "text-144",
+                              "type": "text",
+                              "props": {
+                                "content": "Props declared as data",
+                                "fontSize": 14,
+                                "color": "var(--pw-color-text-muted)"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "container-148",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 6,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "icon-146",
+                              "type": "icon",
+                              "props": {
+                                "name": "check",
+                                "size": "sm",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "text-147",
+                              "type": "text",
+                              "props": {
+                                "content": "Knowledge in every manifest",
+                                "fontSize": 14,
+                                "color": "var(--pw-color-text-muted)"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
-                  "id": "next",
-                  "type": "link",
+                  "id": "card-133",
+                  "type": "card",
                   "props": {
-                    "text": "Documentation →",
-                    "href": "/docs",
-                    "underline": "hover",
-                    "fontWeight": "medium"
+                    "padding": 24,
+                    "gap": 16,
+                    "glass": "md",
+                    "shadow": "md",
+                    "borderRadius": "var(--pw-border-radius-xl)",
+                    "borderColor": "var(--pw-color-border)",
+                    "borderWidth": 1
+                  },
+                  "children": [
+                    {
+                      "id": "container-111",
+                      "type": "container",
+                      "props": {
+                        "direction": "row",
+                        "padding": 0,
+                        "gap": 10,
+                        "wrap": true,
+                        "align": "center"
+                      },
+                      "children": [
+                        {
+                          "id": "icon-108",
+                          "type": "icon",
+                          "props": {
+                            "name": "layers",
+                            "size": "md",
+                            "color": "var(--pw-color-accent)"
+                          }
+                        },
+                        {
+                          "id": "heading-109",
+                          "type": "heading",
+                          "props": {
+                            "text": "control.button",
+                            "level": 3
+                          }
+                        },
+                        {
+                          "id": "badge-110",
+                          "type": "badge",
+                          "props": {
+                            "text": "props → preview",
+                            "variant": "secondary",
+                            "size": "md",
+                            "rounded": true
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "grid-131",
+                      "type": "grid",
+                      "props": {
+                        "columns": 2,
+                        "columnsXs": 1,
+                        "gap": 20,
+                        "alignItems": "center"
+                      },
+                      "children": [
+                        {
+                          "id": "container-128",
+                          "type": "container",
+                          "props": {
+                            "direction": "column",
+                            "padding": 0,
+                            "gap": 8
+                          },
+                          "children": [
+                            {
+                              "id": "text-112",
+                              "type": "text",
+                              "props": {
+                                "content": "Props",
+                                "fontWeight": "bold",
+                                "fontSize": 14
+                              }
+                            },
+                            {
+                              "id": "container-115",
+                              "type": "container",
+                              "props": {
+                                "direction": "row",
+                                "padding": 0,
+                                "gap": 16,
+                                "wrap": false,
+                                "align": "center",
+                                "justify": "between",
+                                "keepRow": true
+                              },
+                              "style": {
+                                "borderBottom": "1px solid var(--pw-color-border)",
+                                "paddingBottom": "8px"
+                              },
+                              "children": [
+                                {
+                                  "id": "text-113",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "label",
+                                    "fontSize": 14,
+                                    "color": "var(--pw-color-text-muted)"
+                                  },
+                                  "style": {
+                                    "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)"
+                                  }
+                                },
+                                {
+                                  "id": "text-114",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "\"PWFabric button\"",
+                                    "fontSize": 14,
+                                    "fontWeight": "semibold"
+                                  },
+                                  "style": {
+                                    "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "container-118",
+                              "type": "container",
+                              "props": {
+                                "direction": "row",
+                                "padding": 0,
+                                "gap": 16,
+                                "wrap": false,
+                                "align": "center",
+                                "justify": "between",
+                                "keepRow": true
+                              },
+                              "style": {
+                                "borderBottom": "1px solid var(--pw-color-border)",
+                                "paddingBottom": "8px"
+                              },
+                              "children": [
+                                {
+                                  "id": "text-116",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "variant",
+                                    "fontSize": 14,
+                                    "color": "var(--pw-color-text-muted)"
+                                  },
+                                  "style": {
+                                    "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)"
+                                  }
+                                },
+                                {
+                                  "id": "text-117",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "\"primary\"",
+                                    "fontSize": 14,
+                                    "fontWeight": "semibold"
+                                  },
+                                  "style": {
+                                    "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "container-121",
+                              "type": "container",
+                              "props": {
+                                "direction": "row",
+                                "padding": 0,
+                                "gap": 16,
+                                "wrap": false,
+                                "align": "center",
+                                "justify": "between",
+                                "keepRow": true
+                              },
+                              "style": {
+                                "borderBottom": "1px solid var(--pw-color-border)",
+                                "paddingBottom": "8px"
+                              },
+                              "children": [
+                                {
+                                  "id": "text-119",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "size",
+                                    "fontSize": 14,
+                                    "color": "var(--pw-color-text-muted)"
+                                  },
+                                  "style": {
+                                    "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)"
+                                  }
+                                },
+                                {
+                                  "id": "text-120",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "\"medium\"",
+                                    "fontSize": 14,
+                                    "fontWeight": "semibold"
+                                  },
+                                  "style": {
+                                    "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "container-124",
+                              "type": "container",
+                              "props": {
+                                "direction": "row",
+                                "padding": 0,
+                                "gap": 16,
+                                "wrap": false,
+                                "align": "center",
+                                "justify": "between",
+                                "keepRow": true
+                              },
+                              "style": {
+                                "borderBottom": "1px solid var(--pw-color-border)",
+                                "paddingBottom": "8px"
+                              },
+                              "children": [
+                                {
+                                  "id": "text-122",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "disabled",
+                                    "fontSize": 14,
+                                    "color": "var(--pw-color-text-muted)"
+                                  },
+                                  "style": {
+                                    "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)"
+                                  }
+                                },
+                                {
+                                  "id": "text-123",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "false",
+                                    "fontSize": 14,
+                                    "fontWeight": "semibold"
+                                  },
+                                  "style": {
+                                    "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "container-127",
+                              "type": "container",
+                              "props": {
+                                "direction": "row",
+                                "padding": 0,
+                                "gap": 16,
+                                "wrap": false,
+                                "align": "center",
+                                "justify": "between",
+                                "keepRow": true
+                              },
+                              "style": {
+                                "borderBottom": "1px solid var(--pw-color-border)",
+                                "paddingBottom": "8px"
+                              },
+                              "children": [
+                                {
+                                  "id": "text-125",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "loading",
+                                    "fontSize": 14,
+                                    "color": "var(--pw-color-text-muted)"
+                                  },
+                                  "style": {
+                                    "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)"
+                                  }
+                                },
+                                {
+                                  "id": "text-126",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "false",
+                                    "fontSize": 14,
+                                    "fontWeight": "semibold"
+                                  },
+                                  "style": {
+                                    "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "container-130",
+                          "type": "container",
+                          "props": {
+                            "direction": "column",
+                            "padding": 32,
+                            "align": "center",
+                            "justify": "center",
+                            "borderRadius": "var(--pw-border-radius-lg)",
+                            "backgroundColor": "var(--pw-color-secondary)"
+                          },
+                          "style": {
+                            "minHeight": "160px",
+                            "border": "1px dashed var(--pw-color-border)"
+                          },
+                          "children": [
+                            {
+                              "id": "button-129",
+                              "type": "button",
+                              "props": {
+                                "label": "PWFabric button",
+                                "variant": "primary",
+                                "size": "medium",
+                                "disabled": false,
+                                "loading": false,
+                                "icon": "arrow-right",
+                                "iconPosition": "right"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "text-132",
+                      "type": "text",
+                      "props": {
+                        "content": "A real foundation block, drawn from the props on the left. The names are the ones its manifest declares.",
+                        "fontSize": 12,
+                        "color": "var(--pw-color-text-muted)"
+                      }
+                    }
+                  ],
+                  "style": {
+                    "height": "100%"
                   }
                 }
               ]
@@ -144,134 +803,1591 @@
           ]
         },
         {
-          "id": "aside",
-          "type": "container",
+          "id": "section-265",
+          "type": "section",
           "props": {
-            "direction": "column",
-            "gap": 0,
-            "padding": 0
-          },
-          "style": {
-            "flex": "0 0 256px",
-            "paddingInline": "16px",
-            "boxSizing": "border-box",
-            "position": "sticky",
-            "top": "88px",
-            "alignSelf": "flex-start"
+            "paddingY": 40,
+            "paddingX": 24
           },
           "children": [
             {
-              "id": "toc",
-              "type": "table-of-contents",
-              "props": {
-                "title": "On This Page",
-                "items": [
-                  {
-                    "label": "What a foundation carries",
-                    "href": "#what-a-foundation-carries",
-                    "level": 2
-                  },
-                  {
-                    "label": "The first-party foundation",
-                    "href": "#the-first-party-foundation",
-                    "level": 2
-                  },
-                  {
-                    "label": "Using it",
-                    "href": "#using-it",
-                    "level": 2
-                  },
-                  {
-                    "label": "A foundation of your own",
-                    "href": "#a-foundation-of-your-own",
-                    "level": 2
-                  }
-                ]
-              }
-            },
-            {
-              "id": "aside-links",
+              "id": "container-264",
               "type": "container",
               "props": {
                 "direction": "column",
-                "gap": 8,
-                "padding": 0
+                "padding": 0,
+                "gap": 24
               },
               "style": {
-                "borderTop": "1px solid var(--pw-color-border)",
-                "paddingTop": "16px",
-                "marginTop": "16px",
-                "borderRadius": "0px"
+                "width": "100%",
+                "maxWidth": "1200px",
+                "marginInline": "auto",
+                "boxSizing": "border-box"
               },
               "children": [
                 {
-                  "id": "feedback",
-                  "type": "link",
+                  "id": "blocks",
+                  "type": "grid",
                   "props": {
-                    "text": "Question? Give us feedback ↗",
-                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CFoundation%E2%80%9D&labels=feedback",
-                    "external": true,
-                    "underline": "none",
-                    "color": "var(--pw-color-text-muted)",
-                    "fontSize": 12,
-                    "fontWeight": "medium",
-                    "display": "block"
+                    "columns": 4,
+                    "columnsXs": 1,
+                    "gap": 16,
+                    "alignItems": "stretch"
+                  },
+                  "children": [
+                    {
+                      "id": "card-159",
+                      "type": "card",
+                      "props": {
+                        "padding": 20,
+                        "gap": 10,
+                        "glass": "md",
+                        "shadow": "md",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-156",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 10,
+                            "wrap": false,
+                            "align": "center"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-153",
+                              "type": "icon",
+                              "props": {
+                                "name": "play",
+                                "size": "md",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "heading-154",
+                              "type": "heading",
+                              "props": {
+                                "text": "Button",
+                                "level": 3
+                              }
+                            },
+                            {
+                              "id": "text-155",
+                              "type": "text",
+                              "props": {
+                                "content": "button",
+                                "fontSize": 12,
+                                "color": "var(--pw-color-text-muted)"
+                              },
+                              "style": {
+                                "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)",
+                                "marginLeft": "auto"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "text-157",
+                          "type": "text",
+                          "props": {
+                            "content": "A button that runs an action or follows a link, with variants, sizes, an icon and a loading state.",
+                            "fontSize": 14,
+                            "color": "var(--pw-color-text-muted)"
+                          }
+                        },
+                        {
+                          "id": "container-158",
+                          "type": "container",
+                          "props": {
+                            "direction": "column",
+                            "padding": 12,
+                            "borderRadius": "var(--pw-border-radius)",
+                            "backgroundColor": "var(--pw-color-background)",
+                            "justify": "center"
+                          },
+                          "style": {
+                            "marginTop": "auto",
+                            "minHeight": "84px",
+                            "border": "1px solid var(--pw-color-border)"
+                          },
+                          "children": [
+                            {
+                              "id": "button-152",
+                              "type": "button",
+                              "props": {
+                                "label": "Button",
+                                "variant": "primary",
+                                "size": "medium",
+                                "icon": "arrow-right",
+                                "iconPosition": "right"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    },
+                    {
+                      "id": "card-167",
+                      "type": "card",
+                      "props": {
+                        "padding": 20,
+                        "gap": 10,
+                        "glass": "md",
+                        "shadow": "md",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-164",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 10,
+                            "wrap": false,
+                            "align": "center"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-161",
+                              "type": "icon",
+                              "props": {
+                                "name": "edit",
+                                "size": "md",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "heading-162",
+                              "type": "heading",
+                              "props": {
+                                "text": "Input",
+                                "level": 3
+                              }
+                            },
+                            {
+                              "id": "text-163",
+                              "type": "text",
+                              "props": {
+                                "content": "input",
+                                "fontSize": 12,
+                                "color": "var(--pw-color-text-muted)"
+                              },
+                              "style": {
+                                "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)",
+                                "marginLeft": "auto"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "text-165",
+                          "type": "text",
+                          "props": {
+                            "content": "A labelled text field with its type, placeholder, length and pattern rules.",
+                            "fontSize": 14,
+                            "color": "var(--pw-color-text-muted)"
+                          }
+                        },
+                        {
+                          "id": "container-166",
+                          "type": "container",
+                          "props": {
+                            "direction": "column",
+                            "padding": 12,
+                            "borderRadius": "var(--pw-border-radius)",
+                            "backgroundColor": "var(--pw-color-background)",
+                            "justify": "center"
+                          },
+                          "style": {
+                            "marginTop": "auto",
+                            "minHeight": "84px",
+                            "border": "1px solid var(--pw-color-border)"
+                          },
+                          "children": [
+                            {
+                              "id": "input-160",
+                              "type": "input",
+                              "props": {
+                                "type": "text",
+                                "name": "sample",
+                                "label": "Name",
+                                "hideLabel": true,
+                                "placeholder": "Enter a value"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    },
+                    {
+                      "id": "card-177",
+                      "type": "card",
+                      "props": {
+                        "padding": 20,
+                        "gap": 10,
+                        "glass": "md",
+                        "shadow": "md",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-174",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 10,
+                            "wrap": false,
+                            "align": "center"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-171",
+                              "type": "icon",
+                              "props": {
+                                "name": "layout-dashboard",
+                                "size": "md",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "heading-172",
+                              "type": "heading",
+                              "props": {
+                                "text": "Card",
+                                "level": 3
+                              }
+                            },
+                            {
+                              "id": "text-173",
+                              "type": "text",
+                              "props": {
+                                "content": "card",
+                                "fontSize": 12,
+                                "color": "var(--pw-color-text-muted)"
+                              },
+                              "style": {
+                                "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)",
+                                "marginLeft": "auto"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "text-175",
+                          "type": "text",
+                          "props": {
+                            "content": "A surface that groups content, with padding, a border, a shadow or glass, and an optional link.",
+                            "fontSize": 14,
+                            "color": "var(--pw-color-text-muted)"
+                          }
+                        },
+                        {
+                          "id": "container-176",
+                          "type": "container",
+                          "props": {
+                            "direction": "column",
+                            "padding": 12,
+                            "borderRadius": "var(--pw-border-radius)",
+                            "backgroundColor": "var(--pw-color-background)",
+                            "justify": "center"
+                          },
+                          "style": {
+                            "marginTop": "auto",
+                            "minHeight": "84px",
+                            "border": "1px solid var(--pw-color-border)"
+                          },
+                          "children": [
+                            {
+                              "id": "card-170",
+                              "type": "card",
+                              "props": {
+                                "padding": 12,
+                                "shadow": "sm",
+                                "borderRadius": "var(--pw-border-radius)"
+                              },
+                              "children": [
+                                {
+                                  "id": "text-168",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "A card",
+                                    "fontSize": 14,
+                                    "fontWeight": "semibold"
+                                  }
+                                },
+                                {
+                                  "id": "text-169",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "Grouped content",
+                                    "fontSize": 12,
+                                    "color": "var(--pw-color-text-muted)"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    },
+                    {
+                      "id": "card-191",
+                      "type": "card",
+                      "props": {
+                        "padding": 20,
+                        "gap": 10,
+                        "glass": "md",
+                        "shadow": "md",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-188",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 10,
+                            "wrap": false,
+                            "align": "center"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-185",
+                              "type": "icon",
+                              "props": {
+                                "name": "grid",
+                                "size": "md",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "heading-186",
+                              "type": "heading",
+                              "props": {
+                                "text": "Grid",
+                                "level": 3
+                              }
+                            },
+                            {
+                              "id": "text-187",
+                              "type": "text",
+                              "props": {
+                                "content": "grid",
+                                "fontSize": 12,
+                                "color": "var(--pw-color-text-muted)"
+                              },
+                              "style": {
+                                "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)",
+                                "marginLeft": "auto"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "text-189",
+                          "type": "text",
+                          "props": {
+                            "content": "Columns that reflow by screen width, with gaps, spans and a column count for phones.",
+                            "fontSize": 14,
+                            "color": "var(--pw-color-text-muted)"
+                          }
+                        },
+                        {
+                          "id": "container-190",
+                          "type": "container",
+                          "props": {
+                            "direction": "column",
+                            "padding": 12,
+                            "borderRadius": "var(--pw-border-radius)",
+                            "backgroundColor": "var(--pw-color-background)",
+                            "justify": "center"
+                          },
+                          "style": {
+                            "marginTop": "auto",
+                            "minHeight": "84px",
+                            "border": "1px solid var(--pw-color-border)"
+                          },
+                          "children": [
+                            {
+                              "id": "grid-184",
+                              "type": "grid",
+                              "props": {
+                                "columns": 3,
+                                "columnsXs": 3,
+                                "gap": 6
+                              },
+                              "children": [
+                                {
+                                  "id": "container-178",
+                                  "type": "container",
+                                  "props": {
+                                    "padding": 0,
+                                    "borderRadius": "var(--pw-border-radius-sm)",
+                                    "backgroundColor": "var(--pw-color-secondary)",
+                                    "borderColor": "var(--pw-color-border)",
+                                    "borderWidth": 1
+                                  },
+                                  "style": {
+                                    "height": "22px"
+                                  }
+                                },
+                                {
+                                  "id": "container-179",
+                                  "type": "container",
+                                  "props": {
+                                    "padding": 0,
+                                    "borderRadius": "var(--pw-border-radius-sm)",
+                                    "backgroundColor": "var(--pw-color-secondary)",
+                                    "borderColor": "var(--pw-color-border)",
+                                    "borderWidth": 1
+                                  },
+                                  "style": {
+                                    "height": "22px"
+                                  }
+                                },
+                                {
+                                  "id": "container-180",
+                                  "type": "container",
+                                  "props": {
+                                    "padding": 0,
+                                    "borderRadius": "var(--pw-border-radius-sm)",
+                                    "backgroundColor": "var(--pw-color-secondary)",
+                                    "borderColor": "var(--pw-color-border)",
+                                    "borderWidth": 1
+                                  },
+                                  "style": {
+                                    "height": "22px"
+                                  }
+                                },
+                                {
+                                  "id": "container-181",
+                                  "type": "container",
+                                  "props": {
+                                    "padding": 0,
+                                    "borderRadius": "var(--pw-border-radius-sm)",
+                                    "backgroundColor": "var(--pw-color-secondary)",
+                                    "borderColor": "var(--pw-color-border)",
+                                    "borderWidth": 1
+                                  },
+                                  "style": {
+                                    "height": "22px"
+                                  }
+                                },
+                                {
+                                  "id": "container-182",
+                                  "type": "container",
+                                  "props": {
+                                    "padding": 0,
+                                    "borderRadius": "var(--pw-border-radius-sm)",
+                                    "backgroundColor": "var(--pw-color-secondary)",
+                                    "borderColor": "var(--pw-color-border)",
+                                    "borderWidth": 1
+                                  },
+                                  "style": {
+                                    "height": "22px"
+                                  }
+                                },
+                                {
+                                  "id": "container-183",
+                                  "type": "container",
+                                  "props": {
+                                    "padding": 0,
+                                    "borderRadius": "var(--pw-border-radius-sm)",
+                                    "backgroundColor": "var(--pw-color-secondary)",
+                                    "borderColor": "var(--pw-color-border)",
+                                    "borderWidth": 1
+                                  },
+                                  "style": {
+                                    "height": "22px"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    },
+                    {
+                      "id": "card-201",
+                      "type": "card",
+                      "props": {
+                        "padding": 20,
+                        "gap": 10,
+                        "glass": "md",
+                        "shadow": "md",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-198",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 10,
+                            "wrap": false,
+                            "align": "center"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-195",
+                              "type": "icon",
+                              "props": {
+                                "name": "layers",
+                                "size": "md",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "heading-196",
+                              "type": "heading",
+                              "props": {
+                                "text": "Tabs",
+                                "level": 3
+                              }
+                            },
+                            {
+                              "id": "text-197",
+                              "type": "text",
+                              "props": {
+                                "content": "tabs",
+                                "fontSize": 12,
+                                "color": "var(--pw-color-text-muted)"
+                              },
+                              "style": {
+                                "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)",
+                                "marginLeft": "auto"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "text-199",
+                          "type": "text",
+                          "props": {
+                            "content": "Panels behind tabs, with keyboard navigation and default, pills or underline styles.",
+                            "fontSize": 14,
+                            "color": "var(--pw-color-text-muted)"
+                          }
+                        },
+                        {
+                          "id": "container-200",
+                          "type": "container",
+                          "props": {
+                            "direction": "column",
+                            "padding": 12,
+                            "borderRadius": "var(--pw-border-radius)",
+                            "backgroundColor": "var(--pw-color-background)",
+                            "justify": "center"
+                          },
+                          "style": {
+                            "marginTop": "auto",
+                            "minHeight": "84px",
+                            "border": "1px solid var(--pw-color-border)"
+                          },
+                          "children": [
+                            {
+                              "id": "tabs-194",
+                              "type": "tabs",
+                              "props": {
+                                "tabs": [
+                                  {
+                                    "id": "overview",
+                                    "label": "Overview"
+                                  },
+                                  {
+                                    "id": "props",
+                                    "label": "Props"
+                                  }
+                                ],
+                                "defaultTab": "overview",
+                                "variant": "underline"
+                              },
+                              "children": [
+                                {
+                                  "id": "text-192",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "Overview panel",
+                                    "fontSize": 12
+                                  }
+                                },
+                                {
+                                  "id": "text-193",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "Props panel",
+                                    "fontSize": 12
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    },
+                    {
+                      "id": "card-209",
+                      "type": "card",
+                      "props": {
+                        "padding": 20,
+                        "gap": 10,
+                        "glass": "md",
+                        "shadow": "md",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-206",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 10,
+                            "wrap": false,
+                            "align": "center"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-203",
+                              "type": "icon",
+                              "props": {
+                                "name": "database",
+                                "size": "md",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "heading-204",
+                              "type": "heading",
+                              "props": {
+                                "text": "Table",
+                                "level": 3
+                              }
+                            },
+                            {
+                              "id": "text-205",
+                              "type": "text",
+                              "props": {
+                                "content": "table",
+                                "fontSize": 12,
+                                "color": "var(--pw-color-text-muted)"
+                              },
+                              "style": {
+                                "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)",
+                                "marginLeft": "auto"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "text-207",
+                          "type": "text",
+                          "props": {
+                            "content": "Rows of data with columns, sorting, filtering, and cards or rows on a phone.",
+                            "fontSize": 14,
+                            "color": "var(--pw-color-text-muted)"
+                          }
+                        },
+                        {
+                          "id": "container-208",
+                          "type": "container",
+                          "props": {
+                            "direction": "column",
+                            "padding": 12,
+                            "borderRadius": "var(--pw-border-radius)",
+                            "backgroundColor": "var(--pw-color-background)",
+                            "justify": "center"
+                          },
+                          "style": {
+                            "marginTop": "auto",
+                            "minHeight": "84px",
+                            "border": "1px solid var(--pw-color-border)"
+                          },
+                          "children": [
+                            {
+                              "id": "table-202",
+                              "type": "table",
+                              "props": {
+                                "columns": [
+                                  {
+                                    "key": "block",
+                                    "header": "Block"
+                                  },
+                                  {
+                                    "key": "kind",
+                                    "header": "Kind"
+                                  }
+                                ],
+                                "data": [
+                                  {
+                                    "block": "button",
+                                    "kind": "control"
+                                  },
+                                  {
+                                    "block": "table",
+                                    "kind": "data"
+                                  }
+                                ],
+                                "compact": true,
+                                "phoneLayout": "rows"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    },
+                    {
+                      "id": "card-217",
+                      "type": "card",
+                      "props": {
+                        "padding": 20,
+                        "gap": 10,
+                        "glass": "md",
+                        "shadow": "md",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-214",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 10,
+                            "wrap": false,
+                            "align": "center"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-211",
+                              "type": "icon",
+                              "props": {
+                                "name": "alert-circle",
+                                "size": "md",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "heading-212",
+                              "type": "heading",
+                              "props": {
+                                "text": "Alert",
+                                "level": 3
+                              }
+                            },
+                            {
+                              "id": "text-213",
+                              "type": "text",
+                              "props": {
+                                "content": "alert",
+                                "fontSize": 12,
+                                "color": "var(--pw-color-text-muted)"
+                              },
+                              "style": {
+                                "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)",
+                                "marginLeft": "auto"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "text-215",
+                          "type": "text",
+                          "props": {
+                            "content": "A message that stands out from the page: info, success, warning or error.",
+                            "fontSize": 14,
+                            "color": "var(--pw-color-text-muted)"
+                          }
+                        },
+                        {
+                          "id": "container-216",
+                          "type": "container",
+                          "props": {
+                            "direction": "column",
+                            "padding": 12,
+                            "borderRadius": "var(--pw-border-radius)",
+                            "backgroundColor": "var(--pw-color-background)",
+                            "justify": "center"
+                          },
+                          "style": {
+                            "marginTop": "auto",
+                            "minHeight": "84px",
+                            "border": "1px solid var(--pw-color-border)"
+                          },
+                          "children": [
+                            {
+                              "id": "alert-210",
+                              "type": "alert",
+                              "props": {
+                                "variant": "info",
+                                "message": "An information message",
+                                "showIcon": true
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    },
+                    {
+                      "id": "card-228",
+                      "type": "card",
+                      "props": {
+                        "padding": 20,
+                        "gap": 10,
+                        "glass": "md",
+                        "shadow": "md",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-225",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 10,
+                            "wrap": false,
+                            "align": "center"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-222",
+                              "type": "icon",
+                              "props": {
+                                "name": "award",
+                                "size": "md",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "heading-223",
+                              "type": "heading",
+                              "props": {
+                                "text": "Badge",
+                                "level": 3
+                              }
+                            },
+                            {
+                              "id": "text-224",
+                              "type": "text",
+                              "props": {
+                                "content": "badge",
+                                "fontSize": 12,
+                                "color": "var(--pw-color-text-muted)"
+                              },
+                              "style": {
+                                "fontFamily": "var(--pw-font-mono, ui-monospace, monospace)",
+                                "marginLeft": "auto"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "text-226",
+                          "type": "text",
+                          "props": {
+                            "content": "A short label for a status, a count or a category.",
+                            "fontSize": 14,
+                            "color": "var(--pw-color-text-muted)"
+                          }
+                        },
+                        {
+                          "id": "container-227",
+                          "type": "container",
+                          "props": {
+                            "direction": "column",
+                            "padding": 12,
+                            "borderRadius": "var(--pw-border-radius)",
+                            "backgroundColor": "var(--pw-color-background)",
+                            "justify": "center"
+                          },
+                          "style": {
+                            "marginTop": "auto",
+                            "minHeight": "84px",
+                            "border": "1px solid var(--pw-color-border)"
+                          },
+                          "children": [
+                            {
+                              "id": "container-221",
+                              "type": "container",
+                              "props": {
+                                "direction": "row",
+                                "padding": 0,
+                                "gap": 6,
+                                "wrap": true,
+                                "align": "center"
+                              },
+                              "children": [
+                                {
+                                  "id": "badge-218",
+                                  "type": "badge",
+                                  "props": {
+                                    "text": "stable",
+                                    "variant": "success",
+                                    "size": "sm"
+                                  }
+                                },
+                                {
+                                  "id": "badge-219",
+                                  "type": "badge",
+                                  "props": {
+                                    "text": "draft",
+                                    "variant": "warning",
+                                    "size": "sm"
+                                  }
+                                },
+                                {
+                                  "id": "badge-220",
+                                  "type": "badge",
+                                  "props": {
+                                    "text": "new",
+                                    "variant": "primary",
+                                    "size": "sm"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "style": {}
+        },
+        {
+          "id": "section-252",
+          "type": "section",
+          "props": {
+            "paddingY": 56,
+            "paddingX": 24,
+            "backgroundGradient": {
+              "from": "background",
+              "to": "secondary",
+              "direction": "180deg"
+            }
+          },
+          "children": [
+            {
+              "id": "container-251",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "padding": 0,
+                "gap": 24
+              },
+              "style": {
+                "width": "100%",
+                "maxWidth": "1200px",
+                "marginInline": "auto",
+                "boxSizing": "border-box"
+              },
+              "children": [
+                {
+                  "id": "text-229",
+                  "type": "text",
+                  "props": {
+                    "content": "Architecture",
+                    "fontSize": 14,
+                    "fontWeight": "bold",
+                    "color": "var(--pw-color-accent)",
+                    "textAlign": "center"
                   },
                   "style": {
-                    "lineHeight": "16px"
+                    "letterSpacing": "0.18em",
+                    "textTransform": "uppercase"
                   }
                 },
                 {
-                  "id": "edit",
-                  "type": "link",
+                  "id": "heading-230",
+                  "type": "heading",
                   "props": {
-                    "text": "Edit this page ↗",
-                    "href": "https://github.com/pwfabric/site/blob/main/content/foundation.md",
-                    "external": true,
-                    "underline": "none",
-                    "color": "var(--pw-color-text-muted)",
-                    "fontSize": 12,
-                    "fontWeight": "medium",
-                    "display": "block"
-                  },
-                  "style": {
-                    "lineHeight": "16px"
+                    "text": "Built on shared contracts",
+                    "level": 2,
+                    "textAlign": "center"
                   }
                 },
                 {
-                  "id": "to-top",
-                  "type": "back-to-top",
+                  "id": "text-231",
+                  "type": "text",
                   "props": {
-                    "label": "Scroll to top"
+                    "content": "What a block takes is declared apart from how it is drawn, so a page, a tool and a person all read the same description.",
+                    "textAlign": "center",
+                    "color": "var(--pw-color-text-muted)"
+                  }
+                },
+                {
+                  "id": "contracts",
+                  "type": "container",
+                  "props": {
+                    "direction": "row",
+                    "padding": 0,
+                    "gap": 12,
+                    "wrap": true,
+                    "align": "stretch",
+                    "justify": "center"
+                  },
+                  "children": [
+                    {
+                      "id": "card-236",
+                      "type": "card",
+                      "props": {
+                        "padding": 20,
+                        "gap": 8,
+                        "glass": "md",
+                        "shadow": "md",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-234",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 12,
+                            "wrap": false,
+                            "align": "center"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-232",
+                              "type": "icon",
+                              "props": {
+                                "name": "file-text",
+                                "size": "lg",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "heading-233",
+                              "type": "heading",
+                              "props": {
+                                "text": "Contracts",
+                                "level": 3
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "text-235",
+                          "type": "text",
+                          "props": {
+                            "content": "Each block’s manifest.json: its props with defaults and JSON schemas, and its knowledge. The types are in @pwfabric/contracts.",
+                            "fontSize": 14,
+                            "color": "var(--pw-color-text-muted)"
+                          }
+                        }
+                      ],
+                      "style": {
+                        "height": "100%",
+                        "flex": "1 1 260px"
+                      }
+                    },
+                    {
+                      "id": "text-237",
+                      "type": "text",
+                      "props": {
+                        "content": "→",
+                        "fontSize": 22,
+                        "color": "var(--pw-color-accent)",
+                        "textAlign": "center",
+                        "fontWeight": "bold"
+                      },
+                      "layout": {
+                        "hideOn": [
+                          "xs",
+                          "sm"
+                        ]
+                      },
+                      "style": {
+                        "flex": "0 0 24px"
+                      }
+                    },
+                    {
+                      "id": "card-242",
+                      "type": "card",
+                      "props": {
+                        "padding": 20,
+                        "gap": 8,
+                        "glass": "md",
+                        "shadow": "md",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-accent)",
+                        "borderWidth": 2
+                      },
+                      "children": [
+                        {
+                          "id": "container-240",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 12,
+                            "wrap": false,
+                            "align": "center"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-238",
+                              "type": "icon",
+                              "props": {
+                                "name": "layers",
+                                "size": "lg",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "heading-239",
+                              "type": "heading",
+                              "props": {
+                                "text": "Implementations",
+                                "level": 3
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "text-241",
+                          "type": "text",
+                          "props": {
+                            "content": "A React component per block, compiled by @pwfabric/compiler into the module the runtime loads.",
+                            "fontSize": 14,
+                            "color": "var(--pw-color-text-muted)"
+                          }
+                        }
+                      ],
+                      "style": {
+                        "height": "100%",
+                        "flex": "1 1 260px"
+                      }
+                    },
+                    {
+                      "id": "text-243",
+                      "type": "text",
+                      "props": {
+                        "content": "→",
+                        "fontSize": 22,
+                        "color": "var(--pw-color-accent)",
+                        "textAlign": "center",
+                        "fontWeight": "bold"
+                      },
+                      "layout": {
+                        "hideOn": [
+                          "xs",
+                          "sm"
+                        ]
+                      },
+                      "style": {
+                        "flex": "0 0 24px"
+                      }
+                    },
+                    {
+                      "id": "card-248",
+                      "type": "card",
+                      "props": {
+                        "padding": 20,
+                        "gap": 8,
+                        "glass": "md",
+                        "shadow": "md",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-246",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 12,
+                            "wrap": false,
+                            "align": "center"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-244",
+                              "type": "icon",
+                              "props": {
+                                "name": "package",
+                                "size": "lg",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "heading-245",
+                              "type": "heading",
+                              "props": {
+                                "text": "Applications",
+                                "level": 3
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "text-247",
+                          "type": "text",
+                          "props": {
+                            "content": "Pages that place blocks by type with their props, on packs pinned by content hash.",
+                            "fontSize": 14,
+                            "color": "var(--pw-color-text-muted)"
+                          }
+                        }
+                      ],
+                      "style": {
+                        "height": "100%",
+                        "flex": "1 1 260px"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "container-250",
+                  "type": "container",
+                  "props": {
+                    "direction": "row",
+                    "padding": 0,
+                    "gap": 12,
+                    "wrap": true,
+                    "align": "center",
+                    "justify": "center"
+                  },
+                  "children": [
+                    {
+                      "id": "badge-249",
+                      "type": "badge",
+                      "props": {
+                        "text": "React 19 (the renderer also accepts React 18)",
+                        "variant": "secondary",
+                        "size": "lg",
+                        "rounded": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "style": {}
+        },
+        {
+          "id": "section-263",
+          "type": "section",
+          "props": {
+            "paddingY": 40,
+            "paddingX": 24
+          },
+          "children": [
+            {
+              "id": "container-262",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "padding": 0,
+                "gap": 24
+              },
+              "style": {
+                "width": "100%",
+                "maxWidth": "1200px",
+                "marginInline": "auto",
+                "boxSizing": "border-box"
+              },
+              "children": [
+                {
+                  "id": "grid-261",
+                  "type": "grid",
+                  "props": {
+                    "columns": 2,
+                    "columnsXs": 1,
+                    "gap": 24,
+                    "alignItems": "center"
+                  },
+                  "children": [
+                    {
+                      "id": "container-257",
+                      "type": "container",
+                      "props": {
+                        "direction": "row",
+                        "padding": 0,
+                        "gap": 20,
+                        "wrap": false,
+                        "align": "start"
+                      },
+                      "children": [
+                        {
+                          "id": "icon-253",
+                          "type": "icon",
+                          "props": {
+                            "name": "shield-check",
+                            "size": 48,
+                            "color": "var(--pw-color-accent)"
+                          }
+                        },
+                        {
+                          "id": "container-256",
+                          "type": "container",
+                          "props": {
+                            "direction": "column",
+                            "padding": 0,
+                            "gap": 8
+                          },
+                          "style": {
+                            "flex": "1 1 280px"
+                          },
+                          "children": [
+                            {
+                              "id": "heading-254",
+                              "type": "heading",
+                              "props": {
+                                "text": "A proprietary first-party pack",
+                                "level": 2
+                              }
+                            },
+                            {
+                              "id": "text-255",
+                              "type": "text",
+                              "props": {
+                                "content": "@pwpack/foundation is not open source and not part of the engine. It is available to PhiWebs subscribers and commercial licensees, after pwf login or as a delivered .pwpack. A foundation you write yourself works the same way.",
+                                "color": "var(--pw-color-text-muted)"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "container-260",
+                      "type": "container",
+                      "props": {
+                        "direction": "row",
+                        "padding": 0,
+                        "gap": 12,
+                        "wrap": true,
+                        "align": "center",
+                        "justify": "end"
+                      },
+                      "children": [
+                        {
+                          "id": "button-258",
+                          "type": "button",
+                          "props": {
+                            "label": "Licensing",
+                            "href": "/licence#packs",
+                            "variant": "outline",
+                            "size": "large",
+                            "icon": "scale",
+                            "iconPosition": "right"
+                          }
+                        },
+                        {
+                          "id": "button-259",
+                          "type": "button",
+                          "props": {
+                            "label": "Packs",
+                            "href": "/packs",
+                            "variant": "primary",
+                            "size": "large",
+                            "icon": "arrow-right",
+                            "iconPosition": "right"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "style": {}
+        },
+        {
+          "id": "section-267",
+          "type": "section",
+          "props": {
+            "paddingY": 48,
+            "paddingX": 24
+          },
+          "children": [
+            {
+              "id": "container-266",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "padding": 0,
+                "gap": 24
+              },
+              "style": {
+                "width": "100%",
+                "maxWidth": "1200px",
+                "marginInline": "auto",
+                "boxSizing": "border-box"
+              },
+              "children": [
+                {
+                  "id": "body",
+                  "type": "prose",
+                  "props": {
+                    "content": "Every PWFabric app stands on a **foundation pack**: a pack that carries the\nbasic blocks, page shells and themes an app is made of. The engine has no\nblocks of its own; [`pwf create`](/cli#pwf-create) starts an app on a\nfoundation, and every page draws its blocks from it or from packs added later.\n\n## What a foundation carries\n\nA foundation is a pack like any other: a folder of atoms with a\n`pwpack.json`, specified in the [pwpack format](/specification).\n\n| Atom | What it is |\n|---|---|\n| Blocks | The building units of a page: layout, text, controls, forms, data, containers, feedback, overlays. Each has a `manifest.json` that declares its props, their defaults and JSON schemas, and its `knowledge`. |\n| Patterns | Ready block trees with slots: page shells and page parts. |\n| Themes | Appearance tokens with a dark variant, chosen in `app/definitions/appearance.json` or on a page. |\n| Capabilities | An id, a typed input and output contract, and an executor. The first-party foundation’s cover entities, persistence, navigation and interaction. |\n| Connectors | How an app reads an outside API. |\n\nA block’s `knowledge` is what a composer, a person or a model, reads to choose\nit: one sentence of purpose, the situations that should reach for it, the\nblocks it pairs with, and when not to use it.\n\n## The first-party foundation\n\n`@pwpack/foundation` is the first-party foundation of PhiMajor Solutions. Its\nblocks, patterns and themes are listed on [Packs](/packs), beside `widgets`,\nthe pack of occasional blocks.\n\nIt is **proprietary**: not open source, not part of the engine, and not under\nthe engine’s community grant. Its licence is in its own `LICENSE` file and\ndoes not allow redistributing it. It is available to PhiWebs subscribers and\ncommercial licensees: from their PhiWebs workspace after\n[`pwf login`](/cli#pwf-login), or as a `.pwpack` file delivered to them.\nReleases up to foundation 3.7.2 were published under Apache-2.0; copies of\nthose stay under that licence. See [Licensing](/licence#packs).\n\n## Using it\n\n```bash\npwf login                                          # once\npwf create my-app --foundation @pwpack/foundation\ncd my-app\npwf dev\n```\n\n`--foundation` takes the pack id, a `.pwpack` file or a pack folder. Without\nit, `pwf create` downloads `@pwpack/foundation` when you are signed in, and\notherwise takes the highest version in the packs folder of `pwf`’s config\nfolder:\n\n| System | Folder |\n|---|---|\n| Windows | `%APPDATA%\\pwfabric\\packs` |\n| macOS, Linux | `$XDG_CONFIG_HOME/pwfabric/packs`, or `~/.config/pwfabric/packs` |\n\n`pwf create` copies the pack into the app’s `.pwf/packs/` and pins it in\n`pwpack.json` by content hash, so the app builds against exactly the\nfoundation it was written for, offline.\n\n## A foundation of your own\n\nThe engine does not require the first-party foundation. A foundation pack you\nwrite yourself works the same way: start it with\n[`pwf create --pack`](/cli#pwf-create---pack), add blocks with\n[`pwf add block`](/cli#pwf-add-block), check it with `pwf validate` and pack\nit with `pwf pack`. Then pass its `.pwpack` or its folder to\n`pwf create --foundation`. A pack you write is yours, under the licence you\nchoose.\n",
+                    "copyButton": true,
+                    "headingLinks": true,
+                    "anchors": "github",
+                    "tableWidth": "content",
+                    "copyButtonReveal": "hover"
+                  }
+                },
+                {
+                  "id": "aside-links",
+                  "type": "container",
+                  "props": {
+                    "direction": "row",
+                    "padding": 0,
+                    "gap": 24,
+                    "wrap": true,
+                    "align": "center"
+                  },
+                  "chrome": true,
+                  "children": [
+                    {
+                      "id": "feedback",
+                      "type": "link",
+                      "props": {
+                        "text": "Question? Give us feedback ↗",
+                        "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CFoundation%E2%80%9D&labels=feedback",
+                        "external": true,
+                        "underline": "none",
+                        "color": "var(--pw-color-text-muted)",
+                        "fontSize": 12,
+                        "fontWeight": "medium",
+                        "display": "block"
+                      },
+                      "style": {
+                        "lineHeight": "16px"
+                      }
+                    },
+                    {
+                      "id": "edit",
+                      "type": "link",
+                      "props": {
+                        "text": "Edit this page ↗",
+                        "href": "https://github.com/pwfabric/site/blob/main/content/foundation.md",
+                        "external": true,
+                        "underline": "none",
+                        "color": "var(--pw-color-text-muted)",
+                        "fontSize": 12,
+                        "fontWeight": "medium",
+                        "display": "block"
+                      },
+                      "style": {
+                        "lineHeight": "16px"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "updated",
+                  "type": "text",
+                  "chrome": true,
+                  "props": {
+                    "content": "Last updated on December 17, 2026",
+                    "textAlign": "right",
+                    "color": "var(--pw-color-text-muted)"
+                  },
+                  "style": {
+                    "marginTop": "48px",
+                    "fontSize": "var(--pw-font-size-xs)",
+                    "lineHeight": "16px",
+                    "fontWeight": "500"
                   }
                 }
               ]
             }
           ],
-          "layout": {
-            "hideOn": [
-              "xs",
-              "sm",
-              "md",
-              "lg"
-            ]
-          },
-          "chrome": true
-        },
+          "style": {}
+        }
+      ],
+      "style": {
+        "width": "100%"
+      }
+    },
+    {
+      "id": "foot",
+      "type": "container",
+      "props": {
+        "direction": "column",
+        "landmark": "footer",
+        "padding": 0,
+        "align": "center"
+      },
+      "style": {
+        "borderTop": "1px solid var(--pw-color-border)",
+        "padding": "48px 16px",
+        "borderRadius": "0px"
+      },
+      "children": [
         {
-          "id": "toc-gap",
-          "type": "container",
+          "id": "legal",
+          "type": "prose",
           "props": {
-            "padding": 0
-          },
-          "layout": {
-            "showOn": [
-              "md",
-              "lg"
-            ]
+            "content": "PWFabric's interface is open source (Apache-2.0); its engine is source-available (BSL 1.1), free in production for an individual's own non-commercial use — see [licensing](/licence). © 2026 PhiMajor Solutions.",
+            "tableWidth": "content"
           },
           "style": {
-            "flex": "0 0 0px"
+            "fontSize": "var(--pw-font-size-sm)",
+            "color": "var(--pw-color-text-muted)",
+            "textAlign": "center"
           }
         }
       ]

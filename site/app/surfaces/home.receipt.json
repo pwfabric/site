@@ -4,135 +4,478 @@
   "version": "1.0.0",
   "kind": "surface",
   "description": "The engine that renders an app — blocks, bindings, capabilities, appearance. Public source, an open-source interface, and yours to run.",
+  "layout": false,
   "blocks": [
     {
-      "id": "cols",
-      "type": "container",
+      "id": "nav",
+      "type": "navbar",
+      "style": {
+        "position": "sticky",
+        "top": "0",
+        "zIndex": "var(--pw-z-sticky, var(--pw-z-nav))",
+        "backgroundColor": "var(--pw-color-background)",
+        "maxHeight": "100dvh",
+        "overflowY": "auto"
+      },
       "props": {
-        "direction": "row",
-        "gap": 48,
-        "padding": 0,
-        "align": "start",
-        "wrap": true
+        "logoSrc": "pwpack/media/phiwebs-symbol.svg",
+        "logoText": "PWFabric",
+        "logoHref": "/",
+        "links": [
+          {
+            "label": "Docs",
+            "href": "/docs"
+          },
+          {
+            "label": "Specification",
+            "href": "/specification"
+          },
+          {
+            "label": "Foundation",
+            "href": "/foundation"
+          },
+          {
+            "label": "Examples",
+            "href": "/examples"
+          },
+          {
+            "label": "AI Development",
+            "href": "/ai"
+          }
+        ],
+        "socialLinks": [
+          {
+            "icon": "github",
+            "href": "https://github.com/pwfabric/pwfabric",
+            "label": "GitHub"
+          }
+        ],
+        "logoTagline": "engine",
+        "showSearch": true,
+        "searchPlaceholder": "Search documentation…",
+        "contentMaxWidth": 1440,
+        "drawerLinks": [
+          {
+            "label": "Overview",
+            "href": "/"
+          },
+          {
+            "label": "Architecture",
+            "href": "/architecture"
+          },
+          {
+            "label": "Quickstart",
+            "href": "/quickstart"
+          },
+          {
+            "label": "Foundation",
+            "href": "/foundation"
+          },
+          {
+            "label": "Documentation",
+            "href": "/docs",
+            "items": [
+              {
+                "label": "Overview",
+                "href": "/docs"
+              },
+              {
+                "label": "CLI",
+                "href": "/cli"
+              },
+              {
+                "label": "Packs",
+                "href": "/packs"
+              },
+              {
+                "label": "Authoring",
+                "href": "/authoring"
+              },
+              {
+                "label": "Self-hosting",
+                "href": "/self-host"
+              },
+              {
+                "label": "Upgrading to 4",
+                "href": "/upgrading-to-4"
+              },
+              {
+                "label": "Upgrading to 3.5",
+                "href": "/upgrading-to-3-5"
+              },
+              {
+                "label": "Upgrading to 3.0",
+                "href": "/upgrading-to-3"
+              }
+            ]
+          },
+          {
+            "label": "Specification",
+            "href": "/specification"
+          },
+          {
+            "label": "Examples",
+            "href": "/examples"
+          },
+          {
+            "label": "Integrations",
+            "href": "/integrations"
+          },
+          {
+            "label": "AI development",
+            "href": "/ai"
+          },
+          {
+            "label": "Changelog",
+            "href": "/changelog"
+          },
+          {
+            "label": "Contributing",
+            "href": "/contributing"
+          },
+          {
+            "label": "Licensing",
+            "href": "/licence"
+          },
+          {
+            "label": "FAQ",
+            "href": "/faq"
+          },
+          {
+            "label": "PhiWebs Studio ↗",
+            "href": "https://phiwebs.com/en/"
+          }
+        ],
+        "skipTo": "article",
+        "showCTA": true,
+        "ctaLabel": "Get Started",
+        "ctaHref": "/quickstart",
+        "narrowCta": "menu"
+      },
+      "layout": {
+        "widthScope": {
+          "xs": "viewport"
+        }
       },
       "children": [
         {
-          "id": "article",
-          "type": "container",
+          "id": "theme-phone",
+          "type": "theme-toggle",
           "props": {
-            "direction": "column",
-            "padding": 0,
-            "landmark": "main",
-            "gap": 0
+            "variant": "icon"
+          },
+          "layout": {
+            "showOn": [
+              "xs",
+              "sm"
+            ]
+          }
+        },
+        {
+          "id": "studio",
+          "type": "link",
+          "props": {
+            "text": "PhiWebs Studio ↗",
+            "href": "https://phiwebs.com/en/",
+            "external": true,
+            "underline": "none",
+            "color": "var(--pw-color-primary)",
+            "fontSize": 14,
+            "fontWeight": "medium"
           },
           "style": {
-            "flex": "1 1 320px",
-            "minWidth": "0",
-            "maxWidth": "100%",
-            "position": "relative"
+            "display": "inline-flex",
+            "alignItems": "center",
+            "boxSizing": "border-box",
+            "height": "32px",
+            "padding": "0 14px",
+            "border": "1px solid var(--pw-color-primary)",
+            "borderRadius": "var(--pw-border-radius-full)",
+            "whiteSpace": "nowrap",
+            "lineHeight": "1"
+          },
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "nav-style",
+      "type": "navbar-style",
+      "style": {
+        "position": "absolute"
+      },
+      "props": {
+        "darkLogoSrc": "/pwpack/media/phiwebs-symbol-dark.svg",
+        "searchWidth": 184
+      }
+    },
+    {
+      "id": "article",
+      "type": "container",
+      "props": {
+        "direction": "column",
+        "padding": 0,
+        "gap": 0,
+        "landmark": "main"
+      },
+      "children": [
+        {
+          "id": "hero",
+          "type": "section",
+          "props": {
+            "paddingY": 72,
+            "paddingX": 24,
+            "backgroundGradient": {
+              "type": "radial",
+              "at": "85% 10%",
+              "from": "secondary",
+              "to": "background"
+            }
           },
           "children": [
             {
-              "id": "crumbs",
-              "type": "breadcrumb",
+              "id": "grid-19",
+              "type": "grid",
               "props": {
-                "items": [
-                  {
-                    "label": "Overview"
-                  }
-                ],
-                "separator": "›"
+                "columns": 2,
+                "columnsXs": 1,
+                "gap": 48,
+                "alignItems": "center"
               },
               "style": {
-                "marginBottom": "8px",
-                "lineHeight": "20px"
-              }
-            },
-            {
-              "id": "copy-page",
-              "type": "copy-button",
-              "props": {
-                "value": "# PWFabric\n\nPWFabric turns a declarative surface — blocks, bindings, capabilities,\nappearance — into a live page, in a browser or on a server. It needs no hosted\nservice: what an app needs at runtime is in its bundle or behind a documented\nprotocol any host can implement.\n\nAn app built on PWFabric travels. Its source moves as a `pwpack`, its runnable\nform as a `pwapp`, and either can be served from any static host. That\nportability is why the engine's source is public: a promise that your app is\nyours cannot rest on an engine you are not allowed to read. Public source is\nnot open source for every package; see [Licensing](/licence).\n\n```bash\npwf login    # PhiWebs subscription or commercial licence, for the foundation pack\npwf create my-app --foundation @pwpack/foundation\ncd my-app\npwf dev      # serves the app and reloads on every change\npwf build    # writes the static app to .pwf/out/\n```\n\n`pwf` is the PWFabric command line: `npm install -g @pwfabric/cli`. The\n`@pwfabric/*` packages are released on the npm public registry and need no token; the\n[quick start](/quickstart) shows the setup and where the foundation pack\ncomes from. Coming from 2.x?\nSee [Upgrading to 3.0](/upgrading-to-3).\n\n## The packages\n\n| Package | What it is | Licence |\n|---|---|---|\n| `@pwfabric/contracts` | The types and schemas everything agrees on | Apache-2.0 |\n| `@pwfabric/pack` | Reads, validates, hashes and writes pwpacks | Apache-2.0 |\n| `@pwfabric/cli` | `pwf` — create, validate, pack, build and run apps | Apache-2.0 |\n| `@pwfabric/core` | Primitives the rest is built from | BSL 1.1 |\n| `@pwfabric/runtime` | The renderer | BSL 1.1 |\n| `@pwfabric/runner` | Runs a `pwapp` — routing, navigation, sign-in; `@pwfabric/runner/embed` puts one surface inside a page you already have | BSL 1.1 |\n| `@pwfabric/compiler` | Compiles block and capability source into the modules the runtime loads | BSL 1.1 |\n\nSeven packages carry the engine: `contracts`, `core`, `runtime`, `runner`,\n`compiler` and `pack` release together under one version, and `cli` has a\nversion line of its own. Two older packages are on their way out and go in 5.0:\n`@pwfabric/embed` is a deprecated shim, its code is `@pwfabric/runner/embed`\n(and `embed.js`, `static.js` live in the runner); `@pwfabric/authoring`\n(`defineBlock`, `defineFactory`) is frozen (last published 4.3.0) and a\nblock still declares its props in `manifest.json`. See\n[Upgrading to 4](/upgrading-to-4#41-to-44).\n\nSource: [github.com/pwfabric/pwfabric](https://github.com/pwfabric/pwfabric).\n\n## Where to start\n\n| You want to… | Go to |\n|---|---|\n| See how the pieces fit together | [Architecture](/architecture) |\n| Run a built app on any static host | [Quickstart, track A](/quickstart#track-a--run-an-exported-app) |\n| Write your own block | [`defineBlock`](/authoring/define-block) |\n| Build an app of your own from scratch | [Quickstart, track C](/quickstart#track-c--build-a-pwfabric-app-from-scratch) |\n| Know what an app stands on | [Foundation](/foundation) |\n| Find a documentation page | [Documentation](/docs) |\n| Run a built app on your own host | [Self-hosting](/self-host) |\n| Look up a `pwf` command | [CLI](/cli) |\n| Read the formats themselves | [Specification](/specification) |\n| Read complete example apps | [Examples](/examples) |\n| Connect an app to a host, an API or a sign-in | [Integrations](/integrations) |\n| Build apps with an AI coding tool | [AI development](/ai) |\n| See what each release changed | [Changelog](/changelog) |\n| Report a bug or send a change | [Contributing](/contributing) |\n| Understand what you may do with the code | [Licensing](/licence) |\n\n## Two licences, on purpose\n\nThe interface and the tools are open source under Apache-2.0: an interface\nthat is not free to adopt is not an interface. The engine is source-available\nunder the Business Source License 1.1 — anyone may read it, change it, build\nwith it and test with it. From 3.15.0 on, its community grant permits\nproduction use by an individual for their own non-commercial purposes; any\nother production use needs a commercial licence, and offering PWFabric itself\nas a hosted service is not permitted under the grant. Releases up to 3.14.3\nkeep the broader grant they were published with. Each release becomes\nApache-2.0 on its Change Date (2030-12-09 for 3.15.0). The first-party packs\nare proprietary.\n\n[Read the licensing model →](/licence)\n",
-                "label": "Copy page",
-                "copiedLabel": "Copied",
-                "failedLabel": "Copy failed",
-                "size": "md"
-              },
-              "style": {
-                "borderRadius": "var(--pw-border-radius-sm)",
-                "backgroundColor": "var(--pw-color-background)",
-                "position": "absolute",
-                "right": "0",
-                "top": "0"
-              },
-              "chrome": true,
-              "layout": {
-                "hideOn": [
-                  "xs"
-                ]
-              }
-            },
-            {
-              "id": "body",
-              "type": "prose",
-              "props": {
-                "content": "# PWFabric\n\nPWFabric turns a declarative surface — blocks, bindings, capabilities,\nappearance — into a live page, in a browser or on a server. It needs no hosted\nservice: what an app needs at runtime is in its bundle or behind a documented\nprotocol any host can implement.\n\nAn app built on PWFabric travels. Its source moves as a `pwpack`, its runnable\nform as a `pwapp`, and either can be served from any static host. That\nportability is why the engine’s source is public: a promise that your app is\nyours cannot rest on an engine you are not allowed to read. Public source is\nnot open source for every package; see [Licensing](/licence).\n\n```bash\npwf login    # PhiWebs subscription or commercial licence, for the foundation pack\npwf create my-app --foundation @pwpack/foundation\ncd my-app\npwf dev      # serves the app and reloads on every change\npwf build    # writes the static app to .pwf/out/\n```\n\n`pwf` is the PWFabric command line: `npm install -g @pwfabric/cli`. The\n`@pwfabric/*` packages are released on the npm public registry and need no token; the\n[quick start](/quickstart) shows the setup and where the foundation pack\ncomes from. Coming from 2.x?\nSee [Upgrading to 3.0](/upgrading-to-3).\n\n## The packages\n\n| Package | What it is | Licence |\n|---|---|---|\n| `@pwfabric/contracts` | The types and schemas everything agrees on | Apache-2.0 |\n| `@pwfabric/pack` | Reads, validates, hashes and writes pwpacks | Apache-2.0 |\n| `@pwfabric/cli` | `pwf` — create, validate, pack, build and run apps | Apache-2.0 |\n| `@pwfabric/core` | Primitives the rest is built from | BSL 1.1 |\n| `@pwfabric/runtime` | The renderer | BSL 1.1 |\n| `@pwfabric/runner` | Runs a `pwapp` — routing, navigation, sign-in; `@pwfabric/runner/embed` puts one surface inside a page you already have | BSL 1.1 |\n| `@pwfabric/compiler` | Compiles block and capability source into the modules the runtime loads | BSL 1.1 |\n\nSeven packages carry the engine: `contracts`, `core`, `runtime`, `runner`,\n`compiler` and `pack` release together under one version, and `cli` has a\nversion line of its own. Two older packages are on their way out and go in 5.0:\n`@pwfabric/embed` is a deprecated shim, its code is `@pwfabric/runner/embed`\n(and `embed.js`, `static.js` live in the runner); `@pwfabric/authoring`\n(`defineBlock`, `defineFactory`) is frozen (last published 4.3.0) and a\nblock still declares its props in `manifest.json`. See\n[Upgrading to 4](/upgrading-to-4#41-to-44).\n\nSource: [github.com/pwfabric/pwfabric](https://github.com/pwfabric/pwfabric).\n\n## Where to start\n\n| You want to… | Go to |\n|---|---|\n| See how the pieces fit together | [Architecture](/architecture) |\n| Run a built app on any static host | [Quickstart, track A](/quickstart#track-a--run-an-exported-app) |\n| Write your own block | [`defineBlock`](/authoring/define-block) |\n| Build an app of your own from scratch | [Quickstart, track C](/quickstart#track-c--build-a-pwfabric-app-from-scratch) |\n| Know what an app stands on | [Foundation](/foundation) |\n| Find a documentation page | [Documentation](/docs) |\n| Run a built app on your own host | [Self-hosting](/self-host) |\n| Look up a `pwf` command | [CLI](/cli) |\n| Read the formats themselves | [Specification](/specification) |\n| Read complete example apps | [Examples](/examples) |\n| Connect an app to a host, an API or a sign-in | [Integrations](/integrations) |\n| Build apps with an AI coding tool | [AI development](/ai) |\n| See what each release changed | [Changelog](/changelog) |\n| Report a bug or send a change | [Contributing](/contributing) |\n| Understand what you may do with the code | [Licensing](/licence) |\n\n## Two licences, on purpose\n\nThe interface and the tools are open source under Apache-2.0: an interface\nthat is not free to adopt is not an interface. The engine is source-available\nunder the Business Source License 1.1 — anyone may read it, change it, build\nwith it and test with it. From 3.15.0 on, its community grant permits\nproduction use by an individual for their own non-commercial purposes; any\nother production use needs a commercial licence, and offering PWFabric itself\nas a hosted service is not permitted under the grant. Releases up to 3.14.3\nkeep the broader grant they were published with. Each release becomes\nApache-2.0 on its Change Date (2030-12-09 for 3.15.0). The first-party packs\nare proprietary.\n\n[Read the licensing model →](/licence)\n",
-                "copyButton": true,
-                "headingLinks": true,
-                "anchors": "github",
-                "tableWidth": "content",
-                "copyButtonReveal": "hover"
-              }
-            },
-            {
-              "id": "updated",
-              "type": "text",
-              "chrome": true,
-              "props": {
-                "content": "Last updated on December 17, 2026",
-                "textAlign": "right",
-                "color": "var(--pw-color-text-muted)"
-              },
-              "style": {
-                "marginTop": "48px",
-                "fontSize": "var(--pw-font-size-xs)",
-                "lineHeight": "16px",
-                "fontWeight": "500"
-              }
-            },
-            {
-              "id": "pager",
-              "type": "container",
-              "props": {
-                "direction": "row",
-                "justify": "between",
-                "align": "center",
-                "gap": 16,
-                "padding": 0,
-                "keepRow": true
-              },
-              "style": {
-                "borderTop": "1px solid var(--pw-color-border)",
-                "paddingTop": "24px",
-                "marginTop": "16px",
-                "borderRadius": "0px"
+                "width": "100%",
+                "maxWidth": "1200px",
+                "marginInline": "auto",
+                "boxSizing": "border-box"
               },
               "children": [
                 {
-                  "id": "prev",
-                  "type": "text",
+                  "id": "container-18",
+                  "type": "container",
                   "props": {
-                    "content": ""
-                  }
+                    "direction": "column",
+                    "padding": 0,
+                    "gap": 24
+                  },
+                  "children": [
+                    {
+                      "id": "container-3",
+                      "type": "container",
+                      "props": {
+                        "direction": "row",
+                        "padding": 0,
+                        "gap": 10,
+                        "wrap": true,
+                        "align": "center"
+                      },
+                      "children": [
+                        {
+                          "id": "badge-1",
+                          "type": "badge",
+                          "props": {
+                            "text": "PWFabric",
+                            "variant": "primary",
+                            "size": "md",
+                            "rounded": true
+                          }
+                        },
+                        {
+                          "id": "text-2",
+                          "type": "text",
+                          "props": {
+                            "content": "Engine 4.4.0 · CLI 4.4.0",
+                            "fontSize": 14,
+                            "color": "var(--pw-color-text-muted)"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "hero-title",
+                      "type": "hero-heading",
+                      "props": {
+                        "text": "One engine.",
+                        "accent": "A shared standard.",
+                        "level": 1
+                      }
+                    },
+                    {
+                      "id": "text-4",
+                      "type": "text",
+                      "props": {
+                        "content": "PWFabric turns an app written as JSON — pages that place blocks, a plan, definitions — into live pages that run on any static host. Its file formats and protocols are an open specification under Apache-2.0.",
+                        "fontSize": 18,
+                        "color": "var(--pw-color-text-muted)"
+                      }
+                    },
+                    {
+                      "id": "container-7",
+                      "type": "container",
+                      "props": {
+                        "direction": "row",
+                        "padding": 0,
+                        "gap": 16,
+                        "wrap": true,
+                        "align": "center"
+                      },
+                      "children": [
+                        {
+                          "id": "button-5",
+                          "type": "button",
+                          "props": {
+                            "label": "Get Started",
+                            "href": "/quickstart",
+                            "variant": "primary",
+                            "size": "large",
+                            "icon": "arrow-right",
+                            "iconPosition": "right"
+                          }
+                        },
+                        {
+                          "id": "button-6",
+                          "type": "button",
+                          "props": {
+                            "label": "Read the Docs",
+                            "href": "/docs",
+                            "variant": "outline",
+                            "size": "large",
+                            "icon": "book",
+                            "iconPosition": "right"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "container-17",
+                      "type": "container",
+                      "props": {
+                        "direction": "row",
+                        "padding": 0,
+                        "gap": 20,
+                        "wrap": true,
+                        "align": "center"
+                      },
+                      "children": [
+                        {
+                          "id": "container-10",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 6,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "icon-8",
+                              "type": "icon",
+                              "props": {
+                                "name": "check",
+                                "size": "sm",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "text-9",
+                              "type": "text",
+                              "props": {
+                                "content": "No hosted service needed",
+                                "fontSize": 14,
+                                "color": "var(--pw-color-text-muted)"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "container-13",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 6,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "icon-11",
+                              "type": "icon",
+                              "props": {
+                                "name": "check",
+                                "size": "sm",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "text-12",
+                              "type": "text",
+                              "props": {
+                                "content": "Runs on any static host",
+                                "fontSize": 14,
+                                "color": "var(--pw-color-text-muted)"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "container-16",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 6,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "icon-14",
+                              "type": "icon",
+                              "props": {
+                                "name": "check",
+                                "size": "sm",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "text-15",
+                              "type": "text",
+                              "props": {
+                                "content": "Specified formats and protocols",
+                                "fontSize": 14,
+                                "color": "var(--pw-color-text-muted)"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
-                  "id": "next",
-                  "type": "link",
+                  "id": "terminal",
+                  "type": "code",
                   "props": {
-                    "text": "Architecture →",
-                    "href": "/architecture",
-                    "underline": "hover",
-                    "fontWeight": "medium"
+                    "code": "$ npm install -g @pwfabric/cli\nadded 105 packages in 45s\n\n$ pwf create my-app --foundation ./foundation-3.8.2.pwpack\nCreated @pwpack/local/my-app in …\\my-app\n  foundation @pwpack/foundation@3.8.2 (sha256:74350fe7…)\n  cached in  .pwf/packs/@pwpack/foundation@3.8.2\n  home page  heading, text, button; theme theme-zinc\n\n$ cd my-app && pwf dev\nbuilt in 3005 ms — 1 page, 3 block types, 63/64 atoms compiled …\npwf dev: serving …\\my-app at http://127.0.0.1:4600/\npress Ctrl+C to stop",
+                    "language": "plaintext",
+                    "filename": "terminal",
+                    "tone": "dark",
+                    "copyButton": false,
+                    "showLineNumbers": false
+                  },
+                  "style": {
+                    "borderRadius": "var(--pw-border-radius-xl)",
+                    "boxShadow": "var(--pw-shadow-xl)",
+                    "fontSize": "13px"
                   }
                 }
               ]
@@ -140,129 +483,593 @@
           ]
         },
         {
-          "id": "aside",
-          "type": "container",
+          "id": "section-45",
+          "type": "section",
           "props": {
-            "direction": "column",
-            "gap": 0,
-            "padding": 0
-          },
-          "style": {
-            "flex": "0 0 256px",
-            "paddingInline": "16px",
-            "boxSizing": "border-box",
-            "position": "sticky",
-            "top": "88px",
-            "alignSelf": "flex-start"
+            "paddingY": 40,
+            "paddingX": 24
           },
           "children": [
             {
-              "id": "toc",
-              "type": "table-of-contents",
-              "props": {
-                "title": "On This Page",
-                "items": [
-                  {
-                    "label": "The packages",
-                    "href": "#the-packages",
-                    "level": 2
-                  },
-                  {
-                    "label": "Where to start",
-                    "href": "#where-to-start",
-                    "level": 2
-                  },
-                  {
-                    "label": "Two licences, on purpose",
-                    "href": "#two-licences-on-purpose",
-                    "level": 2
-                  }
-                ]
-              }
-            },
-            {
-              "id": "aside-links",
+              "id": "container-44",
               "type": "container",
               "props": {
                 "direction": "column",
-                "gap": 8,
-                "padding": 0
+                "padding": 0,
+                "gap": 24
               },
               "style": {
-                "borderTop": "1px solid var(--pw-color-border)",
-                "paddingTop": "16px",
-                "marginTop": "16px",
-                "borderRadius": "0px"
+                "width": "100%",
+                "maxWidth": "1200px",
+                "marginInline": "auto",
+                "boxSizing": "border-box"
               },
               "children": [
                 {
-                  "id": "feedback",
-                  "type": "link",
+                  "id": "pillars",
+                  "type": "grid",
                   "props": {
-                    "text": "Question? Give us feedback ↗",
-                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CPWFabric%E2%80%9D&labels=feedback",
-                    "external": true,
-                    "underline": "none",
-                    "color": "var(--pw-color-text-muted)",
-                    "fontSize": 12,
-                    "fontWeight": "medium",
-                    "display": "block"
+                    "columns": 4,
+                    "columnsXs": 1,
+                    "gap": 20,
+                    "alignItems": "stretch"
+                  },
+                  "children": [
+                    {
+                      "id": "card-25",
+                      "type": "card",
+                      "props": {
+                        "padding": 24,
+                        "gap": 12,
+                        "glass": "md",
+                        "shadow": "md",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1,
+                        "href": "/architecture",
+                        "hrefLabel": "Engine"
+                      },
+                      "children": [
+                        {
+                          "id": "container-21",
+                          "type": "container",
+                          "props": {
+                            "padding": 10,
+                            "borderRadius": "var(--pw-border-radius-lg)",
+                            "backgroundColor": "var(--pw-color-secondary)"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-20",
+                              "type": "icon",
+                              "props": {
+                                "name": "settings",
+                                "size": "md",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            }
+                          ],
+                          "style": {
+                            "alignSelf": "flex-start"
+                          }
+                        },
+                        {
+                          "id": "heading-22",
+                          "type": "heading",
+                          "props": {
+                            "text": "Engine",
+                            "level": 3
+                          }
+                        },
+                        {
+                          "id": "text-23",
+                          "type": "text",
+                          "props": {
+                            "content": "The packages that validate an app, compile its blocks, render its pages and run it: contracts, core, runtime, runner, compiler, pack and the pwf command line.",
+                            "color": "var(--pw-color-text-muted)"
+                          }
+                        },
+                        {
+                          "id": "link-24",
+                          "type": "link",
+                          "props": {
+                            "text": "Learn about the engine →",
+                            "href": "/architecture",
+                            "underline": "hover",
+                            "fontWeight": "semibold"
+                          },
+                          "style": {
+                            "marginTop": "auto"
+                          }
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    },
+                    {
+                      "id": "card-31",
+                      "type": "card",
+                      "props": {
+                        "padding": 24,
+                        "gap": 12,
+                        "glass": "md",
+                        "shadow": "md",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1,
+                        "href": "/foundation",
+                        "hrefLabel": "Foundation"
+                      },
+                      "children": [
+                        {
+                          "id": "container-27",
+                          "type": "container",
+                          "props": {
+                            "padding": 10,
+                            "borderRadius": "var(--pw-border-radius-lg)",
+                            "backgroundColor": "var(--pw-color-secondary)"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-26",
+                              "type": "icon",
+                              "props": {
+                                "name": "layers",
+                                "size": "md",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            }
+                          ],
+                          "style": {
+                            "alignSelf": "flex-start"
+                          }
+                        },
+                        {
+                          "id": "heading-28",
+                          "type": "heading",
+                          "props": {
+                            "text": "Foundation",
+                            "level": 3
+                          }
+                        },
+                        {
+                          "id": "text-29",
+                          "type": "text",
+                          "props": {
+                            "content": "The pack every app stands on: its blocks, page shells and themes, each block with its props and knowledge declared as data.",
+                            "color": "var(--pw-color-text-muted)"
+                          }
+                        },
+                        {
+                          "id": "link-30",
+                          "type": "link",
+                          "props": {
+                            "text": "Explore the foundation →",
+                            "href": "/foundation",
+                            "underline": "hover",
+                            "fontWeight": "semibold"
+                          },
+                          "style": {
+                            "marginTop": "auto"
+                          }
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    },
+                    {
+                      "id": "card-37",
+                      "type": "card",
+                      "props": {
+                        "padding": 24,
+                        "gap": 12,
+                        "glass": "md",
+                        "shadow": "md",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1,
+                        "href": "/specification",
+                        "hrefLabel": "Specification"
+                      },
+                      "children": [
+                        {
+                          "id": "container-33",
+                          "type": "container",
+                          "props": {
+                            "padding": 10,
+                            "borderRadius": "var(--pw-border-radius-lg)",
+                            "backgroundColor": "var(--pw-color-secondary)"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-32",
+                              "type": "icon",
+                              "props": {
+                                "name": "file-text",
+                                "size": "md",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            }
+                          ],
+                          "style": {
+                            "alignSelf": "flex-start"
+                          }
+                        },
+                        {
+                          "id": "heading-34",
+                          "type": "heading",
+                          "props": {
+                            "text": "Specification",
+                            "level": 3
+                          }
+                        },
+                        {
+                          "id": "text-35",
+                          "type": "text",
+                          "props": {
+                            "content": "The file formats and wire protocols, written so a pack, an app or a host can be built without reading the engine’s source.",
+                            "color": "var(--pw-color-text-muted)"
+                          }
+                        },
+                        {
+                          "id": "link-36",
+                          "type": "link",
+                          "props": {
+                            "text": "Read the specification →",
+                            "href": "/specification",
+                            "underline": "hover",
+                            "fontWeight": "semibold"
+                          },
+                          "style": {
+                            "marginTop": "auto"
+                          }
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    },
+                    {
+                      "id": "card-43",
+                      "type": "card",
+                      "props": {
+                        "padding": 24,
+                        "gap": 12,
+                        "glass": "md",
+                        "shadow": "md",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1,
+                        "href": "/ai",
+                        "hrefLabel": "AI Development"
+                      },
+                      "children": [
+                        {
+                          "id": "container-39",
+                          "type": "container",
+                          "props": {
+                            "padding": 10,
+                            "borderRadius": "var(--pw-border-radius-lg)",
+                            "backgroundColor": "var(--pw-color-secondary)"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-38",
+                              "type": "icon",
+                              "props": {
+                                "name": "sparkles",
+                                "size": "md",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            }
+                          ],
+                          "style": {
+                            "alignSelf": "flex-start"
+                          }
+                        },
+                        {
+                          "id": "heading-40",
+                          "type": "heading",
+                          "props": {
+                            "text": "AI Development",
+                            "level": 3
+                          }
+                        },
+                        {
+                          "id": "text-41",
+                          "type": "text",
+                          "props": {
+                            "content": "pwf mcp gives an AI coding tool the same create, describe, validate and build functions as the command line.",
+                            "color": "var(--pw-color-text-muted)"
+                          }
+                        },
+                        {
+                          "id": "link-42",
+                          "type": "link",
+                          "props": {
+                            "text": "Build with AI tools →",
+                            "href": "/ai",
+                            "underline": "hover",
+                            "fontWeight": "semibold"
+                          },
+                          "style": {
+                            "marginTop": "auto"
+                          }
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "style": {}
+        },
+        {
+          "id": "section-54",
+          "type": "section",
+          "props": {
+            "paddingY": 56,
+            "paddingX": 24,
+            "backgroundGradient": {
+              "from": "background",
+              "to": "secondary",
+              "direction": "180deg"
+            }
+          },
+          "children": [
+            {
+              "id": "container-53",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "padding": 0,
+                "gap": 24
+              },
+              "style": {
+                "width": "100%",
+                "maxWidth": "1200px",
+                "marginInline": "auto",
+                "boxSizing": "border-box"
+              },
+              "children": [
+                {
+                  "id": "text-46",
+                  "type": "text",
+                  "props": {
+                    "content": "Architecture",
+                    "fontSize": 14,
+                    "fontWeight": "bold",
+                    "color": "var(--pw-color-accent)",
+                    "textAlign": "center"
                   },
                   "style": {
-                    "lineHeight": "16px"
+                    "letterSpacing": "0.18em",
+                    "textTransform": "uppercase"
                   }
                 },
                 {
-                  "id": "edit",
-                  "type": "link",
+                  "id": "heading-47",
+                  "type": "heading",
                   "props": {
-                    "text": "Edit this page ↗",
-                    "href": "https://github.com/pwfabric/site/blob/main/content/index.md",
-                    "external": true,
-                    "underline": "none",
-                    "color": "var(--pw-color-text-muted)",
-                    "fontSize": 12,
-                    "fontWeight": "medium",
-                    "display": "block"
-                  },
-                  "style": {
-                    "lineHeight": "16px"
+                    "text": "The PWFabric application architecture",
+                    "level": 2,
+                    "textAlign": "center"
                   }
                 },
                 {
-                  "id": "to-top",
-                  "type": "back-to-top",
+                  "id": "text-48",
+                  "type": "text",
                   "props": {
-                    "label": "Scroll to top"
+                    "content": "Write the app as data, build it with one engine, and serve it from anything that serves files.",
+                    "textAlign": "center",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 18
+                  }
+                },
+                {
+                  "id": "img-wide-49",
+                  "type": "image",
+                  "props": {
+                    "src": "pwpack/media/architecture-flow.svg",
+                    "alt": "pwpack (the source) and pwapp (the built app) go into the PWFabric engine, which validates, compiles, renders and runs them; the app runs on any static host, under pwf run, inside a page you already have, and AI coding tools reach it through pwf mcp.",
+                    "objectFit": "contain",
+                    "loading": "eager",
+                    "align": "center"
+                  },
+                  "layout": {
+                    "hideOn": [
+                      "xs"
+                    ]
+                  }
+                },
+                {
+                  "id": "img-narrow-50",
+                  "type": "image",
+                  "props": {
+                    "src": "pwpack/media/architecture-flow-narrow.svg",
+                    "alt": "pwpack (the source) and pwapp (the built app) go into the PWFabric engine, which validates, compiles, renders and runs them; the app runs on any static host, under pwf run, inside a page you already have, and AI coding tools reach it through pwf mcp.",
+                    "objectFit": "contain",
+                    "loading": "eager",
+                    "align": "center"
+                  },
+                  "layout": {
+                    "showOn": [
+                      "xs"
+                    ]
+                  }
+                },
+                {
+                  "id": "container-52",
+                  "type": "container",
+                  "props": {
+                    "direction": "row",
+                    "padding": 0,
+                    "gap": 12,
+                    "wrap": true,
+                    "align": "center",
+                    "justify": "center"
+                  },
+                  "children": [
+                    {
+                      "id": "button-51",
+                      "type": "button",
+                      "props": {
+                        "label": "See the architecture",
+                        "href": "/architecture",
+                        "variant": "outline",
+                        "size": "large",
+                        "icon": "arrow-right",
+                        "iconPosition": "right"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "style": {}
+        },
+        {
+          "id": "section-56",
+          "type": "section",
+          "props": {
+            "paddingY": 48,
+            "paddingX": 24
+          },
+          "children": [
+            {
+              "id": "container-55",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "padding": 0,
+                "gap": 24
+              },
+              "style": {
+                "width": "100%",
+                "maxWidth": "1200px",
+                "marginInline": "auto",
+                "boxSizing": "border-box"
+              },
+              "children": [
+                {
+                  "id": "body",
+                  "type": "prose",
+                  "props": {
+                    "content": "PWFabric turns a declarative surface — blocks, bindings, capabilities,\nappearance — into a live page, in a browser or on a server. It needs no hosted\nservice: what an app needs at runtime is in its bundle or behind a documented\nprotocol any host can implement.\n\nAn app built on PWFabric travels. Its source moves as a `pwpack`, its runnable\nform as a `pwapp`, and either can be served from any static host. That\nportability is why the engine’s source is public: a promise that your app is\nyours cannot rest on an engine you are not allowed to read. Public source is\nnot open source for every package; see [Licensing](/licence).\n\n```bash\npwf login    # PhiWebs subscription or commercial licence, for the foundation pack\npwf create my-app --foundation @pwpack/foundation\ncd my-app\npwf dev      # serves the app and reloads on every change\npwf build    # writes the static app to .pwf/out/\n```\n\n`pwf` is the PWFabric command line: `npm install -g @pwfabric/cli`. The\n`@pwfabric/*` packages are released on the npm public registry and need no token; the\n[quick start](/quickstart) shows the setup and where the foundation pack\ncomes from. Coming from 2.x?\nSee [Upgrading to 3.0](/upgrading-to-3).\n\n## The packages\n\n| Package | What it is | Licence |\n|---|---|---|\n| `@pwfabric/contracts` | The types and schemas everything agrees on | Apache-2.0 |\n| `@pwfabric/pack` | Reads, validates, hashes and writes pwpacks | Apache-2.0 |\n| `@pwfabric/cli` | `pwf` — create, validate, pack, build and run apps | Apache-2.0 |\n| `@pwfabric/core` | Primitives the rest is built from | BSL 1.1 |\n| `@pwfabric/runtime` | The renderer | BSL 1.1 |\n| `@pwfabric/runner` | Runs a `pwapp` — routing, navigation, sign-in; `@pwfabric/runner/embed` puts one surface inside a page you already have | BSL 1.1 |\n| `@pwfabric/compiler` | Compiles block and capability source into the modules the runtime loads | BSL 1.1 |\n\nSeven packages carry the engine: `contracts`, `core`, `runtime`, `runner`,\n`compiler` and `pack` release together under one version, and `cli` has a\nversion line of its own. Two older packages are on their way out and go in 5.0:\n`@pwfabric/embed` is a deprecated shim, its code is `@pwfabric/runner/embed`\n(and `embed.js`, `static.js` live in the runner); `@pwfabric/authoring`\n(`defineBlock`, `defineFactory`) is frozen (last published 4.3.0) and a\nblock still declares its props in `manifest.json`. See\n[Upgrading to 4](/upgrading-to-4#41-to-44).\n\nSource: [github.com/pwfabric/pwfabric](https://github.com/pwfabric/pwfabric).\n\n## Where to start\n\n| You want to… | Go to |\n|---|---|\n| See how the pieces fit together | [Architecture](/architecture) |\n| Run a built app on any static host | [Quickstart, track A](/quickstart#track-a--run-an-exported-app) |\n| Write your own block | [`defineBlock`](/authoring/define-block) |\n| Build an app of your own from scratch | [Quickstart, track C](/quickstart#track-c--build-a-pwfabric-app-from-scratch) |\n| Know what an app stands on | [Foundation](/foundation) |\n| Find a documentation page | [Documentation](/docs) |\n| Run a built app on your own host | [Self-hosting](/self-host) |\n| Look up a `pwf` command | [CLI](/cli) |\n| Read the formats themselves | [Specification](/specification) |\n| Read complete example apps | [Examples](/examples) |\n| Connect an app to a host, an API or a sign-in | [Integrations](/integrations) |\n| Build apps with an AI coding tool | [AI development](/ai) |\n| See what each release changed | [Changelog](/changelog) |\n| Report a bug or send a change | [Contributing](/contributing) |\n| Understand what you may do with the code | [Licensing](/licence) |\n\n## Two licences, on purpose\n\nThe interface and the tools are open source under Apache-2.0: an interface\nthat is not free to adopt is not an interface. The engine is source-available\nunder the Business Source License 1.1 — anyone may read it, change it, build\nwith it and test with it. From 3.15.0 on, its community grant permits\nproduction use by an individual for their own non-commercial purposes; any\nother production use needs a commercial licence, and offering PWFabric itself\nas a hosted service is not permitted under the grant. Releases up to 3.14.3\nkeep the broader grant they were published with. Each release becomes\nApache-2.0 on its Change Date (2030-12-09 for 3.15.0). The first-party packs\nare proprietary.\n\n[Read the licensing model →](/licence)\n",
+                    "copyButton": true,
+                    "headingLinks": true,
+                    "anchors": "github",
+                    "tableWidth": "content",
+                    "copyButtonReveal": "hover"
+                  }
+                },
+                {
+                  "id": "aside-links",
+                  "type": "container",
+                  "props": {
+                    "direction": "row",
+                    "padding": 0,
+                    "gap": 24,
+                    "wrap": true,
+                    "align": "center"
+                  },
+                  "chrome": true,
+                  "children": [
+                    {
+                      "id": "feedback",
+                      "type": "link",
+                      "props": {
+                        "text": "Question? Give us feedback ↗",
+                        "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CPWFabric%E2%80%9D&labels=feedback",
+                        "external": true,
+                        "underline": "none",
+                        "color": "var(--pw-color-text-muted)",
+                        "fontSize": 12,
+                        "fontWeight": "medium",
+                        "display": "block"
+                      },
+                      "style": {
+                        "lineHeight": "16px"
+                      }
+                    },
+                    {
+                      "id": "edit",
+                      "type": "link",
+                      "props": {
+                        "text": "Edit this page ↗",
+                        "href": "https://github.com/pwfabric/site/blob/main/content/index.md",
+                        "external": true,
+                        "underline": "none",
+                        "color": "var(--pw-color-text-muted)",
+                        "fontSize": 12,
+                        "fontWeight": "medium",
+                        "display": "block"
+                      },
+                      "style": {
+                        "lineHeight": "16px"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "updated",
+                  "type": "text",
+                  "chrome": true,
+                  "props": {
+                    "content": "Last updated on December 17, 2026",
+                    "textAlign": "right",
+                    "color": "var(--pw-color-text-muted)"
+                  },
+                  "style": {
+                    "marginTop": "48px",
+                    "fontSize": "var(--pw-font-size-xs)",
+                    "lineHeight": "16px",
+                    "fontWeight": "500"
                   }
                 }
               ]
             }
           ],
-          "layout": {
-            "hideOn": [
-              "xs",
-              "sm",
-              "md",
-              "lg"
-            ]
-          },
-          "chrome": true
-        },
+          "style": {}
+        }
+      ],
+      "style": {
+        "width": "100%"
+      }
+    },
+    {
+      "id": "foot",
+      "type": "container",
+      "props": {
+        "direction": "column",
+        "landmark": "footer",
+        "padding": 0,
+        "align": "center"
+      },
+      "style": {
+        "borderTop": "1px solid var(--pw-color-border)",
+        "padding": "48px 16px",
+        "borderRadius": "0px"
+      },
+      "children": [
         {
-          "id": "toc-gap",
-          "type": "container",
+          "id": "legal",
+          "type": "prose",
           "props": {
-            "padding": 0
-          },
-          "layout": {
-            "showOn": [
-              "md",
-              "lg"
-            ]
+            "content": "PWFabric's interface is open source (Apache-2.0); its engine is source-available (BSL 1.1), free in production for an individual's own non-commercial use — see [licensing](/licence). © 2026 PhiMajor Solutions.",
+            "tableWidth": "content"
           },
           "style": {
-            "flex": "0 0 0px"
+            "fontSize": "var(--pw-font-size-sm)",
+            "color": "var(--pw-color-text-muted)",
+            "textAlign": "center"
           }
         }
       ]

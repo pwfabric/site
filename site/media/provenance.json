@@ -37,6 +37,34 @@
       "source": "uploaded",
       "createdAt": "2026-12-07T12:00:00.000Z",
       "license": "Proprietary — PhiMajor Solutions"
+    },
+    {
+      "path": "media/architecture-flow.svg",
+      "hash": "sha256:7c432cc8d56cf2f64f7ab0c51a4e51c5be9abcfc3d397c1f9c3e9f50c281fdcb",
+      "source": "generated",
+      "createdAt": "2026-12-17T09:45:21.973Z",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "media/architecture-flow-narrow.svg",
+      "hash": "sha256:9d18288b221c510adc5c89f68aeb79782f1a11da45992607554bac940fda4001",
+      "source": "generated",
+      "createdAt": "2026-12-17T09:45:22.141Z",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "media/architecture-stack.svg",
+      "hash": "sha256:a33a0d860f10dfcbccd8201ac80dd5ba4b68ed1b1824119c5ab29b99b1c1d481",
+      "source": "generated",
+      "createdAt": "2026-12-17T09:45:22.334Z",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "media/architecture-stack-narrow.svg",
+      "hash": "sha256:10650f5910babf36713779bd15b58e6c96c8058d26a567cfc7cfdbf658cb48c3",
+      "source": "generated",
+      "createdAt": "2026-12-17T09:45:22.465Z",
+      "license": "Apache-2.0"
     }
   ]
 }

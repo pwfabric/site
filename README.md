@@ -16,6 +16,15 @@ The pages' Markdown is written into the page receipts by `pnpm content`, so
 the Markdown stays the source and the receipts are what the engine builds.
 Breadcrumbs, previous/next and the sidebar live in the receipts themselves.
 
+Three pages are landing pages: home, Architecture and Foundation. Their
+receipts say `"layout": false` and draw a hero and sections of blocks around
+the article (the words of those sections are written in the receipt itself).
+They carry copies of the layout's navbar, footer and sidebar, which
+`pnpm content` keeps equal to the layout's. The diagrams they show are SVG
+files in `site/media/`, drawn by `node scripts/diagrams.mjs`; after redrawing
+one, record it again with
+`pnpm exec pwf media add site/media/<file>.svg --source generated --licence Apache-2.0 --dir site`.
+
 ## Run it
 
 Node 22 and pnpm 10. `@pwfabric/cli` installs from the npm public registry:

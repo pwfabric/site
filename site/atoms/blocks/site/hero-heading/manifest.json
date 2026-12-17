@@ -1,0 +1,63 @@
+{
+  "id": "site.hero-heading",
+  "kind": "block",
+  "version": "0.1.0",
+  "category": "site",
+  "name": "hero-heading",
+  "state": "experimental",
+  "description": "A landing page's large heading in two inks: the text in the heading colour, then the accent words in the theme's accent colour.",
+  "tags": [
+    "heading",
+    "hero",
+    "landing"
+  ],
+  "knowledge": {
+    "purpose": "Draws the one large heading of a landing page's hero, its last words in the accent colour, as one h1 or h2.",
+    "useCases": [
+      "The hero of the home page or of a section's landing page",
+      "A heading whose closing words carry the brand's accent"
+    ],
+    "composesWith": [
+      "layout.section",
+      "layout.container",
+      "text.text"
+    ],
+    "antiPatterns": [
+      "Headings inside an article: use the heading block or the prose block",
+      "More than one per page"
+    ],
+    "implementation": "Renders <h1> (or <h2> with level 2) holding the text and a <span> with the accent words, separated by one space. Size: clamp(2.25rem, 5vw, 4rem) at level 1, clamp(1.75rem, 3.5vw, 2.5rem) at level 2; weight 800; line-height 1.08; letter-spacing -0.03em; colours var(--pw-color-heading) and var(--pw-color-accent). No script."
+  },
+  "definition": {
+    "props": [
+      {
+        "name": "text",
+        "type": "string",
+        "default": "",
+        "jsonSchema": { "type": "string", "maxLength": 200 },
+        "description": "The heading's words before the accent words."
+      },
+      {
+        "name": "accent",
+        "type": "string",
+        "default": "",
+        "jsonSchema": { "type": "string", "maxLength": 200 },
+        "description": "The closing words, drawn in the accent colour."
+      },
+      {
+        "name": "level",
+        "type": "number",
+        "default": 1,
+        "jsonSchema": { "type": "number", "enum": [1, 2] },
+        "description": "1: the page's h1. 2: an h2 at a smaller size."
+      }
+    ],
+    "defaultProps": {
+      "text": "",
+      "accent": "",
+      "level": 1
+    },
+    "canHaveChildren": false,
+    "icon": "H"
+  }
+}
