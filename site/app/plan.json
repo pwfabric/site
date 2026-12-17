@@ -297,7 +297,7 @@
       "key": "specification",
       "name": "Specification",
       "isEntry": false,
-      "purpose": "The thirteen documents that specify PWFabric's file formats and wire protocols, independently of any implementation.",
+      "purpose": "The sixteen documents that specify PWFabric's file formats and wire protocols, independently of any implementation.",
       "keyContent": [
         "body"
       ],

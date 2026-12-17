@@ -1,7 +1,7 @@
 ---
 title: Specification
-description: The thirteen documents that specify PWFabric's file formats and wire protocols, independently of any implementation.
-updated: 2026-11-16
+description: The sixteen documents that specify PWFabric's file formats and wire protocols, independently of any implementation.
+updated: 2026-12-17
 ---
 
 # Specification
@@ -21,11 +21,14 @@ the Apache License 2.0. `<name>.md` is the document and
 |---|---|---|
 | `pwpack-format` | stable | The pwpack folder, `pwpack.json`, atom paths, and the deterministic `.pwpack` archive and its content hash. |
 | `pwapp-format` | draft | A published app: the served folder, its shell, import map and runtime files, and `publish.json`. |
+| `app-manifest` | draft | An app folder for a host that shows several apps: `app.json`, the check that decides whether a host can open an app, the session a hosted app gets, links between apps and the edit policy. |
 | `block-manifest` | stable | The `manifest.json` beside every block atom: identity, props and their defaults. |
 | `capability-manifest` | stable | The `manifest.json` beside every capability atom. |
+| `pattern-format` | draft | A pattern atom: its slots, its block tree, its data and state, and how a host expands it into a page. |
 | `connector-manifest` | draft | Connector and provider atoms, and the engine declaration that serves them. |
 | `appearance` | stable | Theme tokens, the dark variant, mode policy and contrast rules. |
 | `receipt` | draft | A page: `app/surfaces/<key>.receipt.json`, its block tree, bindings and capabilities. |
+| `expressions` | draft | The `{{…}}` expressions of a page: where they are read, names, grammar, helpers and failure rules. |
 | `plan` | draft | `app/plan.json`: what the app is for, page by page. |
 | `definitions` | draft | `app/definitions/*.json`: appearance, navigation, connections, entities and sign-in. |
 | `envelope` | stable | The files a runner reads to run an app. |
