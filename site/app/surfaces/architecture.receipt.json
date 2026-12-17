@@ -239,7 +239,7 @@
           },
           "children": [
             {
-              "id": "grid-75",
+              "id": "grid-78",
               "type": "grid",
               "props": {
                 "columns": 2,
@@ -255,7 +255,7 @@
               },
               "children": [
                 {
-                  "id": "container-71",
+                  "id": "container-74",
                   "type": "container",
                   "props": {
                     "direction": "column",
@@ -264,7 +264,7 @@
                   },
                   "children": [
                     {
-                      "id": "container-59",
+                      "id": "container-62",
                       "type": "container",
                       "props": {
                         "direction": "row",
@@ -275,7 +275,7 @@
                       },
                       "children": [
                         {
-                          "id": "badge-57",
+                          "id": "badge-60",
                           "type": "badge",
                           "props": {
                             "text": "Architecture",
@@ -285,7 +285,7 @@
                           }
                         },
                         {
-                          "id": "text-58",
+                          "id": "text-61",
                           "type": "text",
                           "props": {
                             "content": "PWFabric developer portal",
@@ -305,7 +305,7 @@
                       }
                     },
                     {
-                      "id": "text-60",
+                      "id": "text-63",
                       "type": "text",
                       "props": {
                         "content": "One app model from source to a running page: the pwpack an app is written as, the pwapp it is built into, and the runtime, runner and compiler that turn one into the other.",
@@ -314,7 +314,7 @@
                       }
                     },
                     {
-                      "id": "container-70",
+                      "id": "container-73",
                       "type": "container",
                       "props": {
                         "direction": "row",
@@ -324,38 +324,6 @@
                         "align": "center"
                       },
                       "children": [
-                        {
-                          "id": "container-63",
-                          "type": "container",
-                          "props": {
-                            "direction": "row",
-                            "padding": 0,
-                            "gap": 6,
-                            "wrap": false,
-                            "align": "center",
-                            "keepRow": true
-                          },
-                          "children": [
-                            {
-                              "id": "icon-61",
-                              "type": "icon",
-                              "props": {
-                                "name": "check",
-                                "size": "sm",
-                                "color": "var(--pw-color-accent)"
-                              }
-                            },
-                            {
-                              "id": "text-62",
-                              "type": "text",
-                              "props": {
-                                "content": "Apps written as JSON",
-                                "fontSize": 14,
-                                "color": "var(--pw-color-text-muted)"
-                              }
-                            }
-                          ]
-                        },
                         {
                           "id": "container-66",
                           "type": "container",
@@ -381,7 +349,7 @@
                               "id": "text-65",
                               "type": "text",
                               "props": {
-                                "content": "Built into a static folder",
+                                "content": "Apps written as JSON",
                                 "fontSize": 14,
                                 "color": "var(--pw-color-text-muted)"
                               }
@@ -413,6 +381,38 @@
                               "id": "text-68",
                               "type": "text",
                               "props": {
+                                "content": "Built into a static folder",
+                                "fontSize": 14,
+                                "color": "var(--pw-color-text-muted)"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "container-72",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 6,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "icon-70",
+                              "type": "icon",
+                              "props": {
+                                "name": "check",
+                                "size": "sm",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "text-71",
+                              "type": "text",
+                              "props": {
                                 "content": "Documented formats and protocols",
                                 "fontSize": 14,
                                 "color": "var(--pw-color-text-muted)"
@@ -425,7 +425,7 @@
                   ]
                 },
                 {
-                  "id": "card-74",
+                  "id": "card-77",
                   "type": "card",
                   "props": {
                     "padding": 16,
@@ -438,11 +438,11 @@
                   },
                   "children": [
                     {
-                      "id": "img-wide-72",
+                      "id": "img-wide-75",
                       "type": "image",
                       "props": {
                         "src": "pwpack/media/architecture-stack.svg",
-                        "alt": "The layers of PWFabric: the built app (pwapp) and its source (pwpack); the PWFabric engine; the runtime, runner and compiler; and where an app runs.",
+                        "alt": "The layers of PWFabric: the built app (pwapp) and its source (pwpack); the PWFabric engine; the runtime, runner and compiler; and where an app runs; Desktop, Mobile, Teams and SharePoint targets are in development.",
                         "objectFit": "contain",
                         "loading": "eager",
                         "align": "center"
@@ -454,11 +454,11 @@
                       }
                     },
                     {
-                      "id": "img-narrow-73",
+                      "id": "img-narrow-76",
                       "type": "image",
                       "props": {
                         "src": "pwpack/media/architecture-stack-narrow.svg",
-                        "alt": "The layers of PWFabric: the built app (pwapp) and its source (pwpack); the PWFabric engine; the runtime, runner and compiler; and where an app runs.",
+                        "alt": "The layers of PWFabric: the built app (pwapp) and its source (pwpack); the PWFabric engine; the runtime, runner and compiler; and where an app runs; Desktop, Mobile, Teams and SharePoint targets are in development.",
                         "objectFit": "contain",
                         "loading": "eager",
                         "align": "center"
@@ -741,11 +741,11 @@
                   },
                   "children": [
                     {
-                      "id": "img-wide-96",
+                      "id": "img-wide-99",
                       "type": "image",
                       "props": {
                         "src": "pwpack/media/architecture-flow.svg",
-                        "alt": "pwpack (the source) and pwapp (the built app) go into the PWFabric engine; the app runs on any static host, under pwf run, inside a page you already have, and AI coding tools reach it through pwf mcp.",
+                        "alt": "pwpack (the source) and pwapp (the built app) go into the PWFabric engine; the app runs on any static host, under pwf run, inside a page you already have, and AI coding tools reach it through pwf mcp. Desktop, Mobile, Teams and SharePoint targets are in development.",
                         "objectFit": "contain",
                         "loading": "eager",
                         "align": "center"
@@ -757,11 +757,11 @@
                       }
                     },
                     {
-                      "id": "img-narrow-97",
+                      "id": "img-narrow-100",
                       "type": "image",
                       "props": {
                         "src": "pwpack/media/architecture-flow-narrow.svg",
-                        "alt": "pwpack (the source) and pwapp (the built app) go into the PWFabric engine; the app runs on any static host, under pwf run, inside a page you already have, and AI coding tools reach it through pwf mcp.",
+                        "alt": "pwpack (the source) and pwapp (the built app) go into the PWFabric engine; the app runs on any static host, under pwf run, inside a page you already have, and AI coding tools reach it through pwf mcp. Desktop, Mobile, Teams and SharePoint targets are in development.",
                         "objectFit": "contain",
                         "loading": "eager",
                         "align": "center"
@@ -783,7 +783,7 @@
                       },
                       "children": [
                         {
-                          "id": "card-80",
+                          "id": "card-83",
                           "type": "card",
                           "props": {
                             "padding": 20,
@@ -796,7 +796,7 @@
                           },
                           "children": [
                             {
-                              "id": "container-78",
+                              "id": "container-81",
                               "type": "container",
                               "props": {
                                 "direction": "row",
@@ -807,7 +807,7 @@
                               },
                               "children": [
                                 {
-                                  "id": "icon-76",
+                                  "id": "icon-79",
                                   "type": "icon",
                                   "props": {
                                     "name": "layers",
@@ -816,7 +816,7 @@
                                   }
                                 },
                                 {
-                                  "id": "heading-77",
+                                  "id": "heading-80",
                                   "type": "heading",
                                   "props": {
                                     "text": "Rendering",
@@ -826,7 +826,7 @@
                               ]
                             },
                             {
-                              "id": "text-79",
+                              "id": "text-82",
                               "type": "text",
                               "props": {
                                 "content": "The runtime draws each block of a page from its props, fills in defaults and checks their shapes first.",
@@ -840,7 +840,7 @@
                           }
                         },
                         {
-                          "id": "card-85",
+                          "id": "card-88",
                           "type": "card",
                           "props": {
                             "padding": 20,
@@ -853,7 +853,7 @@
                           },
                           "children": [
                             {
-                              "id": "container-83",
+                              "id": "container-86",
                               "type": "container",
                               "props": {
                                 "direction": "row",
@@ -864,7 +864,7 @@
                               },
                               "children": [
                                 {
-                                  "id": "icon-81",
+                                  "id": "icon-84",
                                   "type": "icon",
                                   "props": {
                                     "name": "play",
@@ -873,7 +873,7 @@
                                   }
                                 },
                                 {
-                                  "id": "heading-82",
+                                  "id": "heading-85",
                                   "type": "heading",
                                   "props": {
                                     "text": "Runtime",
@@ -883,7 +883,7 @@
                               ]
                             },
                             {
-                              "id": "text-84",
+                              "id": "text-87",
                               "type": "text",
                               "props": {
                                 "content": "@pwfabric/runtime: blocks, bindings, capabilities and appearance, in a browser or on a server.",
@@ -897,7 +897,7 @@
                           }
                         },
                         {
-                          "id": "card-90",
+                          "id": "card-93",
                           "type": "card",
                           "props": {
                             "padding": 20,
@@ -910,7 +910,7 @@
                           },
                           "children": [
                             {
-                              "id": "container-88",
+                              "id": "container-91",
                               "type": "container",
                               "props": {
                                 "direction": "row",
@@ -921,7 +921,7 @@
                               },
                               "children": [
                                 {
-                                  "id": "icon-86",
+                                  "id": "icon-89",
                                   "type": "icon",
                                   "props": {
                                     "name": "zap",
@@ -930,7 +930,7 @@
                                   }
                                 },
                                 {
-                                  "id": "heading-87",
+                                  "id": "heading-90",
                                   "type": "heading",
                                   "props": {
                                     "text": "Runner",
@@ -940,7 +940,7 @@
                               ]
                             },
                             {
-                              "id": "text-89",
+                              "id": "text-92",
                               "type": "text",
                               "props": {
                                 "content": "@pwfabric/runner reads a pwapp’s files, mounts the renderer and adds routing, navigation and sign-in.",
@@ -954,7 +954,7 @@
                           }
                         },
                         {
-                          "id": "card-95",
+                          "id": "card-98",
                           "type": "card",
                           "props": {
                             "padding": 20,
@@ -967,7 +967,7 @@
                           },
                           "children": [
                             {
-                              "id": "container-93",
+                              "id": "container-96",
                               "type": "container",
                               "props": {
                                 "direction": "row",
@@ -978,7 +978,7 @@
                               },
                               "children": [
                                 {
-                                  "id": "icon-91",
+                                  "id": "icon-94",
                                   "type": "icon",
                                   "props": {
                                     "name": "code",
@@ -987,7 +987,7 @@
                                   }
                                 },
                                 {
-                                  "id": "heading-92",
+                                  "id": "heading-95",
                                   "type": "heading",
                                   "props": {
                                     "text": "Compiler",
@@ -997,7 +997,7 @@
                               ]
                             },
                             {
-                              "id": "text-94",
+                              "id": "text-97",
                               "type": "text",
                               "props": {
                                 "content": "@pwfabric/compiler turns a block’s or capability’s source into the module the runtime loads.",
@@ -1206,7 +1206,7 @@
           ]
         },
         {
-          "id": "section-107",
+          "id": "section-110",
           "type": "section",
           "props": {
             "paddingY": 40,
@@ -1219,7 +1219,7 @@
           },
           "children": [
             {
-              "id": "container-106",
+              "id": "container-109",
               "type": "container",
               "props": {
                 "direction": "column",
@@ -1234,7 +1234,7 @@
               },
               "children": [
                 {
-                  "id": "grid-105",
+                  "id": "grid-108",
                   "type": "grid",
                   "props": {
                     "columns": 2,
@@ -1244,7 +1244,7 @@
                   },
                   "children": [
                     {
-                      "id": "container-100",
+                      "id": "container-103",
                       "type": "container",
                       "props": {
                         "direction": "column",
@@ -1253,7 +1253,7 @@
                       },
                       "children": [
                         {
-                          "id": "heading-98",
+                          "id": "heading-101",
                           "type": "heading",
                           "props": {
                             "text": "Go deeper with the PWFabric docs",
@@ -1261,7 +1261,7 @@
                           }
                         },
                         {
-                          "id": "text-99",
+                          "id": "text-102",
                           "type": "text",
                           "props": {
                             "content": "Read the architecture in detail, explore the specification, or browse the source on GitHub.",
@@ -1271,7 +1271,7 @@
                       ]
                     },
                     {
-                      "id": "container-104",
+                      "id": "container-107",
                       "type": "container",
                       "props": {
                         "direction": "row",
@@ -1283,7 +1283,7 @@
                       },
                       "children": [
                         {
-                          "id": "button-101",
+                          "id": "button-104",
                           "type": "button",
                           "props": {
                             "label": "Read the docs",
@@ -1295,7 +1295,7 @@
                           }
                         },
                         {
-                          "id": "button-102",
+                          "id": "button-105",
                           "type": "button",
                           "props": {
                             "label": "Explore the specification",
@@ -1307,7 +1307,7 @@
                           }
                         },
                         {
-                          "id": "button-103",
+                          "id": "button-106",
                           "type": "button",
                           "props": {
                             "label": "View on GitHub",

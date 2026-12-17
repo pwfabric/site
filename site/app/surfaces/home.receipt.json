@@ -239,7 +239,7 @@
           },
           "children": [
             {
-              "id": "grid-19",
+              "id": "grid-22",
               "type": "grid",
               "props": {
                 "columns": 2,
@@ -255,7 +255,7 @@
               },
               "children": [
                 {
-                  "id": "container-18",
+                  "id": "container-21",
                   "type": "container",
                   "props": {
                     "direction": "column",
@@ -288,7 +288,7 @@
                           "id": "text-2",
                           "type": "text",
                           "props": {
-                            "content": "Engine 4.4.0 · CLI 4.4.0",
+                            "content": "AI-native application engine",
                             "fontSize": 14,
                             "color": "var(--pw-color-text-muted)"
                           }
@@ -351,7 +351,7 @@
                       ]
                     },
                     {
-                      "id": "container-17",
+                      "id": "container-20",
                       "type": "container",
                       "props": {
                         "direction": "row",
@@ -386,7 +386,7 @@
                               "id": "text-9",
                               "type": "text",
                               "props": {
-                                "content": "No hosted service needed",
+                                "content": "AI-native",
                                 "fontSize": 14,
                                 "color": "var(--pw-color-text-muted)"
                               }
@@ -418,7 +418,7 @@
                               "id": "text-12",
                               "type": "text",
                               "props": {
-                                "content": "Runs on any static host",
+                                "content": "Executable knowledge",
                                 "fontSize": 14,
                                 "color": "var(--pw-color-text-muted)"
                               }
@@ -450,7 +450,39 @@
                               "id": "text-15",
                               "type": "text",
                               "props": {
-                                "content": "Specified formats and protocols",
+                                "content": "Reusable & composable",
+                                "fontSize": 14,
+                                "color": "var(--pw-color-text-muted)"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "container-19",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 6,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "icon-17",
+                              "type": "icon",
+                              "props": {
+                                "name": "check",
+                                "size": "sm",
+                                "color": "var(--pw-color-accent)"
+                              }
+                            },
+                            {
+                              "id": "text-18",
+                              "type": "text",
+                              "props": {
+                                "content": "Open & extensible",
                                 "fontSize": 14,
                                 "color": "var(--pw-color-text-muted)"
                               }
@@ -483,7 +515,7 @@
           ]
         },
         {
-          "id": "section-45",
+          "id": "section-48",
           "type": "section",
           "props": {
             "paddingY": 40,
@@ -491,7 +523,7 @@
           },
           "children": [
             {
-              "id": "container-44",
+              "id": "container-47",
               "type": "container",
               "props": {
                 "direction": "column",
@@ -516,7 +548,7 @@
                   },
                   "children": [
                     {
-                      "id": "card-25",
+                      "id": "card-28",
                       "type": "card",
                       "props": {
                         "padding": 24,
@@ -531,7 +563,7 @@
                       },
                       "children": [
                         {
-                          "id": "container-21",
+                          "id": "container-24",
                           "type": "container",
                           "props": {
                             "padding": 10,
@@ -540,7 +572,7 @@
                           },
                           "children": [
                             {
-                              "id": "icon-20",
+                              "id": "icon-23",
                               "type": "icon",
                               "props": {
                                 "name": "settings",
@@ -554,7 +586,7 @@
                           }
                         },
                         {
-                          "id": "heading-22",
+                          "id": "heading-25",
                           "type": "heading",
                           "props": {
                             "text": "Engine",
@@ -562,7 +594,7 @@
                           }
                         },
                         {
-                          "id": "text-23",
+                          "id": "text-26",
                           "type": "text",
                           "props": {
                             "content": "The packages that validate an app, compile its blocks, render its pages and run it: contracts, core, runtime, runner, compiler, pack and the pwf command line.",
@@ -570,7 +602,7 @@
                           }
                         },
                         {
-                          "id": "link-24",
+                          "id": "link-27",
                           "type": "link",
                           "props": {
                             "text": "Learn about the engine →",
@@ -588,7 +620,7 @@
                       }
                     },
                     {
-                      "id": "card-31",
+                      "id": "card-34",
                       "type": "card",
                       "props": {
                         "padding": 24,
@@ -603,7 +635,7 @@
                       },
                       "children": [
                         {
-                          "id": "container-27",
+                          "id": "container-30",
                           "type": "container",
                           "props": {
                             "padding": 10,
@@ -612,7 +644,7 @@
                           },
                           "children": [
                             {
-                              "id": "icon-26",
+                              "id": "icon-29",
                               "type": "icon",
                               "props": {
                                 "name": "layers",
@@ -626,7 +658,7 @@
                           }
                         },
                         {
-                          "id": "heading-28",
+                          "id": "heading-31",
                           "type": "heading",
                           "props": {
                             "text": "Foundation",
@@ -634,7 +666,7 @@
                           }
                         },
                         {
-                          "id": "text-29",
+                          "id": "text-32",
                           "type": "text",
                           "props": {
                             "content": "The pack every app stands on: its blocks, page shells and themes, each block with its props and knowledge declared as data.",
@@ -642,7 +674,7 @@
                           }
                         },
                         {
-                          "id": "link-30",
+                          "id": "link-33",
                           "type": "link",
                           "props": {
                             "text": "Explore the foundation →",
@@ -660,7 +692,7 @@
                       }
                     },
                     {
-                      "id": "card-37",
+                      "id": "card-40",
                       "type": "card",
                       "props": {
                         "padding": 24,
@@ -675,7 +707,7 @@
                       },
                       "children": [
                         {
-                          "id": "container-33",
+                          "id": "container-36",
                           "type": "container",
                           "props": {
                             "padding": 10,
@@ -684,7 +716,7 @@
                           },
                           "children": [
                             {
-                              "id": "icon-32",
+                              "id": "icon-35",
                               "type": "icon",
                               "props": {
                                 "name": "file-text",
@@ -698,7 +730,7 @@
                           }
                         },
                         {
-                          "id": "heading-34",
+                          "id": "heading-37",
                           "type": "heading",
                           "props": {
                             "text": "Specification",
@@ -706,7 +738,7 @@
                           }
                         },
                         {
-                          "id": "text-35",
+                          "id": "text-38",
                           "type": "text",
                           "props": {
                             "content": "The file formats and wire protocols, written so a pack, an app or a host can be built without reading the engine’s source.",
@@ -714,7 +746,7 @@
                           }
                         },
                         {
-                          "id": "link-36",
+                          "id": "link-39",
                           "type": "link",
                           "props": {
                             "text": "Read the specification →",
@@ -732,7 +764,7 @@
                       }
                     },
                     {
-                      "id": "card-43",
+                      "id": "card-46",
                       "type": "card",
                       "props": {
                         "padding": 24,
@@ -747,7 +779,7 @@
                       },
                       "children": [
                         {
-                          "id": "container-39",
+                          "id": "container-42",
                           "type": "container",
                           "props": {
                             "padding": 10,
@@ -756,7 +788,7 @@
                           },
                           "children": [
                             {
-                              "id": "icon-38",
+                              "id": "icon-41",
                               "type": "icon",
                               "props": {
                                 "name": "sparkles",
@@ -770,7 +802,7 @@
                           }
                         },
                         {
-                          "id": "heading-40",
+                          "id": "heading-43",
                           "type": "heading",
                           "props": {
                             "text": "AI Development",
@@ -778,7 +810,7 @@
                           }
                         },
                         {
-                          "id": "text-41",
+                          "id": "text-44",
                           "type": "text",
                           "props": {
                             "content": "pwf mcp gives an AI coding tool the same create, describe, validate and build functions as the command line.",
@@ -786,7 +818,7 @@
                           }
                         },
                         {
-                          "id": "link-42",
+                          "id": "link-45",
                           "type": "link",
                           "props": {
                             "text": "Build with AI tools →",
@@ -811,7 +843,7 @@
           "style": {}
         },
         {
-          "id": "section-54",
+          "id": "section-57",
           "type": "section",
           "props": {
             "paddingY": 56,
@@ -824,7 +856,7 @@
           },
           "children": [
             {
-              "id": "container-53",
+              "id": "container-56",
               "type": "container",
               "props": {
                 "direction": "column",
@@ -839,7 +871,7 @@
               },
               "children": [
                 {
-                  "id": "text-46",
+                  "id": "text-49",
                   "type": "text",
                   "props": {
                     "content": "Architecture",
@@ -854,7 +886,7 @@
                   }
                 },
                 {
-                  "id": "heading-47",
+                  "id": "heading-50",
                   "type": "heading",
                   "props": {
                     "text": "The PWFabric application architecture",
@@ -863,7 +895,7 @@
                   }
                 },
                 {
-                  "id": "text-48",
+                  "id": "text-51",
                   "type": "text",
                   "props": {
                     "content": "Write the app as data, build it with one engine, and serve it from anything that serves files.",
@@ -873,11 +905,11 @@
                   }
                 },
                 {
-                  "id": "img-wide-49",
+                  "id": "img-wide-52",
                   "type": "image",
                   "props": {
                     "src": "pwpack/media/architecture-flow.svg",
-                    "alt": "pwpack (the source) and pwapp (the built app) go into the PWFabric engine, which validates, compiles, renders and runs them; the app runs on any static host, under pwf run, inside a page you already have, and AI coding tools reach it through pwf mcp.",
+                    "alt": "pwpack (the source) and pwapp (the built app) go into the PWFabric engine, which validates, compiles, renders and runs them; the app runs on any static host, under pwf run, inside a page you already have, and AI coding tools reach it through pwf mcp. Desktop, Mobile, Teams and SharePoint targets are in development.",
                     "objectFit": "contain",
                     "loading": "eager",
                     "align": "center"
@@ -889,11 +921,11 @@
                   }
                 },
                 {
-                  "id": "img-narrow-50",
+                  "id": "img-narrow-53",
                   "type": "image",
                   "props": {
                     "src": "pwpack/media/architecture-flow-narrow.svg",
-                    "alt": "pwpack (the source) and pwapp (the built app) go into the PWFabric engine, which validates, compiles, renders and runs them; the app runs on any static host, under pwf run, inside a page you already have, and AI coding tools reach it through pwf mcp.",
+                    "alt": "pwpack (the source) and pwapp (the built app) go into the PWFabric engine, which validates, compiles, renders and runs them; the app runs on any static host, under pwf run, inside a page you already have, and AI coding tools reach it through pwf mcp. Desktop, Mobile, Teams and SharePoint targets are in development.",
                     "objectFit": "contain",
                     "loading": "eager",
                     "align": "center"
@@ -905,7 +937,7 @@
                   }
                 },
                 {
-                  "id": "container-52",
+                  "id": "container-55",
                   "type": "container",
                   "props": {
                     "direction": "row",
@@ -917,7 +949,7 @@
                   },
                   "children": [
                     {
-                      "id": "button-51",
+                      "id": "button-54",
                       "type": "button",
                       "props": {
                         "label": "See the architecture",
@@ -936,7 +968,7 @@
           "style": {}
         },
         {
-          "id": "section-56",
+          "id": "section-59",
           "type": "section",
           "props": {
             "paddingY": 48,
@@ -944,7 +976,7 @@
           },
           "children": [
             {
-              "id": "container-55",
+              "id": "container-58",
               "type": "container",
               "props": {
                 "direction": "column",

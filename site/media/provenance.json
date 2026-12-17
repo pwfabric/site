@@ -40,30 +40,30 @@
     },
     {
       "path": "media/architecture-flow.svg",
-      "hash": "sha256:7c432cc8d56cf2f64f7ab0c51a4e51c5be9abcfc3d397c1f9c3e9f50c281fdcb",
+      "hash": "sha256:99d69c04d8ea9cc738d17ae2104e72f8e568b78355d0321162d01a8043c72594",
       "source": "generated",
-      "createdAt": "2026-12-17T09:45:21.973Z",
+      "createdAt": "2026-12-17T09:51:33.611Z",
       "license": "Apache-2.0"
     },
     {
       "path": "media/architecture-flow-narrow.svg",
-      "hash": "sha256:9d18288b221c510adc5c89f68aeb79782f1a11da45992607554bac940fda4001",
+      "hash": "sha256:98cbaabea8224966285454e8a5c4813efd36329aa0c88ebf1d5d27de868395d1",
       "source": "generated",
-      "createdAt": "2026-12-17T09:45:22.141Z",
+      "createdAt": "2026-12-17T09:51:33.623Z",
       "license": "Apache-2.0"
     },
     {
       "path": "media/architecture-stack.svg",
-      "hash": "sha256:a33a0d860f10dfcbccd8201ac80dd5ba4b68ed1b1824119c5ab29b99b1c1d481",
+      "hash": "sha256:27f93e15ff6805a0c701a0cac3f4bacd96f5846e25a6a848c2d3d5a7a149d3e3",
       "source": "generated",
-      "createdAt": "2026-12-17T09:45:22.334Z",
+      "createdAt": "2026-12-17T09:51:33.633Z",
       "license": "Apache-2.0"
     },
     {
       "path": "media/architecture-stack-narrow.svg",
-      "hash": "sha256:10650f5910babf36713779bd15b58e6c96c8058d26a567cfc7cfdbf658cb48c3",
+      "hash": "sha256:effa223388acdc4af11c84ffb141b463af1054fb49f5b7f6f896f6af4dfaa1cf",
       "source": "generated",
-      "createdAt": "2026-12-17T09:45:22.465Z",
+      "createdAt": "2026-12-17T09:51:33.641Z",
       "license": "Apache-2.0"
     }
   ]
