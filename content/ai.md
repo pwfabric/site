@@ -1,7 +1,7 @@
 ---
 title: AI development
 description: Building PWFabric apps with an AI coding tool — the local MCP server pwf mcp, apps written as checkable JSON, the knowledge every block carries, and the llms.txt files a build writes.
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # AI development
@@ -16,12 +16,13 @@ coding tool can write, check and repair with the same tools a person uses.
 server on stdin and stdout, so an AI coding tool can create and check
 PWFabric apps with the same functions the `pwf` commands use. It works in any
 MCP client, and the model is the one your client already runs. The server
-needs no account and no network; only installing a first-party pack by its id
+needs no account and no network: `pwf_create_app` stands a new app on the
+foundation that ships with `pwf`. Only installing a PhiWebs pack by its id
 reaches the network, with the session of `pwf login`.
 
 | Tool | What it does |
 |---|---|
-| `pwf_create_app`, `pwf_create_pack` | A new app folder on a foundation pack, or a new, empty pack folder |
+| `pwf_create_app`, `pwf_create_pack` | A new app folder on the foundation pack (the one shipped with `pwf` unless another is named), or a new, empty pack folder |
 | `pwf_add_pack`, `pwf_add_block`, `pwf_add_connection` | Install and pin a pack, add a block of the folder's own, declare a connection to an outside API (never a secret) |
 | `pwf_describe_project` | The folder's pages and pinned packs, and the blocks and themes they offer |
 | `pwf_describe_block` | One block in full: every prop with its JSON schema, default and description, whether it takes children, and its `knowledge` |
@@ -35,6 +36,9 @@ command is `npx -y @pwfabric/cli mcp`; for example, in Claude Code:
 ```sh
 claude mcp add pwfabric -- npx -y @pwfabric/cli mcp
 ```
+
+`npx` runs the latest stable release from npm, 4.4.0, until 5.0 is
+published there; the tools above are 5.0's.
 
 The setup for Cursor, VS Code and Gemini CLI is on the
 [CLI page](/cli#pwf-mcp).

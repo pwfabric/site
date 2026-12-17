@@ -1,7 +1,7 @@
 ---
 title: Examples
 description: The complete PWFabric apps and documents you can read today — the specification's round-trip apps, its valid and invalid examples, and the worked examples in this documentation.
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Examples
@@ -20,7 +20,7 @@ pack they stand on:
 | `l1-static/` | Two pages of foundation blocks, with `app/plan.json` and the appearance and navigation definitions |
 | `l2-custom-block/` | One page that places the app's own block, `atoms/blocks/custom/greeting/` (`component.tsx` and `manifest.json`) |
 | `l3-data/` | An entity (`app/definitions/entities.json`), sign-in (`app/definitions/auth.json`), seed records (`app/data/Product.json`) and a page bound to the data |
-| `_foundation/` | The pack the three apps pin: three blocks (`layout.section`, `text.text`, `data.repeater`) and one theme (`theme-zinc`) |
+| `_foundation/` | The pack the three apps pin: a few blocks and one theme, cut down to what the apps place |
 
 They exist to check that an app survives being exported, imported and
 exported again unchanged: `expected.json` beside each `input/` holds the
@@ -47,4 +47,6 @@ reach. See [Specification](/specification#conformance).
 | An app from scratch: create, validate, pack, build, run | [Quickstart, track C](/quickstart#track-c--build-a-pwfabric-app-from-scratch) |
 | The files of a built app, one by one | [The envelope, worked example](/self-host/envelope#worked-example) |
 | A pack of your own blocks | [Packs, writing your own](/packs#writing-your-own) |
+| Moving an app from 4.x: `pwpack.json`, events, `repeat`, the navbar | [Upgrading to 5](/upgrading-to-5) |
+| A complete block pack under Apache-2.0 | The foundation's source, `packs/foundation` in [`pwfabric/pwfabric`](https://github.com/pwfabric/pwfabric) |
 | This site | Itself a PWFabric app: its source is [`pwfabric/site`](https://github.com/pwfabric/site) |

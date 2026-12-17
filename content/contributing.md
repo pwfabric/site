@@ -1,7 +1,7 @@
 ---
 title: Contributing
 description: How to contribute to PWFabric — where issues and pull requests go, which packages accept outside code, the rules for contracts, commits and tests, the specification and this site, and how to report a security issue.
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Contributing
@@ -33,8 +33,8 @@ in, as its `LICENSE` file states.
 
 | Packages | Licence | Outside code |
 |---|---|---|
-| `contracts`, `authoring`, `pack`, `cli` | Apache-2.0 | Pull requests are welcome. By opening one you confirm you have the right to contribute the code and that it ships under the Apache License 2.0. |
-| `core`, `runtime`, `runner`, `embed`, `compiler` | BSL 1.1 | Not accepted until a contributor licence agreement is in place. Issues, bug reports with a reproduction, and discussion of a change are welcome; a maintainer writes the code. |
+| `contracts`, `pack`, `cli`, the foundation pack (`packs/foundation`) | Apache-2.0 | Pull requests are welcome. By opening one you confirm you have the right to contribute the code and that it ships under the Apache License 2.0. |
+| `core`, `runtime`, `runner`, `compiler` | BSL 1.1 | Not accepted until a contributor licence agreement is in place. Issues, bug reports with a reproduction, and discussion of a change are welcome; a maintainer writes the code. |
 
 ## The rules
 

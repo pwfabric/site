@@ -1,15 +1,16 @@
 ---
 title: Licensing
-description: Apache-2.0 for the interface and tools, Business Source License 1.1 for the engine with a community grant for an individual's own non-commercial use, a proprietary licence for the first-party packs — what each permits, what stays under the old terms, and why the line falls there.
-updated: 2026-12-14
+description: Apache-2.0 for the interface, the tools and the foundation pack, Business Source License 1.1 for the engine with a community grant for an individual's own non-commercial use — what each permits, what stays under the old terms, where PhiWebs packs stand, and why the line falls there.
+updated: 2026-12-18
 ---
 
 # Licensing
 
 PWFabric ships in two parts: an open-source interface (Apache License 2.0)
 and a source-available engine (Business Source License 1.1). Which one applies
-depends on which package you are using. The first-party packs an app is
-built from are neither: they are proprietary (see [Packs](#packs) below).
+depends on which package you are using. The foundation pack every app stands
+on is open source too; packs sold by PhiWebs are not part of PWFabric (see
+[Packs](#packs) below).
 
 This page explains the terms of release 3.15.0 and every later release. Where
 it and a package's `LICENSE` file differ, the `LICENSE` governs.
@@ -17,19 +18,24 @@ it and a package's `LICENSE` file differ, the `LICENSE` governs.
 ## Apache License 2.0
 
 - `@pwfabric/contracts`
-- `@pwfabric/authoring` (frozen, last published 4.3.0)
 - `@pwfabric/pack`
 - `@pwfabric/cli`
+- `@pwpack/foundation`, the foundation pack (4.1.0, shipped inside
+  `@pwfabric/cli` 5.0)
 
-These are the interface and the tools: the types, schemas and authoring
-functions that anything interoperating with PWFabric has to agree on, and the
-command line. An interface that is not free to adopt is not an interface, so
-these carry Apache-2.0 with no additional conditions — including the patent
-grant.
+These are the interface and the tools: the types and schemas that anything
+interoperating with PWFabric has to agree on, the command line, and the
+foundation blocks every app stands on. An interface that is not free to adopt
+is not an interface, so these carry Apache-2.0 with no additional conditions —
+including the patent grant.
 
-The Apache License covers the code of these four packages only.
-`@pwfabric/authoring` and `@pwfabric/cli` need engine packages to work, and
-installing them installs those under their own licence. An app that
+The Apache License covers the code of these packages only, and grants no
+right to the names and marks "PWFabric", "PhiWebs" and "PhiMajor" (see each
+`NOTICE`). `@pwfabric/cli` and the foundation's blocks need engine packages to
+work, and installing them installs those under their own licence.
+`@pwfabric/contracts` and `@pwfabric/pack` depend on no engine package.
+`@pwfabric/authoring`, last published as 4.3.0 under Apache-2.0, is removed in
+5.0. An app that
 `pwf build` writes contains the runner, so the Business Source License decides
 whether you may run that app in production.
 
@@ -38,8 +44,9 @@ whether you may run that app in production.
 - `@pwfabric/core`
 - `@pwfabric/runtime`
 - `@pwfabric/runner` (it carries `@pwfabric/runner/embed`)
-- `@pwfabric/embed` (a deprecated shim of the runner's embed)
 - `@pwfabric/compiler`
+
+`@pwfabric/embed`, a shim of the runner's embed up to 4.x, is removed in 5.0.
 
 The engine is source-available, not open source. Anyone — a business
 included — may read it, change it, redistribute it, build apps with it, and
@@ -126,25 +133,30 @@ terms apply from 3.15.0 on.
 
 Pages, plans, messages, content, images and data you write are yours, under
 whatever terms you choose, and so are the blocks and packs you write
-yourself. Placing a block in your app, or writing a block against
-`@pwfabric/authoring`, does not make your work part of the engine. A built
-app also contains the runner and the renderer (and the compiled blocks of the
-packs it uses); those parts stay the work of their licensor, and their
-production use is what the licence governs.
+yourself. Placing a block in your app, or writing a block against the
+engine's block contract, does not make your work part of the engine. The
+files `pwf create` and `pwf add block` write into your folder are a starting
+point and are yours too. A built app also contains the runner and the
+renderer (and the compiled blocks of the packs it uses); those parts stay the
+work of their licensor, and their production use is what the licence governs.
 
 ## Packs
 
-The first-party packs, [foundation and widgets](/packs) among them, are
-separate works of PhiMajor Solutions under their own proprietary licence, in
-each pack's `LICENSE` file. They are not open source, not source-available
-and not under the Business Source License, and they may not be
-redistributed. They are available only to PhiWebs subscribers and commercial
-licensees: from their PhiWebs workspace after `pwf login`, or as a `.pwpack`
-delivered to them. The community grant covers the engine, not these packs: an
-individual who uses the engine under the grant writes their own packs or uses
-packs of others. Releases up to foundation 3.7.2 and widgets 3.0.4 were
-published under Apache-2.0, and copies of those stay under that licence. A
-pack you write yourself is yours, under the licence you choose.
+A pack is a separate work with a licence of its own, in its `LICENSE` file;
+the licences of the engine do not cover it.
+
+- **Foundation** (`@pwpack/foundation`) 4.1.0 is under the Apache License
+  2.0 and ships inside `@pwfabric/cli` 5.0. Its `NOTICE` credits the icon
+  artwork (Lucide, ISC; Feather, MIT). An earlier version keeps the licence
+  it was released under.
+- **PhiWebs packs** (`@pwpack/phiwebs/…`, such as widgets, themes and
+  patterns) are proprietary products sold in the PhiWebs Market. They are not
+  open source, not part of PWFabric and not covered by the community grant;
+  their terms are PhiWebs'. See [phiwebs.com](https://phiwebs.com).
+- **A pack you write** is yours, under whatever terms you choose.
+
+`pwf build` copies the `LICENSE` and `NOTICE` of each pack an app uses into
+the built app's `LICENSES/` folder, whatever that licence is.
 
 ## Trademarks
 

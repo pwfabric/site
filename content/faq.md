@@ -1,7 +1,7 @@
 ---
 title: Developer FAQ
 description: Frequently asked technical questions about PWFabric.
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Developer FAQ
@@ -18,22 +18,27 @@ and read and write the files those apps are made of.
 
 ### Do I need coding experience to use PWFabric?
 
-PWFabric is designed for developers. The authoring package requires
-TypeScript/JavaScript knowledge. Visual editors can be built on top of it —
+PWFabric is designed for developers. An app is JSON; writing a block of your
+own takes TypeScript/JavaScript. Visual editors can be built on top of it —
 a surface is plain JSON — but none is part of the engine.
 
 ### How do I get started?
 
 Install the command line with `npm install -g @pwfabric/cli` (it comes from
-the npm public registry and needs no token) and follow
+the npm public registry and needs no token; this site describes 5.0, a
+prerelease, `5.0.0-next.0`, while the latest stable release on npm is 4.4.0)
+and follow
 the [Quickstart](/quickstart): it runs a built app, writes a first block or
 creates an app from scratch. The packages are ES modules only.
 
 ### Can I use PWFabric with my existing stack?
 
-PWFabric's packages are written for React 19 (the renderer also accepts
-React 18). Anything that can render React can render PWFabric surfaces; framework adapters for Vue, Svelte, or
-vanilla JS are not part of the supported surface today.
+PWFabric's renderer is written for React 19 (it also accepts React 18), and
+anything that can render React can render PWFabric surfaces. From 5.0 a
+block need not be a React component: it may export `mount` (and `html` for
+its first frame) and draw itself with any library, or none; `lit-html` is
+served as a shared module to the blocks that import it. Framework adapters
+for Vue or Svelte hosts are not part of the supported surface today.
 
 ## Technical questions
 
@@ -60,16 +65,17 @@ that implements the protocols will do.
 
 ### Can I create custom blocks?
 
-Yes. Custom blocks are written with `defineBlock()` from
-`@pwfabric/authoring` (frozen, last published 4.3.0; removed in 5.0): a stable type, the props it takes (declared once, as
-data, in its manifest), a TypeScript props interface and a React component. See
-[`defineBlock()`](/authoring/define-block).
+Yes. A block is a folder: a `manifest.json` that declares its props (as data,
+with JSON schemas and defaults), the events it emits and its knowledge, and a
+`component.tsx` beside it. `pwf add block <category>/<type>` writes both. See
+[Writing a block](/authoring/define-block). (`defineBlock()` from
+`@pwfabric/authoring` is gone in 5.0.)
 
 ### Is PWFabric open source?
 
-Partly. The interface packages (`@pwfabric/contracts`,
-`@pwfabric/authoring`) and the tooling (`@pwfabric/pack`, `@pwfabric/cli`)
-are open source under Apache-2.0. The engine packages (`@pwfabric/core`,
+Partly. The interface (`@pwfabric/contracts`), the tooling
+(`@pwfabric/pack`, `@pwfabric/cli`) and the foundation pack
+(`@pwpack/foundation`) are open source under Apache-2.0. The engine packages (`@pwfabric/core`,
 `@pwfabric/runtime`, `@pwfabric/runner` (with `@pwfabric/runner/embed`),
 `@pwfabric/compiler`) are source-available under the Business Source License
 1.1, which is not an open-source licence. Anyone may read, change, build with
@@ -83,11 +89,9 @@ needs a commercial licence from PhiMajor Solutions
 Apache-2.0 on its Change Date, 2030-12-09 for 3.15.0. See
 [Licensing](/licence) and [Self-hosting](/self-host).
 
-The first-party packs an app is built from — [foundation and widgets](/packs)
-— are proprietary, not open source: each is under the licence in its
-`LICENSE` file, and they are available only to PhiWebs subscribers and
-commercial licensees. Releases up to foundation 3.7.2 and widgets 3.0.4 were published
-under Apache-2.0, and copies of those stay under that licence.
+The foundation pack, 4.1.0, ships inside `@pwfabric/cli` 5.0. Packs sold by
+[PhiWebs](https://phiwebs.com) in its Market are proprietary products, not
+part of PWFabric; see [Packs](/packs#phiwebs-packs).
 
 ## Integration & deployment
 
@@ -97,8 +101,7 @@ Yes. `pwf build` writes a folder that runs on any static host, with no Node
 process; an app that has data or sign-in also needs a server that speaks the
 documented protocols. See [Self-hosting](/self-host). A built app carries the
 engine, so running it in production is production use of the engine under
-its licence, and the first-party packs need a PhiWebs subscription or a
-commercial licence. See [Licensing](/licence).
+its licence. See [Licensing](/licence).
 
 ### Can I use my own AI tool?
 

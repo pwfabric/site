@@ -1,7 +1,7 @@
 ---
 title: Quick start
-description: Three short tracks — run an exported app with pwf run, write a first block with defineBlock(), or build a PWFabric app from scratch with the pwf command line.
-updated: 2026-12-14
+description: Three short tracks — run an exported app with pwf run, write a first block (a manifest and a component), or build a PWFabric app from scratch with the pwf command line on the open foundation.
+updated: 2026-12-18
 ---
 
 # Quick start
@@ -23,10 +23,13 @@ npm install -g @pwfabric/cli   # puts `pwf` on your PATH
 pwf --version
 ```
 
-The packages are at `4.4.0`. A stable release is published on npm only. A
-prerelease (`4.5.0-next.1`, a version with `-next.`) is published on GitHub
-Packages only, needs a token and is never `latest`: install one only when told
-to. (Versions 3.15.0 and 4.0.0 were published on GitHub Packages only; if you
+This site describes **PWFabric 5.0**, a prerelease: `pwf --version` prints
+`5.0.0-next.0`. The latest stable release on npm is `4.4.0`; until 5.0 is
+published there, `npm install -g @pwfabric/cli` installs 4.4.0, and
+[Upgrading to 5](/upgrading-to-5) lists what differs. A stable release is
+published on npm only. A prerelease (a version with `-next.`) is published on
+GitHub Packages only, needs a token and is never `latest`: install one only
+when told to. (Versions 3.15.0 and 4.0.0 were published on GitHub Packages only; if you
 installed one of them from there, remove the two `@pwfabric:registry` lines
 from your `~/.npmrc`.) They are ES modules only: a project that imports them sets
 `"type": "module"` in its `package.json`. Every command lists its options with
@@ -52,10 +55,11 @@ index.html      ← the shell: import map, preloads, mount point
 _headers        ← the app's Content Security Policy, for hosts that read it
 publish.json    ← what was built: atoms, hashes, the policy
 assets/         ← runner, boot (calls runApp()), embed (the renderer), theme.css — content-hashed names
+LICENSES/       ← the licence texts and notices of the engine and the packs in the app
 robots.txt      ← lets search engines read the app
 shims/          ← import-map targets the block bundles resolve against
 pwpack/         ← project.json, surfaces/*.receipt.json, navigation, appearance…
-blocks/         ← manifest.json + one hash-pinned bundle per block type
+blocks/         ← manifest.json + one hash-pinned bundle per block type, each with its integrity
 engines/        ← connector engines, if the app has connections
 ```
 
@@ -92,13 +96,17 @@ the same way. The shell the export writes is, in essence:
 ```
 
 and the boot module calls
-`runApp({ source: './pwpack', blocks: './blocks/', engines: './engines', renderer: './assets/embed.4f99b147.js', router: 'hash' })`.
+`runApp({ manifestLocks: { blocks: '…', engines: '…' }, source: './pwpack', blocks: './blocks/', engines: './engines', renderer: './assets/embed.4f99b147.js', router: 'hash' })`:
+the runner checks the blocks and engines manifests against those hashes before
+it mounts, and loads only a block module whose integrity the renderer
+verifies.
 The renderer loads `async`, so nothing large holds the first paint; an app
 that requires sign-in does not name it at all, and the runner adds it only
 when it draws a page, so a visitor stopped at the gate never downloads it. The runtime files carry a hash of their content in their
 names, and `_headers` lets a host keep them for a year.
-The import map is the only inline script, so the app's Content Security
-Policy can allow it by hash; start-up code of your own goes in a file too.
+The shell's few inline scripts (the import map among them) are allowed by
+hash in the app's Content Security Policy; start-up code of your own goes in
+a file.
 
 `runApp()` takes `source`, `blocks`, `engines`, `router` (`'hash'` ·
 `'path'` · `'auto'`) and `mount`; every one has a default that
@@ -129,183 +137,143 @@ Source: `packages/cli/src/commands/run.ts` (`pwf run`),
 
 ## Track B — write a first block
 
-You need Node 22 and a project that renders React 19 — or an empty package
-to try this in. The packages are ES modules: the project's `package.json`
-needs `"type": "module"`.
+A block is a folder in an app or a pack: a `manifest.json` that declares its
+props as data, and a `component.tsx` that draws them. No library is needed to
+write one: the manifest is the block's only definition of its props, and the
+compiler turns the component into the module the renderer loads. You need
+`pwf` (see the top of this page) and an app folder; `pwf create my-app`
+gives you one (see [track C](#track-c--build-a-pwfabric-app-from-scratch)).
 
-**1. Install the authoring package.**
+**1. Add the block.** In the app folder:
 
 ```bash
-pnpm add @pwfabric/authoring @pwfabric/runtime @pwfabric/contracts react react-dom
-pnpm add -D typescript @types/react tsx
+pwf add block text/customer-quote
+# Added block text.customer-quote
+#   wrote atoms/blocks/text/customer-quote/manifest.json
+#   wrote atoms/blocks/text/customer-quote/component.tsx
 ```
 
-The `@pwfabric/*` packages come from the npm public registry; there is
-nothing to set up. `@pwfabric/authoring` is frozen, last published as `4.3.0`:
-it keeps working and the renderer still resolves it, and it is removed
-in 5.0.
+The block's id is `<category>.<type>`, `text.customer-quote`; a page places
+it by its type, `customer-quote`.
 
-A block needs no validation library: its props are declared as data.
-`typescript` and `@types/react` type-check the block; `tsx` runs the
-TypeScript examples below (`npx tsx check.ts`).
-
-**2. Write the block.** A block is one folder,
-`atoms/blocks/text/customer-quote/`, the place a pwpack source tree expects
-it. Its `manifest.json` declares the props, once:
+**2. Declare its props.** `atoms/blocks/text/customer-quote/manifest.json`
+says what the block takes, once, with a JSON schema for each prop, and what
+a composer (a person or a model) reads to choose it:
 
 ```json
 {
   "id": "text.customer-quote",
   "kind": "block",
   "version": "0.1.0",
-  "name": "Customer quote",
-  "state": "stable",
+  "category": "text",
+  "name": "customer-quote",
+  "state": "experimental",
+  "knowledge": {
+    "purpose": "Shows one customer's words with their name and role.",
+    "useCases": ["A testimonial on a landing page"],
+    "composesWith": ["section", "grid"],
+    "antiPatterns": ["A long review: use prose"]
+  },
   "definition": {
     "props": [
       { "name": "quote", "type": "string", "required": true, "jsonSchema": { "type": "string", "minLength": 10, "maxLength": 500 }, "copy": true },
       { "name": "author", "type": "string", "required": true, "jsonSchema": { "type": "string" }, "copy": true },
       { "name": "role", "type": "string", "jsonSchema": { "type": "string" }, "copy": true }
     ],
-    "defaultProps": { "quote": "A great product to work with.", "author": "Jane Doe", "role": "Product Manager" },
+    "defaultProps": {},
     "canHaveChildren": false
   }
 }
 ```
 
-and `component.tsx` beside it renders them:
+`copy: true` marks a prop the visitor reads: the app writes those words, the
+block holds none of its own. A block that emits events lists them in
+`definition.events` (`{ "name": "block:click", "description": "…" }`).
+
+**3. Draw them.** `component.tsx` beside it; a default export is fine (the
+compiler emits the named `Component` the runtime loads):
 
 ```tsx
-import { defineBlock } from '@pwfabric/authoring'
+import type { ReactElement } from 'react'
+import type { Block } from '@pwfabric/contracts'
 
-interface CustomerQuoteProps extends Record<string, unknown> {
+export interface CustomerQuoteProps {
   readonly quote: string
   readonly author: string
   readonly role?: string
 }
 
-export const CustomerQuote = defineBlock<CustomerQuoteProps>({
-  type: 'customer-quote',
-  name: 'Customer quote',
-  category: 'text',
-  props: [
-    { name: 'quote', required: true, jsonSchema: { type: 'string', minLength: 10, maxLength: 500 }, copy: true },
-    { name: 'author', required: true, jsonSchema: { type: 'string' }, copy: true },
-    { name: 'role', jsonSchema: { type: 'string' }, copy: true },
-  ],
-  defaultProps: {
-    quote: 'A great product to work with.',
-    author: 'Jane Doe',
-    role: 'Product Manager',
-  },
-  component: ({ props }) => (
-    <blockquote>
-      <p>"{props.quote}"</p>
+export default function CustomerQuote({ block, props }: { block: Block; props: CustomerQuoteProps }): ReactElement {
+  return (
+    <blockquote id={block.id} data-block-id={block.id} data-block-type="customer-quote">
+      <p>{props.quote}</p>
       <footer>{props.author}{props.role ? `, ${props.role}` : ''}</footer>
     </blockquote>
-  ),
-})
-```
-
-`type` is the block's identity: 2–50 characters, kebab-case, and not one of
-the first-party names. `defineBlock()` throws on a bad `type` and warns on
-anything else it can work around. `props` is the manifest's list again, for
-rendering the block in your own React tree (step 4); in an app, the manifest
-is what the renderer reads. `CustomerQuoteProps` is the TypeScript view of
-the same props, written by you. `defaultProps` is what a newly placed block
-starts with.
-
-**3. Validate it.** `validateBlockDefinition()` is the check a publish gate
-runs on a definition; `validateBlock()` checks an instance against the declared props.
-
-```ts
-import {
-  validateBlockDefinition,
-  validateBlock,
-  formatValidationErrors,
-} from '@pwfabric/authoring'
-import { DEFAULT_BLOCK_LAYOUT } from '@pwfabric/contracts'
-import { CustomerQuote } from './atoms/blocks/text/customer-quote/component'
-
-const issues = validateBlockDefinition(CustomerQuote)
-if (issues.some((i) => i.severity === 'error')) {
-  throw new Error(issues.map((i) => `${i.code}: ${i.message}`).join('\n'))
-}
-
-const result = validateBlock(
-  { id: 'q1', type: 'customer-quote', props: { quote: 'Too short', author: 'A. Reader' }, layout: DEFAULT_BLOCK_LAYOUT },
-  CustomerQuote,
-)
-console.log(result.valid ? 'ok' : formatValidationErrors(result.errors))
-// [VALIDATION_ERROR] at quote: is shorter than 10 characters
-```
-
-**4. See it render.** A registry turns definitions into the component map
-the renderer takes:
-
-```tsx
-import { createCustomBlockRegistry } from '@pwfabric/authoring'
-import { BlockSurfaceRenderer } from '@pwfabric/runtime'
-import { DEFAULT_BLOCK_LAYOUT } from '@pwfabric/contracts'
-import { CustomerQuote } from './atoms/blocks/text/customer-quote/component'
-
-const registry = createCustomBlockRegistry()
-registry.register(CustomerQuote)
-
-export function Page() {
-  const surface = {
-    blocks: [{ id: 'q1', type: 'customer-quote', props: { quote: 'Shipped in an afternoon.', author: 'A. Reader' }, layout: DEFAULT_BLOCK_LAYOUT }],
-  }
-  return <BlockSurfaceRenderer surface={surface} components={registry.getComponents()} />
+  )
 }
 ```
 
-**5. Ship it.** A block reaches other people's pages as a hash-pinned ES
-module listed in an app's block manifest, built from the folder you wrote in
-step 2. The shapes are in
+The renderer fills in the declared defaults and checks each prop's shape
+before the block draws. A block may instead export `mount` (and `html` for
+its first frame) and draw itself without React; see
+[Writing a block](/authoring/define-block).
+
+**4. Place it and check it.** In `app/surfaces/home.receipt.json`:
+
+```json
+{ "id": "q1", "type": "customer-quote", "props": { "quote": "Shipped in an afternoon.", "author": "A. Reader", "role": "Product manager" } }
+```
+
+```bash
+pwf validate
+```
+
+`pwf validate` judges every placed block against its manifest: a value that
+breaks the declared shape is reported with the page, the block and the prop
+(`quote` of `"Too short"` gives `BLOCK_PROP_SHAPE … sets quote, which is
+shorter than 10 characters`). `pwf dev` shows the block on the page.
+
+**5. Ship it.** `pwf build` compiles the block into a hash-pinned module
+listed in the app's `blocks/manifest.json`; a pack of blocks is shared as a
+`.pwpack` (`pwf create --pack`, then `pwf pack`). The shapes are in
 [How a block reaches a page](/authoring#how-a-block-reaches-a-page).
 
-Source: `packages/authoring/src/define-block.ts`
-(`defineBlock`, `validateBlockDefinition`),
-`packages/authoring/src/validation.ts` (`validateBlock`, `formatValidationErrors`),
-`packages/authoring/src/registry.ts` (`getComponents`).
+Source: `packages/cli/src/commands/add.ts` (`pwf add block`),
+`packages/contracts/src/fabric/block-module.ts` (the block module),
+`packages/pack/src/block-props.ts` (the prop checks).
 
 
 ## Track C — build a PWFabric app from scratch
 
-You need Node 22, `pwf` (see the top of this page) and a foundation pack.
-Once the foundation is in the folder, everything below runs on your machine.
+You need Node 22 and `pwf` (see the top of this page). Everything below runs
+on your machine, with no account and no network.
 
-**1. Get a foundation pack.** Every app stands on a foundation pack, the pack
-that supplies the blocks and themes its pages are made of. The first-party
-foundation and widgets are proprietary [packs](/packs), available only to
-PhiWebs subscribers and commercial licensees: from their PhiWebs workspace
-after [`pwf login`](/cli#pwf-login), or as a `.pwpack` file delivered to
-them. Widgets holds the occasional blocks; add it with
-[`pwf add`](/cli#pwf-add) when a page places one. A foundation pack of your
-own works the same way.
+**1. The foundation.** Every app stands on a foundation pack, the pack that
+supplies the blocks, the theme and the icons its pages are made of. The open
+[foundation](/foundation), `@pwpack/foundation` 4.1.0 (Apache-2.0), ships
+inside `pwf`: there is nothing to download. A foundation pack of your own
+works the same way (`--foundation <path>`).
 
-**2. Create the app.** Signed in to PhiWebs:
+**2. Create the app.**
 
 ```bash
-pwf login
-pwf create my-app --foundation @pwpack/foundation
+pwf create my-app
+# Created @pwpack/local/my-app in …/my-app
+#   foundation @pwpack/foundation@4.1.0 (sha256:31e3988b…)
+#   taken from the foundation shipped with pwf
+#   cached in  .pwf/packs/@pwpack/foundation@4.1.0
+#   home page  heading, text, button; theme theme-base
 ```
 
-`pwf` downloads the foundation from your workspace and checks it against its
-sha256. With a foundation `.pwpack` (or folder) instead, name it:
-`pwf create my-app --foundation <path>`; or put a delivered `.pwpack` in the
-packs folder (`%APPDATA%\pwfabric\packs` on Windows,
-`~/.config/pwfabric/packs` elsewhere) and leave `--foundation` out, as you can
-after setting `PWF_FOUNDATION` to the path (see
-[`pwf create`](/cli#pwf-create)). `pwf create` writes a canonical pwpack
-folder:
+`pwf create` writes a canonical pwpack folder (`"formatVersion": "1.3"`,
+`"runtime": "5"`):
 
 ```text
 my-app/
 ├── pwpack.json                      the app's id, version and pages; pins the foundation by content hash
 ├── app/
 │   ├── plan.json                    what the app is for, page by page
-│   ├── definitions/appearance.json  one of the foundation's themes
+│   ├── definitions/appearance.json  the foundation's theme, theme-base
 │   ├── definitions/navigation.json
 │   └── surfaces/home.receipt.json   the first page, from the foundation's blocks
 ├── atoms/README.md                  your own blocks go here
@@ -338,6 +306,21 @@ add one where the menu goes, for example as the page's first block:
 ```json
 { "navbar": { "links": [ { "label": "Home", "href": "/" }, { "label": "About", "href": "/about" } ] } }
 ```
+
+The navbar reads three words of the app's (its menu button and landmark
+labels); `pwf validate` lists them as `MESSAGES_MISSING` until
+`app/plan.json` sets them in `messages`:
+
+```json
+{ "messages": { "ui.menu.open": "Open menu", "ui.menu.close": "Close menu", "ui.nav.main": "Main" } }
+```
+
+It then warns `SKIP_LINK_MISSING` and `MAIN_LANDMARK_MISSING`: give the box
+that holds the page's content `"landmark": "main"` and an id, name that id
+in the navbar's `skipTo`, and set `ui.skipToContent`, the skip link's words.
+
+A call to action in the bar is a child of the navbar, such as a `button`; see
+[Upgrading to 5](/upgrading-to-5#6-the-navbar).
 
 Each `href` is written root-relative to the app (`/` is the entry page,
 `/<key>` another page) and rewritten for the router in use (`#/about` under
@@ -380,8 +363,8 @@ or import elsewhere.
 
 ```bash
 pwf build
-# built 1 page, 3 block types, 0 engines — 37/38 atoms compiled …
-# wrote 27 files to .pwf/out
+# built 1 page, 3 block types, 0 engines — 57/58 atoms compiled …
+# wrote 34 files to .pwf/out
 ```
 
 `.pwf/out/` is the runnable app, a **pwapp**: `index.html`, the runner, one
@@ -415,7 +398,8 @@ Source: `packages/cli/src/commands/` (`create.ts`, `dev.ts`,
 
 - [CLI](/cli) — every `pwf` command and option
 - [Specification](/specification) — the formats a pwpack and a pwapp are made of
-- [Authoring](/authoring) — the full export surface, and factories and capabilities
-- [`defineBlock()`](/authoring/define-block) — every option, and what the runtime does with each
+- [Authoring](/authoring) — blocks, capabilities, and how a block reaches a page
+- [Writing a block](/authoring/define-block) — the manifest, the component, and what the runtime does with each
+- [Upgrading to 5](/upgrading-to-5) — what changed from 4.x
 - [Self-hosting](/self-host) — everything a downloaded app needs from a host
 - [Licensing](/licence) — what you may do with the code

@@ -1,7 +1,7 @@
 ---
 title: Architecture
 description: How PWFabric turns an app written as JSON documents into a running page — the files of an app, the packages that read, build and run it, and the pwpack and pwapp forms it travels in.
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Architecture
@@ -27,8 +27,9 @@ An app is a folder. Every file in it has a format in the
 
 The blocks a page places come from **packs**. A pack is a folder of atoms —
 blocks, patterns, themes, capabilities, connectors — and every app stands on a
-[foundation](/foundation) pack. A block's `manifest.json` declares its props
-once, as data, with their defaults and JSON schemas, and carries its
+[foundation](/foundation) pack; the open one ships with `pwf`. A block's
+`manifest.json` declares its props once, as data, with their defaults and
+JSON schemas, names the events it emits (`block:click`), and carries its
 `knowledge`: its purpose, its use cases, what it composes with and when not to
 use it.
 
@@ -50,7 +51,7 @@ line of its own. See [Licensing](/licence) for what each licence permits.
 ## From source to a running page
 
 ```bash
-pwf create my-app --foundation <pack>   # the app folder
+pwf create my-app                       # the app folder, on the foundation
 pwf validate                            # every finding
 pwf build                               # the pwapp, in .pwf/out/
 pwf pack                                # the .pwpack archive
@@ -59,17 +60,21 @@ pwf pack                                # the .pwpack archive
 1. **Create.** [`pwf create`](/cli#pwf-create) writes the folder and pins the
    foundation pack in `pwpack.json`; [`pwf add`](/cli#pwf-add) pins more packs.
    Each pack is copied into `.pwf/packs/`, so the app builds offline against
-   exactly the packs it was written for.
+   exactly the packs it was written for; a pack whose copy no longer matches
+   its pin is refused.
 2. **Validate.** [`pwf validate`](/cli#pwf-validate) checks every document
    against its contract and reports each finding with a code and the path of
    the file and value it is about.
 3. **Build.** [`pwf build`](/cli#pwf-build) compiles each block the app places
    into one hash-pinned bundle and writes the **pwapp**: an `index.html` shell,
-   the app's declaration files in `pwpack/`, the block bundles in `blocks/`,
-   and the runner and renderer in `assets/`. With `--router path`, every
+   the app's declaration files in `pwpack/`, the block bundles in `blocks/`
+   (each with its integrity and the build's execution decision), and the
+   runner and renderer in `assets/`. A build operator can limit which packs
+   run natively with `PWF_TRUSTED_PACKS`. With `--router path`, every
    page's document also holds that page's first frame as plain HTML.
-4. **Run.** In the browser, the runner reads the declaration files, mounts the
-   renderer and adds routing, navigation and visitor sign-in. The renderer
+4. **Run.** In the browser, the runner checks the block and engine manifests
+   against the build's locks, loads only modules whose integrity it verifies,
+   reads the declaration files, mounts the renderer and adds routing, navigation and visitor sign-in. The renderer
    fills in each block's prop defaults and checks their shapes before the
    block renders.
 

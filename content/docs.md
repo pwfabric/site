@@ -1,13 +1,14 @@
 ---
 title: Documentation
 description: Every documentation page in one list — getting started, the command line, packs, authoring blocks, self-hosting a built app, the reference, and the upgrade guides.
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Documentation
 
 Every documentation page of this site, by what you are doing. The pages
-document the released `@pwfabric/*` packages on the npm public registry.
+document PWFabric 5.0, a prerelease (`5.0.0-next.0`); the latest stable
+release of the `@pwfabric/*` packages on the npm public registry is 4.4.0.
 
 ## Getting started
 
@@ -15,7 +16,7 @@ document the released `@pwfabric/*` packages on the npm public registry.
 |---|---|
 | [Quickstart](/quickstart) | Run an exported app, write a first block, or build an app from scratch with `pwf` |
 | [Architecture](/architecture) | The files of an app, the packages, and how an app goes from source to a running page |
-| [Foundation](/foundation) | The foundation pack every app stands on, and where it comes from |
+| [Foundation](/foundation) | The open foundation pack every app stands on, which ships with `pwf` |
 
 ## Command line
 
@@ -27,20 +28,20 @@ document the released `@pwfabric/*` packages on the npm public registry.
 
 | Page | What it covers |
 |---|---|
-| [Packs](/packs) | The first-party packs, foundation and widgets: what each carries, where to get it, how an app uses it, and writing a pack of your own |
+| [Packs](/packs) | The foundation pack: what it carries and how an app pins it; the PhiWebs packs; writing a pack of your own |
 
 ## Authoring blocks
 
 | Page | What it covers |
 |---|---|
-| [Overview](/authoring) | Writing your own blocks, factories and capabilities, and how a block reaches a page |
-| [`defineBlock()`](/authoring/define-block) | A custom block: its type, its props declared in the manifest, and its component |
-| [`defineFactory()`](/authoring/define-factory) | Generating a block tree from typed configuration |
-| [`defineCapability()`](/authoring/define-capability) | A capability: its id, its typed input and output contract, and its executor |
+| [Overview](/authoring) | Writing your own blocks, patterns and capabilities, and how a block reaches a page |
+| [Writing a block](/authoring/define-block) | A block: its manifest (props, events, knowledge) and its component, React or `mount` |
+| [Patterns](/authoring/define-factory) | A ready block tree with slots, applied to a new page with `pwf page add --pattern` |
+| [Capabilities](/authoring/define-capability) | A callable capability: its namespace, the helpers an expression calls and the actions a page runs |
 
-`@pwfabric/authoring` is frozen (last published 4.3.0) and removed in 5.0; a
-block now declares its props in its `manifest.json`. See
-[Upgrading to 4](/upgrading-to-4).
+`@pwfabric/authoring` (`defineBlock`, `defineFactory`) is removed in 5.0; a
+block declares its props in its `manifest.json`. See
+[Upgrading to 5](/upgrading-to-5).
 
 ## Self-hosting
 
@@ -56,7 +57,7 @@ block now declares its props in its `manifest.json`. See
 | Page | What it covers |
 |---|---|
 | [Specification](/specification) | The file formats and wire protocols, independently of any implementation |
-| [Licensing](/licence) | What the Apache-2.0, Business Source License 1.1 and pack licences each permit |
+| [Licensing](/licence) | What the Apache-2.0 and Business Source License 1.1 licences each permit, and where packs stand |
 | [Changelog](/changelog) | The released versions, and where their notes are |
 | [FAQ](/faq) | Frequently asked technical questions |
 
@@ -64,6 +65,7 @@ block now declares its props in its `manifest.json`. See
 
 | Page | From → to |
 |---|---|
+| [Upgrading to 5](/upgrading-to-5) | 4.x → 5.0: identity, pins and trust, events, `repeat`, the open foundation 4.1 and its navbar |
 | [Upgrading to 4](/upgrading-to-4) | 3.x → 4.0, 4.1 and on to 4.4 |
 | [Upgrading to 3.5](/upgrading-to-3-5) | earlier 3.x → 3.5 |
 | [Upgrading to 3.0](/upgrading-to-3) | 2.x → 3.0 |

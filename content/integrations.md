@@ -1,7 +1,7 @@
 ---
 title: Integrations
 description: Where a PWFabric app runs and what it connects to — any static host, a page you already have, your own API, records server and identity provider, React, and AI coding tools.
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Integrations
