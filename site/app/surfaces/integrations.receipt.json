@@ -51,13 +51,12 @@
             },
             {
               "id": "copy-page",
-              "type": "copy-button",
+              "type": "copy-page",
               "props": {
                 "value": "# Integrations\n\nWhat a PWFabric app can be served from and connect to with the released\npackages. Each row links to the page that documents it.\n\n| Integration | How | Read more |\n|---|---|---|\n| Any static host | `pwf build` writes a folder that runs on anything that serves files, with no Node process | [Self-hosting](/self-host) |\n| Your own machine | `pwf run` serves a built app folder or a `.pwapp` | [`pwf run`](/cli#pwf-run) |\n| A page you already have | `mountApp` mounts an app into an element of your page; the renderer alone is `@pwfabric/runner/embed` | [Mounting apps into a page](/self-host#mounting-apps-into-a-page) |\n| A host that shows several apps | `pwf build --out-app` writes an app folder with `app.json`; the runner's app library lists, checks and opens such apps | [Mounting apps into a page](/self-host#mounting-apps-into-a-page) |\n| An outside API | `pwf add connection` declares the API's origin and the kind of credential it takes; the credential itself is never written into the app | [`pwf add connection`](/cli#pwf-add-connection) |\n| Your own records server | The app reads and writes records through the data protocol | [Data and receipts](/self-host/data) |\n| Your identity provider | An external OAuth 2.1 / OIDC issuer (the runner runs the PKCE flow), or a session server you run | [Visitor sign-in](/self-host/session) |\n| AI coding tools | `pwf mcp`, a local MCP server | [AI development](/ai) |\n\n## Static hosts\n\nA static app needs only a host that serves files. Built with\n`--router path`, every page has a document of its own and an unknown address\nis answered with `404.html`, so the app runs as it is on any static host; see\n[Routing on a static host](/self-host#routing-on-a-static-host). A built app\ncarries a copy of the runner, and putting it into production is production\nuse of the engine: see [Licensing](/licence).\n\n## Servers\n\nA static app makes no request beyond its own files. An app that has data or\ngated pages talks to a server through two documented protocols, and the\nserver's address comes from the app's own files, so any implementation will\ndo:\n\n- the [data protocol](/self-host/data), for records;\n- the [session protocol](/self-host/session), for visitor sign-in.\n\nThe normative versions are the `data-protocol` and `session-protocol`\ndocuments of the [specification](/specification), with `hosting-security`\nfor what the host itself must do.\n\n## Front-end stack\n\nThe packages are written for React 19, and the renderer also accepts\nReact 18. Anything that can render React can render a PWFabric page.\nAdapters for other frameworks are not part of the engine. The packages are ES\nmodules only.\n",
                 "label": "Copy page",
                 "copiedLabel": "Copied",
-                "failedLabel": "Copy failed",
-                "size": "md"
+                "failedLabel": "Copy failed"
               },
               "style": {
                 "borderRadius": "var(--pw-border-radius-sm)",
@@ -231,13 +230,6 @@
                   },
                   "style": {
                     "lineHeight": "16px"
-                  }
-                },
-                {
-                  "id": "to-top",
-                  "type": "back-to-top",
-                  "props": {
-                    "label": "Scroll to top"
                   }
                 }
               ]

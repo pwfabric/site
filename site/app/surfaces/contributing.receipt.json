@@ -51,13 +51,12 @@
             },
             {
               "id": "copy-page",
-              "type": "copy-button",
+              "type": "copy-page",
               "props": {
                 "value": "# Contributing\n\nPWFabric is developed in public on GitHub. Issues and pull requests are\nwelcome, within the rules below; the full text is\n`CONTRIBUTING.md` in each repository.\n\n| Repository | What goes there |\n|---|---|\n| [`pwfabric/pwfabric`](https://github.com/pwfabric/pwfabric) | The engine packages: bugs, questions about a change, pull requests |\n| [`pwfabric/spec`](https://github.com/pwfabric/spec) | The file formats and protocols, their JSON Schemas and conformance fixtures |\n| [`pwfabric/site`](https://github.com/pwfabric/site) | This site: fixes to the text |\n\nQuestions and bugs go to the engine's\n[issues](https://github.com/pwfabric/pwfabric/issues). Every page of this site\nalso has \"Question? Give us feedback\" and \"Edit this page\" links.\n\n## Before you write code\n\nOpen an issue for anything larger than a fix, so someone can tell you whether\nit already exists under another name or is about to be removed. A fix with a\nfailing test attached needs no issue.\n\n## Which packages accept code\n\nMerged contributions are licensed under the licence of the package they land\nin, as its `LICENSE` file states.\n\n| Packages | Licence | Outside code |\n|---|---|---|\n| `contracts`, `authoring`, `pack`, `cli` | Apache-2.0 | Pull requests are welcome. By opening one you confirm you have the right to contribute the code and that it ships under the Apache License 2.0. |\n| `core`, `runtime`, `runner`, `embed`, `compiler` | BSL 1.1 | Not accepted until a contributor licence agreement is in place. Issues, bug reports with a reproduction, and discussion of a change are welcome; a maintainer writes the code. |\n\n## The rules\n\n- **`@pwfabric/contracts` is a promise.** Adding an optional field is a minor\n  change. Renaming, removing or narrowing anything already published is a\n  major change and ships with a migration path.\n- **The engine renders apps.** It does not learn about accounts, plans,\n  billing, tenants or marketplaces; a pull request that teaches it one of\n  those is declined. Endpoints are configuration, never constants.\n- **Tests.** A bug fix comes with the test that fails without it. A new\n  capability comes with tests for what it does when its inputs are wrong. The\n  renderer degrades rather than throws.\n- **Commits.** Conventional Commits\n  (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`), in the imperative\n  mood. The body says what changed and why the change is safe.\n- **One coherent change per pull request.** A migration is one change even\n  when it touches many files.\n\n## Running the engine repository\n\nNode 22 and pnpm 10.\n\n```bash\npnpm install\npnpm build\npnpm test\npnpm typecheck\npnpm lint\n```\n\nClone the specification into `spec/` to run the conformance checks\n(`pnpm spec:conformance`) and the CLI smoke (`pnpm smoke:cli`). In the\nspecification repository, `pnpm test` runs the schema and fixture tests.\n\n## This site\n\nEdit the page in `content/`, run `pnpm content` and `pnpm validate`, and open\na pull request into `main`. The site documents what is released on npm: a\npage that describes a change waits for the release that has it.\n\n## Security\n\nReport a vulnerability to\n[`security@phimajor.com`](mailto:security@phimajor.com), never in a public\nissue or a pull request. You get a reply confirming receipt within two working\ndays, and an assessment within ten working days. See `SECURITY.md` in the\nengine repository.\n\n## Conduct\n\nThe engine repository's `CODE_OF_CONDUCT.md` applies: argue about the work,\nnot the person, and say what you measured.\n",
                 "label": "Copy page",
                 "copiedLabel": "Copied",
-                "failedLabel": "Copy failed",
-                "size": "md"
+                "failedLabel": "Copy failed"
               },
               "style": {
                 "borderRadius": "var(--pw-border-radius-sm)",
@@ -251,13 +250,6 @@
                   },
                   "style": {
                     "lineHeight": "16px"
-                  }
-                },
-                {
-                  "id": "to-top",
-                  "type": "back-to-top",
-                  "props": {
-                    "label": "Scroll to top"
                   }
                 }
               ]

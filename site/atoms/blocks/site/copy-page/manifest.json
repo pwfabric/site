@@ -1,0 +1,25 @@
+{
+  "id": "site.copy-page",
+  "kind": "block",
+  "version": "0.1.0",
+  "category": "site",
+  "name": "copy-page",
+  "state": "experimental",
+  "description": "A small button that copies the page's Markdown to the clipboard, so a reader can hand the page to an AI assistant.",
+  "tags": ["copy", "clipboard", "docs", "markdown"],
+  "knowledge": {
+    "purpose": "Lets a reader copy the whole page as Markdown with one click.",
+    "useCases": ["The top right of a documentation page", "A page whose text a reader pastes into an AI assistant"],
+    "composesWith": ["layout.section", "text.prose"],
+    "antiPatterns": ["Copying a code sample: the code block has its own copy", "Text the reader did not see on the page"],
+    "implementation": "A <button type=button> with a copy icon and the label. On click it writes value to navigator.clipboard; the label becomes copiedLabel (or failedLabel when the clipboard refuses) for two seconds and the change is announced in an aria-live region. Every word is a prop."
+  },
+  "definition": {
+    "props": [
+      { "name": "value", "type": "string", "default": "", "jsonSchema": { "type": "string" }, "description": "The text copied: the page's Markdown." },
+      { "name": "label", "type": "string", "copy": true, "default": "", "jsonSchema": { "type": "string", "maxLength": 40 }, "description": "The button's label." },
+      { "name": "copiedLabel", "type": "string", "copy": true, "default": "", "jsonSchema": { "type": "string", "maxLength": 40 }, "description": "Shown for two seconds after a copy." },
+      { "name": "failedLabel", "type": "string", "copy": true, "default": "", "jsonSchema": { "type": "string", "maxLength": 40 }, "description": "Shown for two seconds when the clipboard refuses." }
+    ]
+  }
+}

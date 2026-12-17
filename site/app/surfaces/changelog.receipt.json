@@ -51,13 +51,12 @@
             },
             {
               "id": "copy-page",
-              "type": "copy-button",
+              "type": "copy-page",
               "props": {
                 "value": "# Changelog\n\nThe official record of PWFabric releases is the\n[releases page of `pwfabric/pwfabric`](https://github.com/pwfabric/pwfabric/releases)\non GitHub. What changed in each version is written in the changelog of each\npackage, `packages/<name>/CHANGELOG.md` in the\n[engine repository](https://github.com/pwfabric/pwfabric).\n\n## Tags\n\n| Tag | What it releases |\n|---|---|\n| `vX.Y.Z` | The core packages, released together under one version: `contracts`, `core`, `runtime`, `runner`, `compiler`, `pack` and the deprecated `embed` shim |\n| `cli@X.Y.Z` | `@pwfabric/cli`, which has a version line of its own |\n| `v…-next.N`, `cli@…-next.N` | A prerelease, published on GitHub Packages only; never `latest` |\n\nWhere a version can be installed from (the npm public registry or GitHub\nPackages) is on the [Quickstart](/quickstart). What to change when you move\nto a new major version is in the upgrade guides:\n[Upgrading to 4](/upgrading-to-4), [Upgrading to 3.5](/upgrading-to-3-5) and\n[Upgrading to 3.0](/upgrading-to-3).\n\n## Stable releases\n\nEvery stable release on the releases page, newest first, with the date\nGitHub shows for it (UTC). Prereleases are on the releases page only.\n\n| Release | Published |\n|---|---|\n| [`cli@4.4.0`](https://github.com/pwfabric/pwfabric/releases/tag/cli%404.4.0) | 2026-12-14 |\n| [`v4.4.0`](https://github.com/pwfabric/pwfabric/releases/tag/v4.4.0) | 2026-12-14 |\n| [`v4.3.0`](https://github.com/pwfabric/pwfabric/releases/tag/v4.3.0) | 2026-12-13 |\n| [`v4.2.0`](https://github.com/pwfabric/pwfabric/releases/tag/v4.2.0) | 2026-12-13 |\n| [`v4.1.1`](https://github.com/pwfabric/pwfabric/releases/tag/v4.1.1) | 2026-12-13 |\n| [`v4.1.0`](https://github.com/pwfabric/pwfabric/releases/tag/v4.1.0) | 2026-12-13 |\n| [`v4.0.0`](https://github.com/pwfabric/pwfabric/releases/tag/v4.0.0) | 2026-12-12 |\n| [`v3.15.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.15.0) | 2026-12-08 |\n| [`v3.14.3`](https://github.com/pwfabric/pwfabric/releases/tag/v3.14.3) | 2026-12-08 |\n| [`v3.14.2`](https://github.com/pwfabric/pwfabric/releases/tag/v3.14.2) | 2026-12-07 |\n| [`v3.14.1`](https://github.com/pwfabric/pwfabric/releases/tag/v3.14.1) | 2026-12-07 |\n| [`v3.14.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.14.0) | 2026-12-07 |\n| [`v3.13.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.13.0) | 2026-12-06 |\n| [`v3.12.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.12.0) | 2026-12-04 |\n| [`v3.11.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.11.0) | 2026-12-01 |\n| [`v3.10.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.10.0) | 2026-11-30 |\n| [`v3.9.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.9.0) | 2026-11-29 |\n| [`v3.8.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.8.0) | 2026-11-28 |\n| [`v3.7.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.7.0) | 2026-11-28 |\n| [`v3.6.1`](https://github.com/pwfabric/pwfabric/releases/tag/v3.6.1) | 2026-11-27 |\n| [`v3.6.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.6.0) | 2026-11-24 |\n| [`v3.5.1`](https://github.com/pwfabric/pwfabric/releases/tag/v3.5.1) | 2026-11-23 |\n| [`v3.5.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.5.0) | 2026-11-22 |\n| [`v3.4.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.4.0) | 2026-11-20 |\n| [`v3.3.1`](https://github.com/pwfabric/pwfabric/releases/tag/v3.3.1) | 2026-11-20 |\n| [`v3.3.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.3.0) | 2026-11-20 |\n| [`v3.2.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.2.0) | 2026-11-20 |\n| [`v3.1.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.1.0) | 2026-11-19 |\n| [`v3.0.1`](https://github.com/pwfabric/pwfabric/releases/tag/v3.0.1) | 2026-11-18 |\n| [`v3.0.0`](https://github.com/pwfabric/pwfabric/releases/tag/v3.0.0) | 2026-11-18 |\n| [`v2.2.0`](https://github.com/pwfabric/pwfabric/releases/tag/v2.2.0) | 2026-11-17 |\n| [`v2.1.0`](https://github.com/pwfabric/pwfabric/releases/tag/v2.1.0) | 2026-11-17 |\n| [`v2.0.0`](https://github.com/pwfabric/pwfabric/releases/tag/v2.0.0) | 2026-11-16 |\n| [`v1.2.0`](https://github.com/pwfabric/pwfabric/releases/tag/v1.2.0) | 2026-11-09 |\n| [`v1.1.0`](https://github.com/pwfabric/pwfabric/releases/tag/v1.1.0) | 2026-10-19 |\n| [`v1.0.0`](https://github.com/pwfabric/pwfabric/releases/tag/v1.0.0) | 2026-10-11 |\n",
                 "label": "Copy page",
                 "copiedLabel": "Copied",
-                "failedLabel": "Copy failed",
-                "size": "md"
+                "failedLabel": "Copy failed"
               },
               "style": {
                 "borderRadius": "var(--pw-border-radius-sm)",
@@ -226,13 +225,6 @@
                   },
                   "style": {
                     "lineHeight": "16px"
-                  }
-                },
-                {
-                  "id": "to-top",
-                  "type": "back-to-top",
-                  "props": {
-                    "label": "Scroll to top"
                   }
                 }
               ]
