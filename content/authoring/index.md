@@ -7,7 +7,7 @@ updated: 2026-12-18
 # Authoring
 
 What you author for PWFabric is files in a pack (or in an app), not calls to
-a library. In 5.0 (in preview) there are three kinds:
+a library. In 5.0 there are three kinds:
 
 | You write | Files | Page |
 |---|---|---|

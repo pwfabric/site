@@ -24,10 +24,9 @@ a surface is plain JSON — but none is part of the engine.
 
 ### How do I get started?
 
-Install the current stable command line, 4.4.0, with
-`npm install -g @pwfabric/cli` (it comes from the npm public registry and
-needs no token). This site describes 5.0, which is in preview; until it is
-released, [Upgrading to 5](/upgrading-to-5) says what it changes. Then follow
+Install the command line, 5.0.0, with `npm install -g @pwfabric/cli` (it
+comes from the npm public registry and needs no token). Coming from 4.x,
+[Upgrading to 5](/upgrading-to-5) says what 5.0 changes. Then follow
 the [Quickstart](/quickstart): it runs a built app, writes a first block or
 creates an app from scratch. The packages are ES modules only.
 
@@ -89,7 +88,7 @@ needs a commercial licence from PhiMajor Solutions
 Apache-2.0 on its Change Date, 2030-12-09 for 3.15.0. See
 [Licensing](/licence) and [Self-hosting](/self-host).
 
-The foundation pack, 4.1.0, ships inside `@pwfabric/cli` 5.0. Packs sold by
+The foundation pack, 4.1.3, ships inside `@pwfabric/cli` 5.0. Packs sold by
 [PhiWebs](https://phiwebs.com) in its Market are proprietary products, not
 part of PWFabric; see [Packs](/packs#phiwebs-packs).
 

@@ -18,17 +18,16 @@ Tracks A and C use `pwf`, the PWFabric command line. It needs Node 22.
 The `@pwfabric/*` packages are on the npm public registry: installing them
 needs no token and no `.npmrc` setting.
 
-The current stable release is 4.4.0:
+The current release is 5.0.0:
 
 ```bash
 npm install -g @pwfabric/cli   # puts `pwf` on your PATH
 pwf --version
 ```
 
-This site describes **PWFabric 5.0**, which is in preview. Until it is
-released, `npm install -g @pwfabric/cli` installs 4.4.0, and
-[Upgrading to 5](/upgrading-to-5) lists what differs; the tracks below show
-5.0. Releases are published on npm. (Versions 3.15.0 and 4.0.0 were
+This site describes **PWFabric 5.0**; coming from 4.x,
+[Upgrading to 5](/upgrading-to-5) lists what differs. Releases are published
+on npm. (Versions 3.15.0 and 4.0.0 were
 published on GitHub Packages only; if you
 installed one of them from there, remove the two `@pwfabric:registry` lines
 from your `~/.npmrc`.) The packages are ES modules only: a project that imports them sets
@@ -250,7 +249,7 @@ on your machine, with no account and no network.
 
 **1. The foundation.** Every app stands on a foundation pack, the pack that
 supplies the blocks, the theme and the icons its pages are made of. The open
-[foundation](/foundation), `@pwpack/foundation` 4.1.0 (Apache-2.0), ships
+[foundation](/foundation), `@pwpack/foundation` 4.1.3 (Apache-2.0), ships
 inside `pwf`: there is nothing to download. A foundation pack of your own
 works the same way (`--foundation <path>`).
 
@@ -259,9 +258,9 @@ works the same way (`--foundation <path>`).
 ```bash
 pwf create my-app
 # Created @pwpack/local/my-app in …/my-app
-#   foundation @pwpack/foundation@4.1.0 (sha256:31e3988b…)
+#   foundation @pwpack/foundation@4.1.3 (sha256:f14973a5…)
 #   taken from the foundation shipped with pwf
-#   cached in  .pwf/packs/@pwpack/foundation@4.1.0
+#   cached in  .pwf/packs/@pwpack/foundation@4.1.3
 #   home page  heading, text, button; theme theme-base
 ```
 

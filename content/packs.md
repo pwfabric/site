@@ -13,17 +13,15 @@ foundation pack, and the open one is this:
 
 | Pack | Id | Version | Stands on | Licence |
 |---|---|---|---|---|
-| foundation | `@pwpack/foundation` | 4.1.0 | — | Apache-2.0 |
+| foundation | `@pwpack/foundation` | 4.1.3 | — | Apache-2.0 |
 
-Foundation 4.1.0 is open source under the Apache License 2.0 and ships inside
+Foundation 4.1.3 is open source under the Apache License 2.0 and ships inside
 the PWFabric 5.0 command line (`@pwfabric/cli`, as
 `foundation/foundation.pwpack`): there is nothing to install and nothing to
-sign in to. Its source is [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/next-major/packs/foundation) in the engine
-repository, on the `next-major` branch, where 5.0 lives until it is merged.
-For a copy of the archive outside `pwf`, see the engine's
-[GitHub Releases](https://github.com/pwfabric/pwfabric/releases)
-(`foundation-4.1.0.pwpack`). 5.0 is in preview; see
-[Upgrading to 5](/upgrading-to-5).
+sign in to. Its source is [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation) in the engine
+repository. For a copy of the archive outside `pwf`, take
+`foundation/foundation.pwpack` from the `@pwfabric/cli` package on npm.
+Coming from 4.x, see [Upgrading to 5](/upgrading-to-5).
 
 A pack you write yourself is yours, under the licence you choose.
 

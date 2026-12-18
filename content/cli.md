@@ -6,13 +6,12 @@ updated: 2026-12-18
 
 # The `pwf` command line
 
-This page describes `pwf` 5.0, which is in preview. The current stable
-release, on npm, is 4.4.0; what changed between them is in
-[Upgrading to 5.0](/upgrading-to-5).
+This page describes `pwf` 5.0, the current release on npm. What changed
+from 4.x is in [Upgrading to 5.0](/upgrading-to-5).
 
 `pwf` creates, develops, checks, packs and serves PWFabric applications using
 only the engine's own packages. It carries the open foundation pack
-(`@pwpack/foundation` 4.1.0, Apache-2.0), so `pwf create` starts an app with
+(`@pwpack/foundation` 4.1.3, Apache-2.0), so `pwf create` starts an app with
 no account and no network, and so do the other commands. `pwf mcp` serves the
 same work to AI coding tools. A few commands talk to
 [PhiWebs](https://phiwebs.com), the platform PWFabric was built for, and need
@@ -27,7 +26,7 @@ the npm public registry, so installing needs no token and no `.npmrc` setting.
 (Versions 3.15.0 and 4.0.0 were published on GitHub Packages only; 4.1.0 and
 later are on npm.)
 
-Then `npm install -g @pwfabric/cli` installs the current stable release, or
+Then `npm install -g @pwfabric/cli` installs the current release, 5.0.0, or
 run it once with `npx -p @pwfabric/cli pwf <command>`. `pwf --version` prints
 the installed version. The
 [quick start](/quickstart#track-c--build-a-pwfabric-app-from-scratch) walks
@@ -87,9 +86,9 @@ pwf create <name> [--dir <path>] [--foundation <folder|.pwpack|pack id>] [--auth
 | `--force` | Write into a folder that is not empty. |
 
 Without `--foundation`, `pwf create` stands the app on the foundation pack
-that ships with `pwf`: `@pwpack/foundation` 4.1.0, Apache-2.0, carried in
+that ships with `pwf`: `@pwpack/foundation` 4.1.3, Apache-2.0, carried in
 the `@pwfabric/cli` package as `foundation/foundation.pwpack` and built from
-the engine repository's [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/next-major/packs/foundation). No sign-in, no network.
+the engine repository's [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation). No sign-in, no network.
 
 Writes `pwpack.json` (`"formatVersion": "1.3"`, `"runtime": "5"`, the
 foundation required at `^<major>.0.0` and pinned), `app/plan.json`,
@@ -103,9 +102,9 @@ foundation is copied into `.pwf/packs/<id>@<version>/` and pinned in
 ```console
 $ pwf create my-app
 Created @pwpack/local/my-app in …/my-app
-  foundation @pwpack/foundation@4.1.0 (sha256:31e3988b…)
+  foundation @pwpack/foundation@4.1.3 (sha256:f14973a5…)
   taken from the foundation shipped with pwf
-  cached in  .pwf/packs/@pwpack/foundation@4.1.0
+  cached in  .pwf/packs/@pwpack/foundation@4.1.3
   home page  heading, text, button; theme theme-base
 ```
 
@@ -288,7 +287,7 @@ that place its blocks are reported too.
 
 ```console
 $ PWF_TRUSTED_PACKS=sha256:0000…0000 pwf build
-error   pwpack.json  PACK_NOT_APPROVED  @pwpack/foundation@4.1.0 (sha256:31e3988b…) is not on the operator's trust list (PWF_TRUSTED_PACKS) and has no view/1 rendering for every block: review it and add its digest to the list
+error   pwpack.json  PACK_NOT_APPROVED  @pwpack/foundation@4.1.3 (sha256:f14973a5…) is not on the operator's trust list (PWF_TRUSTED_PACKS) and has no view/1 rendering for every block: review it and add its digest to the list
 error   app/surfaces/home.receipt.json  UNKNOWN_BLOCK_TYPE  page "home" places a block of type "button", which neither the app nor its pinned packs define
 …
 pwf build: 4 errors; nothing written
@@ -778,8 +777,7 @@ organisation is licensed for them.
 
 Add it to your client. With `pwf` installed globally the command is `pwf`
 with the argument `mcp`; without it, use `npx` as below (it installs
-`@pwfabric/cli` from npm, so it runs the current stable release, 4.4.0,
-until 5.0 is released).
+`@pwfabric/cli` from npm, so it runs the current release, 5.0.0).
 
 **Claude Code**
 

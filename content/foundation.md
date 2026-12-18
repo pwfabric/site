@@ -1,6 +1,6 @@
 ---
 title: Foundation
-description: The foundation pack every PWFabric app stands on — what a foundation carries, the open foundation 4.1.0 (Apache-2.0) that ships with pwf, how an app pins it, and writing a foundation of your own.
+description: The foundation pack every PWFabric app stands on — what a foundation carries, the open foundation 4.1.3 (Apache-2.0) that ships with pwf, how an app pins it, and writing a foundation of your own.
 updated: 2026-12-18
 ---
 
@@ -29,13 +29,12 @@ blocks it pairs with, and when not to use it.
 
 ## The open foundation
 
-`@pwpack/foundation` 4.1.0 is open source under the **Apache License 2.0**.
+`@pwpack/foundation` 4.1.3 is open source under the **Apache License 2.0**.
 It ships inside the PWFabric 5.0 command line, `@pwfabric/cli`, as
 `foundation/foundation.pwpack`, so it needs no install, and its source is
-[`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/next-major/packs/foundation) in the engine repository (on the `next-major`
-branch until 5.0 is merged). It carries 57
+[`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation) in the engine repository. It carries 57
 blocks, the theme `theme-base` with its dark mode, 98 icons and the REST
-connector; [Packs](/packs#foundation) lists them. 5.0 is in preview.
+connector; [Packs](/packs#foundation) lists them.
 
 Foundation 4.1 is smaller than the foundations before it. The page frames
 (`shell-*`, `layout-*`, `weave-*`), the brand icons and the blocks `money`,
@@ -67,8 +66,8 @@ foundation it was written for, offline:
   "packs": [
     {
       "id": "@pwpack/foundation",
-      "version": "4.1.0",
-      "hash": "sha256:31e3988b5fdf81c2dac7f90728d81811c0c492931caf4cf27734ce08657cc7fc"
+      "version": "4.1.3",
+      "hash": "sha256:f14973a52884270da54d6d3121d784f820d0562ff2e3d7bd5a6860c24b2ec9a2"
     }
   ]
 }

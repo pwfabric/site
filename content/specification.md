@@ -15,9 +15,7 @@ conformance tests beside it.
 **Where they live:** in their own repository,
 [`pwfabric/spec`](https://github.com/pwfabric/spec), under
 the Apache License 2.0. `<name>.md` is the document and
-`schemas/<name>.schema.json` its schema. The documents of 5.0 are on the
-repository's [`next-major`](https://github.com/pwfabric/spec/tree/next-major)
-branch until 5.0 is released; `main` still describes 4.x.
+`schemas/<name>.schema.json` its schema. Its `main` branch describes 5.0.
 
 | Document | Status | What it covers |
 |---|---|---|

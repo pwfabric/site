@@ -6,15 +6,12 @@ updated: 2026-12-18
 
 # Upgrading to 5
 
-PWFabric 5.0 is in preview. The current stable release is 4.4.0, on npm
-(`npm install -g @pwfabric/cli`); this page says what changes when you move
-to 5.0. It is written from the engine's own migration guide,
-[`MIGRATION-5.md`](https://github.com/pwfabric/pwfabric/blob/next-major/MIGRATION-5.md), and the 5.0 changelogs. Until 5.0 is merged, it
-lives on the engine repository's
-[`next-major`](https://github.com/pwfabric/pwfabric/tree/next-major) branch,
-and so do the files this page links to; the specification's 5.0 documents
-are on the [`next-major`](https://github.com/pwfabric/spec/tree/next-major)
-branch of `pwfabric/spec`.
+PWFabric 5.0.0 is released on npm (`npm install -g @pwfabric/cli`); the
+stable line before it was 4.4.0. This page says what changes when you move
+from 4.x to 5.0. It is written from the engine's own migration guide,
+[`MIGRATION-5.md`](https://github.com/pwfabric/pwfabric/blob/main/MIGRATION-5.md), and the 5.0 changelogs. The
+specification's 5.0 documents are in
+[`pwfabric/spec`](https://github.com/pwfabric/spec).
 
 5.0 removes what 4.x kept for older folders and adds explicit trust. Rebuild
 from a separate copy of the source and keep a working 4.x delivery until the
@@ -37,7 +34,7 @@ needs a hosted service or an account.
 | Events | `block.click`, `click`, `canonicalType` | `block:click` (`<namespace>:<name>`) only; a dotted behavior event is `BEHAVIOR_EVENT_INVALID` |
 | Lists | the `repeater` block | `repeat` on any block, an expression (`BLOCK_REPEAT_INVALID` otherwise), with `repeatEmpty` and `repeatLoading` |
 | Navbar | CTA, secondary CTA and social props | children, named in `drawerChildren` / `menuChildren` |
-| Foundation | proprietary, from the PhiWebs market | 4.1.0, Apache-2.0, ships inside `@pwfabric/cli` |
+| Foundation | proprietary, from the PhiWebs market | 4.1.3, Apache-2.0, ships inside `@pwfabric/cli` |
 | Packages | `@pwfabric/embed`, `@pwfabric/authoring` | removed; the renderer is `@pwfabric/runner/embed` |
 | Build | refused only some of what `validate` reports | refuses every `pwf validate` error and writes nothing |
 | First paint | in the build's own process (`node:vm`) | in an isolated sandbox (isolated-vm, optional) |
@@ -113,7 +110,7 @@ malformed list is `TRUST_POLICY_INVALID`. The list comes from outside the app
 tree: an app cannot trust itself.
 
 ```bash
-PWF_TRUSTED_PACKS=sha256:31e3988b5fdf81c2dac7f90728d81811c0c492931caf4cf27734ce08657cc7fc pwf build
+PWF_TRUSTED_PACKS=sha256:f14973a52884270da54d6d3121d784f820d0562ff2e3d7bd5a6860c24b2ec9a2 pwf build
 ```
 
 ## 4. Events
@@ -255,11 +252,11 @@ the app draws it as its own `app/icons/github.svg`, or `pwf validate` warns
 
 ## 7. Foundation 4.1
 
-Foundation is open: `@pwpack/foundation` 4.1.0 is under the Apache License
+Foundation is open: `@pwpack/foundation` 4.1.3 is under the Apache License
 2.0 and ships inside `@pwfabric/cli` as `foundation/foundation.pwpack`.
 `pwf create` stands a new app on it with no sign-in and no network. Its
-source is [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/next-major/packs/foundation) in the engine repository (on
-`next-major` until 5.0 is merged); it needs no install. What left it:
+source is [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation) in the engine repository; it needs no
+install. What left it:
 
 - **Frames and patterns.** The `shell-*`, `layout-*` and `weave-*` frames are
   no longer foundation's; they are in the PhiWebs patterns pack, a
@@ -331,7 +328,7 @@ A 4.x capability atom (no namespace) is never shipped. Its id is
 
 A host that runs `pwf` from a linked engine checkout, or paints in a sandbox
 that may not start programs, has two more notes in
-[`MIGRATION-5.md`](https://github.com/pwfabric/pwfabric/blob/next-major/MIGRATION-5.md).
+[`MIGRATION-5.md`](https://github.com/pwfabric/pwfabric/blob/main/MIGRATION-5.md).
 
 ## 11. What else 5.0 changes
 

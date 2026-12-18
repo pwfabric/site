@@ -20,7 +20,7 @@ it and a package's `LICENSE` file differ, the `LICENSE` governs.
 - `@pwfabric/contracts`
 - `@pwfabric/pack`
 - `@pwfabric/cli`
-- `@pwpack/foundation`, the foundation pack (4.1.0, shipped inside
+- `@pwpack/foundation`, the foundation pack (4.1.3, shipped inside
   `@pwfabric/cli` 5.0)
 
 These are the interface and the tools: the types and schemas that anything
@@ -150,7 +150,7 @@ work of their licensor, and their production use is what the licence governs.
 A pack is a separate work with a licence of its own, in its `LICENSE` file;
 the licences of the engine do not cover it.
 
-- **Foundation** (`@pwpack/foundation`) 4.1.0 is under the Apache License
+- **Foundation** (`@pwpack/foundation`) 4.1.3 is under the Apache License
   2.0 and ships inside `@pwfabric/cli` 5.0. Its `NOTICE` credits the icon
   artwork (Lucide, ISC; Feather, MIT). An earlier version keeps the licence
   it was released under.
