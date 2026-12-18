@@ -7,7 +7,7 @@ engine it documents builds it into a static site.
 | Path | What it is |
 |---|---|
 | `content/` | Each page's Markdown — the text you edit. Frontmatter: `title`, `description`, `updated` (the date "Last updated on" shows). |
-| `site/` | The PWFabric app: `pwpack.json` (page order, pinned packs), `app/` (layout, page receipts, plan, definitions), `atoms/` (the site's theme and its one block, `navbar-style`), `media/` (fonts, favicon, the PhiWebs symbol). |
+| `site/` | The PWFabric app: `pwpack.json` (page order, pinned packs), `app/` (layout, page receipts, plan, definitions), `atoms/` (the site's theme `theme-pwfabric` and its own blocks under `blocks/site/`: `navbar-style`, `landing-style`, `hero-heading`, `terminal`, `doc-nav` and `copy-page`), `app/icons/` (the GitHub mark), `media/` (fonts, favicon, the PhiWebs symbol). |
 | `public/` | Files copied into the build as they are: `CNAME` (the custom domain), `robots.txt`. |
 | `scripts/` | Small dependency-free Node scripts; each says what it does at its top. |
 | `test/` | Tests of the search scripts (`pnpm test`, Node's own test runner). |
@@ -16,6 +16,15 @@ The pages' Markdown is written into the page receipts by `pnpm content`, so
 the Markdown stays the source and the receipts are what the engine builds.
 Breadcrumbs, previous/next and the sidebar live in the receipts themselves.
 
+Three pages are landing pages: home, Architecture and Foundation. Their
+receipts say `"layout": false` and draw a hero and sections of blocks around
+the article (the words of those sections are written in the receipt itself).
+They carry copies of the layout's navbar, footer and sidebar, which
+`pnpm content` keeps equal to the layout's. The diagrams they show are SVG
+files in `site/media/`, drawn by `node scripts/diagrams.mjs`; after redrawing
+one, record it again with
+`pnpm exec pwf media add site/media/<file>.svg --source generated --licence Apache-2.0 --dir site`.
+
 ## Run it
 
 Node 22 and pnpm 10. `@pwfabric/cli` installs from the npm public registry:
@@ -23,7 +32,7 @@ no token and no `.npmrc` are needed.
 
 ```bash
 pnpm install
-pnpm packs      # the packs site/pwpack.json pins (see "Packs" below)
+pnpm packs      # the foundation site/pwpack.json pins, from pwf (see "Packs" below)
 pnpm dev        # pwf dev: serves the app and reloads on every change
 ```
 
@@ -36,19 +45,30 @@ pnpm validate   # pwf validate: 0 errors expected
 
 ## Packs
 
-The site stands on the first-party foundation pack, which is proprietary: its
-archive is never committed here (`.gitignore`, and `pnpm check:packs` in CI).
-`packs.lock.json` names the private repository whose GitHub release
-`<name>@<version>` holds each pinned archive, and pins the archive's sha256.
-`pnpm packs` downloads it with `gh release download`, so your `gh` login (or
-`GH_TOKEN`) must be able to read that repository; it checks the sha256 and
-installs the pack with `pwf add`. In CI and the deployment, only the step
-that fetches the archives holds the `PWPACKS_READ_TOKEN` secret (a fine-grained token of the phiwebs org, contents:read on phiwebs/pwpacks); installing
-and building run without it.
+The site stands on one pack, the foundation (`@pwpack/foundation` 4.1.3,
+Apache-2.0), which is open and ships with pwf: the pinned `@pwfabric/cli`
+(PWFabric 5.0.0) carries it as
+`foundation/foundation.pwpack`. `pnpm packs` takes that archive, checks it
+against the sha256 `packs.lock.json` pins and installs it with `pwf add` (no
+download, no token). The repository keeps no copy of the archive.
 
-A new foundation release: build or download the archive, run
-`pnpm exec pwf add <foundation-x.y.z.pwpack> --dir site` (it rewrites the pin
-in `site/pwpack.json`), and put its version and sha256 in `packs.lock.json`.
+The site depends on open packs only: `packs.lock.json` lists them, and
+`pnpm check:packs` (in CI and the deployment) fails when `site/pwpack.json`
+requires or pins any other pack, such as a proprietary PhiWebs pack, or when a
+pack archive or cache is committed. An icon the foundation does not carry is
+drawn as the site's own, in `site/app/icons/` (the GitHub mark, `github.svg`:
+foundation 4.1 carries no brand icons). What the site needs beyond the
+foundation's blocks is its own blocks, in `site/atoms/blocks/site/`.
+
+`pnpm test` also checks the documentation's code samples
+(`test/samples.test.mjs`): every JSON block in `content/` parses, and every
+`pwpack.json`, receipt and block sample is judged by the 5.0 contracts, so an
+example the engine would refuse fails the test.
+
+A new foundation comes with a new `@pwfabric/cli`: bump the cli, run
+`pnpm exec pwf add node_modules/@pwfabric/cli/foundation/foundation.pwpack --dir site`
+(it rewrites the pin in `site/pwpack.json`), and put the archive's version and
+sha256 in `packs.lock.json`.
 
 ## Build
 
@@ -107,23 +127,26 @@ adds one, with no WebAssembly, no `eval` and no other origin:
 
 ## The navbar's logo
 
-The navbar shows the PhiWebs symbol (`site/media/phiwebs-symbol.svg`) beside
-"PWFabric engine". The navbar takes one logo, so the site's own block
+The navbar shows the PWFabric mark (`site/media/pwfabric-mark.svg`: the PhiWebs
+symbol with a W in the same blocks) beside "pwfabric". The navbar takes one logo, so the site's own block
 `navbar-style` (`site/atoms/blocks/site/navbar-style/`), placed once in the
 layout, adds what its props do not, as one stylesheet the engine hoists into
-the page's CSS: the symbol centred on the name's line, the kit's dark symbol
-(`phiwebs-symbol-dark.svg`) painted in the same box on a dark ground (the
+the page's CSS: the symbol centred on the name's line, the dark mark
+(`pwfabric-mark-dark.svg`) painted in the same box on a dark ground (the
 visitor's dark choice, or the system's unless the visitor chose light), and a
 search field wide enough for its placeholder. No script.
 
 ## Licence
 
 The site's code and text are under the Apache License 2.0 (`LICENSE`). The
-foundation pack the site is built from is not part of this repository and
-not under its licence.
+foundation pack the site is built from (`@pwpack/foundation`) is under the
+Apache License 2.0 too; it ships with pwf and is not part of this repository.
+The GitHub icon (`site/app/icons/github.svg`) is the site's own drawing of
+GitHub's mark, used to link to the code; the mark is GitHub's.
 Manrope is under the SIL Open Font License 1.1
 (`site/media/fonts/manrope-LICENSE.txt`). The PhiWebs symbol
-(`site/media/phiwebs-symbol*.svg`) is not under the Apache License: it is
-PhiMajor Solutions' proprietary mark. "PWFabric", "PhiMajor" and their
+(`site/media/phiwebs-symbol*.svg`) and the PWFabric mark
+(`site/media/pwfabric-mark*.svg`) are not under the Apache License: they are
+PhiMajor Solutions' proprietary marks. "PWFabric", "PhiMajor" and their
 marks are trademarks of PhiMajor Solutions; see
 [Licensing](https://pwfabric.com/licence).

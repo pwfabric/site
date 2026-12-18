@@ -12,18 +12,35 @@
         "overflowY": "auto"
       },
       "props": {
-        "logoSrc": "pwpack/media/phiwebs-symbol.svg",
-        "logoText": "PWFabric",
+        "logoSrc": "pwpack/media/pwfabric-mark.svg",
+        "logoText": "pwfabric",
         "logoHref": "/",
-        "links": [],
-        "socialLinks": [
+        "links": [
           {
-            "icon": "github",
-            "href": "https://github.com/pwfabric/pwfabric",
-            "label": "GitHub"
+            "label": "Docs",
+            "href": "/docs"
+          },
+          {
+            "label": "Specification",
+            "href": "/specification"
+          },
+          {
+            "label": "Foundation",
+            "href": "/foundation"
+          },
+          {
+            "label": "Examples",
+            "href": "/examples"
+          },
+          {
+            "label": "AI Development",
+            "href": "/ai"
+          },
+          {
+            "label": "GitHub ↗",
+            "href": "https://github.com/pwfabric/pwfabric"
           }
         ],
-        "logoTagline": "engine",
         "showSearch": true,
         "searchPlaceholder": "Search documentation…",
         "contentMaxWidth": 1440,
@@ -33,76 +50,82 @@
             "href": "/"
           },
           {
+            "label": "Architecture",
+            "href": "/architecture"
+          },
+          {
             "label": "Quickstart",
             "href": "/quickstart"
           },
           {
-            "label": "CLI",
-            "href": "/cli"
+            "label": "Foundation",
+            "href": "/foundation"
           },
           {
-            "label": "Packs",
-            "href": "/packs"
-          },
-          {
-            "label": "Authoring",
-            "href": "/authoring",
+            "label": "Documentation",
+            "href": "/docs",
             "items": [
               {
                 "label": "Overview",
+                "href": "/docs"
+              },
+              {
+                "label": "CLI",
+                "href": "/cli"
+              },
+              {
+                "label": "Packs",
+                "href": "/packs"
+              },
+              {
+                "label": "Authoring",
                 "href": "/authoring"
               },
               {
-                "label": "defineBlock()",
-                "href": "/authoring/define-block"
-              },
-              {
-                "label": "defineFactory()",
-                "href": "/authoring/define-factory"
-              },
-              {
-                "label": "defineCapability()",
-                "href": "/authoring/define-capability"
-              }
-            ]
-          },
-          {
-            "label": "Self-hosting",
-            "href": "/self-host",
-            "items": [
-              {
-                "label": "Overview",
+                "label": "Self-hosting",
                 "href": "/self-host"
               },
               {
-                "label": "The envelope",
-                "href": "/self-host/envelope"
+                "label": "Upgrading to 5",
+                "href": "/upgrading-to-5"
               },
               {
-                "label": "Data and receipts",
-                "href": "/self-host/data"
+                "label": "Upgrading to 4",
+                "href": "/upgrading-to-4"
               },
               {
-                "label": "Visitor sign-in",
-                "href": "/self-host/session"
+                "label": "Upgrading to 3.5",
+                "href": "/upgrading-to-3-5"
+              },
+              {
+                "label": "Upgrading to 3.0",
+                "href": "/upgrading-to-3"
               }
             ]
-          },
-          {
-            "label": "Upgrading to 4",
-            "href": "/upgrading-to-4"
-          },
-          {
-            "label": "Upgrading to 3.5",
-            "href": "/upgrading-to-3-5"
-          },
-          {
-            "label": "Upgrading to 3.0",
-            "href": "/upgrading-to-3"
           },
           {
             "label": "Specification",
             "href": "/specification"
+          },
+          {
+            "label": "Examples",
+            "href": "/examples"
+          },
+          {
+            "label": "Integrations",
+            "href": "/integrations"
+          },
+          {
+            "label": "AI development",
+            "href": "/ai"
+          },
+          {
+            "label": "Changelog",
+            "href": "/changelog"
+          },
+          {
+            "label": "Contributing",
+            "href": "/contributing"
           },
           {
             "label": "Licensing",
@@ -117,7 +140,11 @@
             "href": "https://phiwebs.com/en/"
           }
         ],
-        "skipTo": "article"
+        "skipTo": "article",
+        "drawerChildren": [
+          "get-started"
+        ],
+        "logoHeight": 26
       },
       "layout": {
         "widthScope": {
@@ -139,33 +166,32 @@
           }
         },
         {
-          "id": "studio",
-          "type": "link",
+          "id": "view-github",
+          "type": "button",
           "props": {
-            "text": "PhiWebs Studio ↗",
-            "href": "https://phiwebs.com/en/",
-            "external": true,
-            "underline": "none",
-            "color": "var(--pw-color-primary)",
-            "fontSize": 14,
-            "fontWeight": "medium"
-          },
-          "style": {
-            "display": "inline-flex",
-            "alignItems": "center",
-            "boxSizing": "border-box",
-            "height": "32px",
-            "padding": "0 14px",
-            "border": "1px solid var(--pw-color-primary)",
-            "borderRadius": "var(--pw-border-radius-full)",
-            "whiteSpace": "nowrap",
-            "lineHeight": "1"
+            "label": "View on GitHub",
+            "href": "https://github.com/pwfabric/pwfabric",
+            "target": "_blank",
+            "variant": "outline",
+            "size": "medium",
+            "icon": "github",
+            "iconPosition": "left"
           },
           "layout": {
             "hideOn": [
               "xs",
               "sm"
             ]
+          }
+        },
+        {
+          "id": "get-started",
+          "type": "button",
+          "props": {
+            "label": "Get Started",
+            "href": "/quickstart",
+            "variant": "primary",
+            "size": "small"
           }
         }
       ]
@@ -177,8 +203,11 @@
         "position": "absolute"
       },
       "props": {
-        "darkLogoSrc": "/pwpack/media/phiwebs-symbol-dark.svg",
-        "searchWidth": 184
+        "darkLogoSrc": "/pwpack/media/pwfabric-mark-dark.svg",
+        "searchWidth": 240,
+        "brandSize": 26,
+        "searchCollapsed": true,
+        "linksCentered": true
       }
     },
     {
@@ -232,76 +261,118 @@
                     "href": "/"
                   },
                   {
+                    "label": "Architecture",
+                    "href": "/architecture"
+                  },
+                  {
                     "label": "Quickstart",
                     "href": "/quickstart"
                   },
                   {
-                    "label": "CLI",
-                    "href": "/cli"
+                    "label": "Foundation",
+                    "href": "/foundation"
                   },
                   {
-                    "label": "Packs",
-                    "href": "/packs"
-                  },
-                  {
-                    "label": "Authoring",
-                    "href": "/authoring",
+                    "label": "Documentation",
+                    "href": "/docs",
                     "children": [
                       {
                         "label": "Overview",
-                        "href": "/authoring"
+                        "href": "/docs"
                       },
                       {
-                        "label": "defineBlock()",
-                        "href": "/authoring/define-block"
+                        "label": "CLI",
+                        "href": "/cli"
                       },
                       {
-                        "label": "defineFactory()",
-                        "href": "/authoring/define-factory"
+                        "label": "Packs",
+                        "href": "/packs"
                       },
                       {
-                        "label": "defineCapability()",
-                        "href": "/authoring/define-capability"
+                        "label": "Authoring",
+                        "href": "/authoring",
+                        "children": [
+                          {
+                            "label": "Overview",
+                            "href": "/authoring"
+                          },
+                          {
+                            "label": "Writing a block",
+                            "href": "/authoring/define-block"
+                          },
+                          {
+                            "label": "Patterns",
+                            "href": "/authoring/define-factory"
+                          },
+                          {
+                            "label": "Capabilities",
+                            "href": "/authoring/define-capability"
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Self-hosting",
+                        "href": "/self-host",
+                        "children": [
+                          {
+                            "label": "Overview",
+                            "href": "/self-host"
+                          },
+                          {
+                            "label": "The envelope",
+                            "href": "/self-host/envelope"
+                          },
+                          {
+                            "label": "Data and receipts",
+                            "href": "/self-host/data"
+                          },
+                          {
+                            "label": "Visitor sign-in",
+                            "href": "/self-host/session"
+                          }
+                        ]
+                      },
+                      {
+                        "label": "Upgrading to 5",
+                        "href": "/upgrading-to-5"
+                      },
+                      {
+                        "label": "Upgrading to 4",
+                        "href": "/upgrading-to-4"
+                      },
+                      {
+                        "label": "Upgrading to 3.5",
+                        "href": "/upgrading-to-3-5"
+                      },
+                      {
+                        "label": "Upgrading to 3.0",
+                        "href": "/upgrading-to-3"
                       }
                     ]
-                  },
-                  {
-                    "label": "Self-hosting",
-                    "href": "/self-host",
-                    "children": [
-                      {
-                        "label": "Overview",
-                        "href": "/self-host"
-                      },
-                      {
-                        "label": "The envelope",
-                        "href": "/self-host/envelope"
-                      },
-                      {
-                        "label": "Data and receipts",
-                        "href": "/self-host/data"
-                      },
-                      {
-                        "label": "Visitor sign-in",
-                        "href": "/self-host/session"
-                      }
-                    ]
-                  },
-                  {
-                    "label": "Upgrading to 4",
-                    "href": "/upgrading-to-4"
-                  },
-                  {
-                    "label": "Upgrading to 3.5",
-                    "href": "/upgrading-to-3-5"
-                  },
-                  {
-                    "label": "Upgrading to 3.0",
-                    "href": "/upgrading-to-3"
                   },
                   {
                     "label": "Specification",
                     "href": "/specification"
+                  },
+                  {
+                    "label": "Examples",
+                    "href": "/examples"
+                  },
+                  {
+                    "label": "Integrations",
+                    "href": "/integrations"
+                  },
+                  {
+                    "label": "AI development",
+                    "href": "/ai"
+                  },
+                  {
+                    "label": "Changelog",
+                    "href": "/changelog"
+                  },
+                  {
+                    "label": "Contributing",
+                    "href": "/contributing"
                   },
                   {
                     "label": "Licensing",
@@ -380,7 +451,7 @@
           "id": "legal",
           "type": "prose",
           "props": {
-            "content": "PWFabric's interface is open source (Apache-2.0); its engine is source-available (BSL 1.1), free in production for an individual's own non-commercial use — see [licensing](/licence). © 2026 PhiMajor Solutions.",
+            "content": "PWFabric's interface is open source (Apache-2.0); its engine is source-available (BSL 1.1), free in production for an individual's own non-commercial use — see [licensing](/licence). Built by PhiMajor Solutions for [PhiWebs Studio ↗](https://phiwebs.com/en/). © 2026 PhiMajor Solutions.",
             "tableWidth": "content"
           },
           "style": {

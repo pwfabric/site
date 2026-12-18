@@ -1,0 +1,59 @@
+{
+  "id": "site.doc-nav",
+  "kind": "block",
+  "version": "0.1.0",
+  "category": "site",
+  "name": "doc-nav",
+  "state": "experimental",
+  "description": "The documentation menu of a landing page, as a card: a title with a book icon, then sections with an icon each, a chevron, and the open section's pages indented, the current one marked by a blue bar.",
+  "tags": ["navigation", "documentation", "sidebar", "landing"],
+  "knowledge": {
+    "purpose": "Lists a documentation site's sections beside a landing page's article, one icon per section, with the section in view opened.",
+    "useCases": [
+      "The documentation menu beside the article of a section's landing page",
+      "A short, curated list of sections where the full page tree would be too long"
+    ],
+    "composesWith": ["layout.container", "layout.sidebar"],
+    "antiPatterns": [
+      "The full page tree of a documentation site: use the sidebar block",
+      "Placing it in the app layout: it is a landing page's own menu"
+    ],
+    "implementation": "A <nav> landmark named by the title, in a card (card colour, border, large radius). Each section is a link with a 20px line icon (one of: rocket, cube, layers, code, package, sparkles, cloud, book, file), its label and a chevron (down when open). An open section lists its pages indented under a left rule; the current page has aria-current=page, the primary colour, a pale ground and a 3px primary bar. No script."
+  },
+  "definition": {
+    "props": [
+      { "name": "title", "type": "string", "default": "", "jsonSchema": { "type": "string", "maxLength": 60 }, "description": "The card's heading and the navigation landmark's name." },
+      {
+        "name": "sections",
+        "type": "array",
+        "default": [],
+        "jsonSchema": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": { "type": "string" },
+              "href": { "type": "string" },
+              "glyph": { "type": "string", "enum": ["rocket", "cube", "layers", "code", "package", "sparkles", "cloud", "book", "file"] },
+              "open": { "type": "boolean" },
+              "pages": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": { "label": { "type": "string" }, "href": { "type": "string" }, "current": { "type": "boolean" } },
+                  "required": ["label", "href"]
+                }
+              }
+            },
+            "required": ["label", "href"]
+          }
+        },
+        "description": "The sections, in order. open: list its pages. A page with current: true is the one in view."
+      }
+    ],
+    "defaultProps": { "title": "", "sections": [] },
+    "canHaveChildren": false,
+    "icon": "☰"
+  }
+}

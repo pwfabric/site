@@ -1,0 +1,267 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "examples",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "Examples",
+  "description": "The complete PWFabric apps and documents you can read today — the specification's round-trip apps, its valid and invalid examples, and the worked examples in this documentation.",
+  "blocks": [
+    {
+      "id": "cols",
+      "type": "container",
+      "props": {
+        "direction": "row",
+        "gap": 48,
+        "padding": 0,
+        "align": "start",
+        "wrap": true
+      },
+      "children": [
+        {
+          "id": "article",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "padding": 0,
+            "landmark": "main",
+            "gap": 0
+          },
+          "style": {
+            "flex": "1 1 320px",
+            "minWidth": "0",
+            "maxWidth": "100%",
+            "position": "relative"
+          },
+          "children": [
+            {
+              "id": "crumbs",
+              "type": "breadcrumb",
+              "props": {
+                "items": [
+                  {
+                    "label": "Examples"
+                  }
+                ],
+                "separator": "›"
+              },
+              "style": {
+                "marginBottom": "8px",
+                "lineHeight": "20px"
+              }
+            },
+            {
+              "id": "copy-page",
+              "type": "copy-page",
+              "props": {
+                "value": "# Examples\n\nThe examples below are public and complete. Each is a real app folder or\ndocument, small enough to read in one sitting.\n\n## Round-trip apps\n\nThe [specification repository](https://github.com/pwfabric/spec) carries three\nsmall apps in `roundtrip/`, each a pwpack folder in `<app>/input/`, and the\npack they stand on:\n\n| App | What it shows |\n|---|---|\n| `l1-static/` | Two pages of foundation blocks, with `app/plan.json` and the appearance and navigation definitions |\n| `l2-custom-block/` | One page that places the app's own block, `atoms/blocks/custom/greeting/` (`component.tsx` and `manifest.json`) |\n| `l3-data/` | An entity (`app/definitions/entities.json`), sign-in (`app/definitions/auth.json`), seed records (`app/data/Product.json`) and a page bound to the data |\n| `_foundation/` | The pack the three apps pin: a few blocks and one theme, cut down to what the apps place |\n\nThey exist to check that an app survives being exported, imported and\nexported again unchanged: `expected.json` beside each `input/` holds the\napp's content hash and the pin it must carry. `_foundation/` is cut down to a\nfew lines per component so the apps have a real pack to pin; it is not a\nusable foundation.\n\n## Valid and invalid documents\n\nFor every format that is data, the specification carries documents its JSON\nSchema must accept and documents it must refuse, in\n`examples/<schema>/valid/` and `examples/<schema>/invalid/`. They are the\nquickest way to see what a receipt, a block manifest or a `pwpack.json`\nlooks like, and what makes one wrong. `fixtures/` adds byte-level pwpack\narchives, hostile ones included, with the verdict a conforming reader must\nreach. See [Specification](/specification#conformance).\n\n## Worked examples in this documentation\n\n| Example | Where |\n|---|---|\n| An exported app, unzipped and served | [Quickstart, track A](/quickstart#track-a--run-an-exported-app) |\n| A first block, from manifest to page | [Quickstart, track B](/quickstart#track-b--write-a-first-block) |\n| An app from scratch: create, validate, pack, build, run | [Quickstart, track C](/quickstart#track-c--build-a-pwfabric-app-from-scratch) |\n| The files of a built app, one by one | [The envelope, worked example](/self-host/envelope#worked-example) |\n| A pack of your own blocks | [Packs, writing your own](/packs#writing-your-own) |\n| Moving an app from 4.x: `pwpack.json`, events, `repeat`, the navbar | [Upgrading to 5](/upgrading-to-5) |\n| A complete block pack under Apache-2.0 | The foundation's source, [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation) in `pwfabric/pwfabric` |\n| This site | Itself a PWFabric app: its source is [`pwfabric/site`](https://github.com/pwfabric/site) |\n",
+                "label": "Copy page",
+                "copiedLabel": "Copied",
+                "failedLabel": "Copy failed"
+              },
+              "style": {
+                "borderRadius": "var(--pw-border-radius-sm)",
+                "backgroundColor": "var(--pw-color-background)",
+                "position": "absolute",
+                "right": "0",
+                "top": "28px"
+              },
+              "chrome": true,
+              "layout": {
+                "hideOn": [
+                  "xs"
+                ]
+              }
+            },
+            {
+              "id": "body",
+              "type": "prose",
+              "props": {
+                "content": "# Examples\n\nThe examples below are public and complete. Each is a real app folder or\ndocument, small enough to read in one sitting.\n\n## Round-trip apps\n\nThe [specification repository](https://github.com/pwfabric/spec) carries three\nsmall apps in `roundtrip/`, each a pwpack folder in `<app>/input/`, and the\npack they stand on:\n\n| App | What it shows |\n|---|---|\n| `l1-static/` | Two pages of foundation blocks, with `app/plan.json` and the appearance and navigation definitions |\n| `l2-custom-block/` | One page that places the app’s own block, `atoms/blocks/custom/greeting/` (`component.tsx` and `manifest.json`) |\n| `l3-data/` | An entity (`app/definitions/entities.json`), sign-in (`app/definitions/auth.json`), seed records (`app/data/Product.json`) and a page bound to the data |\n| `_foundation/` | The pack the three apps pin: a few blocks and one theme, cut down to what the apps place |\n\nThey exist to check that an app survives being exported, imported and\nexported again unchanged: `expected.json` beside each `input/` holds the\napp’s content hash and the pin it must carry. `_foundation/` is cut down to a\nfew lines per component so the apps have a real pack to pin; it is not a\nusable foundation.\n\n## Valid and invalid documents\n\nFor every format that is data, the specification carries documents its JSON\nSchema must accept and documents it must refuse, in\n`examples/<schema>/valid/` and `examples/<schema>/invalid/`. They are the\nquickest way to see what a receipt, a block manifest or a `pwpack.json`\nlooks like, and what makes one wrong. `fixtures/` adds byte-level pwpack\narchives, hostile ones included, with the verdict a conforming reader must\nreach. See [Specification](/specification#conformance).\n\n## Worked examples in this documentation\n\n| Example | Where |\n|---|---|\n| An exported app, unzipped and served | [Quickstart, track A](/quickstart#track-a--run-an-exported-app) |\n| A first block, from manifest to page | [Quickstart, track B](/quickstart#track-b--write-a-first-block) |\n| An app from scratch: create, validate, pack, build, run | [Quickstart, track C](/quickstart#track-c--build-a-pwfabric-app-from-scratch) |\n| The files of a built app, one by one | [The envelope, worked example](/self-host/envelope#worked-example) |\n| A pack of your own blocks | [Packs, writing your own](/packs#writing-your-own) |\n| Moving an app from 4.x: `pwpack.json`, events, `repeat`, the navbar | [Upgrading to 5](/upgrading-to-5) |\n| A complete block pack under Apache-2.0 | The foundation’s source, [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation) in `pwfabric/pwfabric` |\n| This site | Itself a PWFabric app: its source is [`pwfabric/site`](https://github.com/pwfabric/site) |\n",
+                "copyButton": true,
+                "headingLinks": true,
+                "anchors": "github",
+                "tableWidth": "content",
+                "copyButtonReveal": "hover"
+              }
+            },
+            {
+              "id": "updated",
+              "type": "text",
+              "chrome": true,
+              "props": {
+                "content": "Last updated on December 18, 2026",
+                "textAlign": "right",
+                "color": "var(--pw-color-text-muted)"
+              },
+              "style": {
+                "marginTop": "48px",
+                "fontSize": "var(--pw-font-size-xs)",
+                "lineHeight": "16px",
+                "fontWeight": "500"
+              }
+            },
+            {
+              "id": "pager",
+              "type": "container",
+              "props": {
+                "direction": "row",
+                "justify": "between",
+                "align": "center",
+                "gap": 16,
+                "padding": 0,
+                "keepRow": true
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "24px",
+                "marginTop": "16px",
+                "borderRadius": "0px"
+              },
+              "children": [
+                {
+                  "id": "prev",
+                  "type": "link",
+                  "props": {
+                    "text": "← Specification",
+                    "href": "/specification",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                },
+                {
+                  "id": "next",
+                  "type": "link",
+                  "props": {
+                    "text": "Integrations →",
+                    "href": "/integrations",
+                    "underline": "hover",
+                    "fontWeight": "medium"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aside",
+          "type": "container",
+          "props": {
+            "direction": "column",
+            "gap": 0,
+            "padding": 0
+          },
+          "style": {
+            "flex": "0 0 256px",
+            "paddingInline": "16px",
+            "boxSizing": "border-box",
+            "position": "sticky",
+            "top": "88px",
+            "alignSelf": "flex-start"
+          },
+          "children": [
+            {
+              "id": "toc",
+              "type": "table-of-contents",
+              "props": {
+                "title": "On This Page",
+                "items": [
+                  {
+                    "label": "Round-trip apps",
+                    "href": "#round-trip-apps",
+                    "level": 2
+                  },
+                  {
+                    "label": "Valid and invalid documents",
+                    "href": "#valid-and-invalid-documents",
+                    "level": 2
+                  },
+                  {
+                    "label": "Worked examples in this documentation",
+                    "href": "#worked-examples-in-this-documentation",
+                    "level": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "aside-links",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "gap": 8,
+                "padding": 0
+              },
+              "style": {
+                "borderTop": "1px solid var(--pw-color-border)",
+                "paddingTop": "16px",
+                "marginTop": "16px",
+                "borderRadius": "0px"
+              },
+              "children": [
+                {
+                  "id": "feedback",
+                  "type": "link",
+                  "props": {
+                    "text": "Question? Give us feedback ↗",
+                    "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CExamples%E2%80%9D&labels=feedback",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                },
+                {
+                  "id": "edit",
+                  "type": "link",
+                  "props": {
+                    "text": "Edit this page ↗",
+                    "href": "https://github.com/pwfabric/site/blob/main/content/examples.md",
+                    "external": true,
+                    "underline": "none",
+                    "color": "var(--pw-color-text-muted)",
+                    "fontSize": 12,
+                    "fontWeight": "medium",
+                    "display": "block"
+                  },
+                  "style": {
+                    "lineHeight": "16px"
+                  }
+                }
+              ]
+            }
+          ],
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          "chrome": true
+        },
+        {
+          "id": "toc-gap",
+          "type": "container",
+          "props": {
+            "padding": 0
+          },
+          "layout": {
+            "showOn": [
+              "md",
+              "lg"
+            ]
+          },
+          "style": {
+            "flex": "0 0 0px"
+          }
+        }
+      ]
+    }
+  ]
+}

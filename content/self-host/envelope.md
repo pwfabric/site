@@ -1,14 +1,14 @@
 ---
 title: The envelope
 description: The pwapp envelope format — the JSON files a built PWFabric app is made of, how pages, routes and blocks are declared in them, and how the runner reads them.
-updated: 2026-12-04
+updated: 2026-12-18
 ---
 
 # The envelope
 
 A pwapp is two things: an **envelope** (the app as data — plain JSON files
 under `pwpack/`) and a **runtime** that runs it (the runner, the renderer, and
-the block bundles the pages use). The runner never compiles the envelope in;
+the block bundles and capability modules the pages use). The runner never compiles the envelope in;
 it fetches the files at load time from a folder path or an absolute URL, so
 the same package works at a host root, under a sub-path, or on a CDN.
 
@@ -21,7 +21,7 @@ path is given.
 
 | Form | Contents | Runs by itself? |
 |---|---|---|
-| Built app (a folder, often zipped) | envelope under `pwpack/` **plus** `index.html`, `_headers`, `publish.json`, `assets/`, `shims/`, `blocks/`, `engines/` | yes — serve the folder |
+| Built app (a folder, often zipped) | envelope under `pwpack/` **plus** `index.html`, `_headers`, `publish.json`, `assets/`, `shims/`, `blocks/`, `engines/`, `capabilities/` (when the app calls one), `LICENSES/` | yes — serve the folder |
 | Bare envelope | envelope only: `project.json`, `navigation.json`, `connections.json`, `appearance.json`, `surfaces/*.receipt.json`, `auth.json` when the app has a door | no — you supply the runtime and a block manifest |
 
 A host that exports apps may offer either. In a bare envelope the paths are
@@ -31,19 +31,22 @@ relative to the archive root; the built app places the same files under
 ## Layout of a built pwapp
 
 ```text
-index.html                     the single shell: import map, renderer, mount point
+index.html                     the shell: import map, the first frame, mount point
 _headers                       the app's Content Security Policy, for hosts that read it
-publish.json                   what was built: atoms, hashes, the policy
-assets/boot.js                 the module that calls runApp()
-assets/seed.js                 seeds the shared globals the block bundles read
-assets/embed.js                the renderer (defines window.PWFabric.render)
-assets/runner.js               @pwfabric/runner, ES module
-assets/theme.css               the app's token set as CSS custom properties
-shims/*.mjs                    import-map targets for react, @pwfabric/*
-blocks/manifest.json           block type -> bundle file + SHA-256
+publish.json                   what was built: packs, atoms, hashes, the policy
+assets/boot.<hash8>.js         the module that calls runApp() with the manifest locks
+assets/embed.<hash8>.js        the renderer, @pwfabric/runner/embed (defines window.PWFabric.render)
+assets/runner.<hash8>.js       @pwfabric/runner, ES module
+assets/theme.<hash8>.css       the app's token set as CSS custom properties
+shims/*.mjs                    import-map targets for react, @pwfabric/* and, when a block
+                               imports it, lit-html (one shared lit-html.mjs)
+blocks/manifest.json           block type -> bundle file, SHA-256, execution decision
 blocks/<type>.<hash8>.mjs      one ESM bundle per block type the pages use
 engines/manifest.json          connector/provider engines (bundled or declared)
 engines/<atomId>.<hash8>.mjs   bundled engines only
+capabilities/manifest.json     the capability modules the app calls (only when it calls one)
+capabilities/<namespace>.<hash8>.mjs   one module per capability namespace
+LICENSES/                      licence texts and third-party notices of what the build ships
 pwpack/project.json            pages, routes, identity              (required)
 pwpack/navigation.json         navbar links                         (optional)
 pwpack/appearance.json         appearance config                    (optional)
@@ -53,23 +56,33 @@ pwpack/surfaces/<key>.receipt.json   one receipt per page
 pwpack/media/<file>            media files the pages use, copied into the envelope
 ```
 
-There is no per-page HTML. The runner fetches `project.json` and
-`blocks/manifest.json` (both required), then `navigation.json`,
-`appearance.json`, `connections.json` and `engines/manifest.json`, each of
-which may be absent. It asks for `auth.json` only when `project.json`
-declares an `identity`.
+Under hash routing `index.html` is the only document; under path routing
+`pwf build --router path` also writes a document per page (`<page>/index.html`)
+and `404.html`. The runner fetches `project.json` and `blocks/manifest.json`
+(both required), then `navigation.json`, `appearance.json`,
+`connections.json` and `engines/manifest.json`, each of which may be absent.
+It asks for `auth.json` only when `project.json` declares an `identity`, and
+for `capabilities/manifest.json` only when the boot script locks one.
 
-Source: `packages/runner/src/load-envelope.ts` (`loadEnvelope`, `wantsAuthJson`).
+**Manifest locks.** `pwf build` writes the SHA-256 of `blocks/manifest.json`,
+`engines/manifest.json` and, when there is one, `capabilities/manifest.json`
+into the boot script (`runApp({ manifestLocks })`). A manifest whose bytes do
+not hash to its lock stops the app before it mounts (`unapproved blocks
+manifest`), so a page cannot be pointed at other bundles than the ones built
+with it.
+
+Source: `packages/runner/src/load-envelope.ts` (`loadEnvelope`, `wantsAuthJson`),
+`packages/runner/src/run-app.ts` (`manifestLocks`).
 
 ## `project.json`
 
-The runner's read contract is `PwappProject`. Two fields are required.
+The runner's read contract is `PwappProject`. Three fields are required.
 
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `entrySurfaceId` | `string` | yes | page key of the entry page (`/` and `#/` resolve here) |
 | `surfaceOrder` | `string[]` | yes | every page key, in order; this is the route table |
-| `surfaceReceiptFiles` | `Record<key, path>` | no | page key → receipt path relative to `source`; absent ⇒ `surfaces/<key>.receipt.json` |
+| `surfaceReceiptFiles` | `Record<key, path>` | yes | page key → receipt path relative to `source`, for every page. 5.0 infers no path: a page without an entry fails when it is requested |
 | `schemaVersion` | `string \| number` | no | `"1.0.0"` today |
 | `id` | `string` | no | the app's slug; keys the app session in session storage |
 | `title` | `string` | no | document title, and the prefix of every page title |
@@ -115,7 +128,7 @@ page. It never falls back to the entry page.
 Links inside receipts are written **root-relative to the app**: `/people`,
 `/people/`, or `/` for the entry page. At render time the runner rewrites
 every internal string under a `href` prop or any prop ending in `Href`
-(`ctaHref`, `linkHref`) into the active router's form. Absolute-scheme URLs
+(such as `linkHref`) into the active router's form. Absolute-scheme URLs
 (`https:`, `mailto:`) and fragment links (`#…`) are left alone. An unknown key
 is still rewritten, so the click lands on the in-app not-found page.
 
@@ -143,19 +156,33 @@ Source: `types.ts` (`SurfaceReceipt`, `SurfaceBlockNode`), `run-app.ts` (`route(
 
 A pwapp ships no atom source. Of the nine atom kinds the contracts define
 (`block`, `surface`, `capability`, `ui-appearance`, `pattern`, `icon-set`,
-`connector`, `provider`, `auth-provider`), two travel in a built app, both
-as compiled ESM: **blocks** (one bundle per block type any page uses, listed
-in `blocks/manifest.json`) and **connector/provider engines** (one per
-declared connection, listed in `engines/manifest.json`). Surfaces travel as
-receipts; appearance travels as `appearance.json`.
+`connector`, `provider`, `auth-provider`), three travel in a built app as
+compiled ESM: **blocks** (one bundle per block type any page uses, listed
+in `blocks/manifest.json`), **connector/provider engines** (one per
+declared connection, listed in `engines/manifest.json`) and, from 5.0,
+**capability modules** (one per capability namespace the app calls, listed
+in `capabilities/manifest.json`; see
+[Capabilities](/authoring/define-capability)). Surfaces travel as receipts;
+appearance travels as `appearance.json`.
 
 Each `blocks/manifest.json` entry is a `DynamicBlockDescriptor`:
 
 ```json
 { "blockType": "navbar", "moduleUrl": "blocks/navbar.3f9c1a2b.mjs",
-  "integrity": "<sha256 hex>", "publisher": "example",
-  "publisherVerified": true, "definition": { "name": "navbar" } }
+  "integrity": "<sha256 hex>", "execution": { "mode": "trusted", "profile": "native" },
+  "publisher": "@pwpack/foundation", "publisherVerified": false,
+  "definition": { "name": "navbar", "props": [] } }
 ```
+
+(`definition.props` is the block's prop declarations, cut out here.)
+
+`execution` is the build's decision for that module, made against exact pins
+on the block's identity (app, pack, version, atom, pack digest, module
+digest): `trusted` with the `native` profile runs in the page; a block of a
+pack the build operator did not approve is drawn from its `view/1` data
+(`isolated`, `view/1`) or refused at build time (`EXECUTION_BLOCKED`,
+`PACK_NOT_APPROVED`). The runner follows it unless the host decides itself
+with `authorizeBlock` (see [Self-hosting](/self-host#mounting-the-runner)).
 
 A `moduleUrl` is relative to the app's folder — the folder that holds
 `blocks/` and `engines/` — not to the page that runs the app. The runner makes
@@ -166,9 +193,13 @@ still loads every module from the app's folder.
 
 Before evaluating a bundle the renderer fetches `moduleUrl`, hashes the bytes
 with SHA-256 and compares them to `integrity` (hex, or SRI `sha256-<base64>`).
-A missing or mismatching hash is a hard failure. Bundles keep `react` and
-`@pwfabric/*` external (a block may not import `zod`); the shell's import map points those
-specifiers at `./shims/*.mjs`.
+A missing or mismatching hash is a hard failure. Bundles keep `react`,
+`@pwfabric/*` and `lit-html` external (a block may not import `zod`); the
+shell's import map points those specifiers at `./shims/*.mjs`. `lit-html` is
+named in the import map, and `shims/lit-html.mjs` written, only when a block
+of the app imports it; it is never preloaded. (An app whose blocks import no
+`lit-html` has no `lit-html` entry in its map, nor in the policy's hash of
+it.)
 
 `engines/manifest.json` entries are either **bundled** (`moduleUrl` +
 `integrity`, same rule as blocks) or **declared** (an `engine` object and no
@@ -177,6 +208,7 @@ module — the runtime interprets it as data). Never both.
 Source: `packages/contracts/src/fabric/atom.ts` (`ATOM_KINDS`, `classifyAtom`),
 `packages/contracts/src/fabric/dynamic-artifact.ts` (`DynamicBlockDescriptor`),
 `packages/runtime/src/render/dynamic-block-loader.ts` (`verifyIntegrity`),
+`packages/core/src/blocks/host-imports.ts` (`BLOCK_HOST_IMPORTS`),
 `types.ts` (`PwappEngineDescriptor`).
 
 ## The other envelope files
@@ -213,9 +245,8 @@ A built app contains its shell; serving the folder is the whole self-host. `inde
 ```html
 <link rel="stylesheet" href="./assets/theme.css" />
 <script type="importmap">{ "imports": { "react": "./shims/react.mjs", "...": "..." } }</script>
-<script src="./assets/embed.js"></script>
-<script src="./assets/seed.js"></script>
-<div id="root"></div>
+<script async src="./assets/embed.js"></script>
+<div id="root"><div id="pw-root" data-pw-static="home">…the page's first frame…</div></div>
 <script type="module" src="./assets/boot.js"></script>
 ```
 
@@ -224,24 +255,29 @@ and `assets/boot.js` is:
 ```js
 import { runApp } from './runner.js'
 
-runApp({ source: './pwpack', blocks: './blocks/', engines: './engines', router: 'hash' })
+runApp({ manifestLocks: { blocks: '<sha256>', engines: '<sha256>' }, source: './pwpack',
+  blocks: './blocks/', engines: './engines', renderer: './assets/embed.js', router: 'hash' })
 ```
 
-The import map is the only inline script, so the built Content Security
-Policy allows it by hash and blocks any other inline script.
+The shell's own inline scripts are allowed by their hashes in the built
+Content Security Policy, which blocks any other inline script.
 
 `runApp` reads the envelope from `source`, mounts into `mount`, resolves the
 router, and per route: fetches the receipt, rewrites hrefs, fills the navbar,
 sets the title, and calls `window.PWFabric.render(...)` in `fat` mode with the
-block manifest and appearance. The renderer is `embed.js`; if `window.PWFabric`
-is missing the runner throws. When the app declares sign-in, receipts are
-fetched with an `x-app-session` header; a plain static host ignores it.
+block manifest and appearance. The renderer is `embed.js`, which the runner
+adds to the page the first time it draws one (a visitor held at the sign-in
+gate never downloads it). The page that was drawn before is unmounted before
+the next is drawn. When the app declares sign-in, receipts are fetched with
+an `x-app-session` header; a plain static host ignores it.
 
 Starting from a bare envelope instead, you must supply what a built app
 ships: `embed.js`, `runner.js`, the shims and import map, and a
-`blocks/manifest.json` pointing at bundles you host.
+`blocks/manifest.json` pointing at bundles you host. Both come from
+`@pwfabric/runner` (its `embed.js` and `static.js` entries); 5.0 removed the
+separate `@pwfabric/embed` package.
 
-Source: `run-app.ts` (`runApp`), `helpers.ts` (`fetchJson`),
+Source: `run-app.ts` (`runApp`), `mount-app.ts`, `helpers.ts` (`fetchJson`),
 `packages/cli/src/dev/shell.ts` (`buildShellHtml`, `bootScript`).
 
 ## Versioning
@@ -250,26 +286,30 @@ Source: `run-app.ts` (`runApp`), `helpers.ts` (`fetchJson`),
   The runner types it `string | number` and does not branch on it.
 - There is **no contracts-version field** in the envelope. Compatibility is
   carried by the copies inside the built app: `assets/runner.js` and
-  `assets/embed.js` are whatever `@pwfabric/runner` / `@pwfabric/embed` the
-  builder used, and block bundles are pinned by hash.
-- The one compatibility rule in code is the legacy fallback: no
-  `surfaceReceiptFiles` ⇒ `surfaces/<key>.receipt.json` for every key.
+  `assets/embed.js` are whatever `@pwfabric/runner` the builder used, and
+  block bundles are pinned by hash. Rebuild an app to move it to a new
+  engine; do not swap files in a built one (the hashes would no longer
+  match).
+- 5.0 dropped the 4.x fallback that read `surfaces/<key>.receipt.json` for a
+  page `surfaceReceiptFiles` did not name: the map is required.
 
 Source: `types.ts` (`PwappProject.schemaVersion`), `helpers.ts` (`receiptFilesOf`).
 
 ## Worked example
 
-A two-page app. `pwpack/project.json`:
+A two-page app on the foundation, built with `pwf build`. `pwpack/project.json`
+(the app's words under `messages` cut short):
 
 ```json
 {
   "schemaVersion": "1.0.0",
-  "id": "example-analytics",
+  "id": "@pwpack/local/example-analytics",
   "title": "Example Analytics",
+  "locale": "en",
+  "messages": { "notFound.title": "Page not found", "ui.menu.open": "Open menu" },
   "entrySurfaceId": "home",
   "surfaceOrder": ["home", "people"],
-  "surfaceReceiptFiles": { "home": "surfaces/home.receipt.json", "people": "surfaces/people.receipt.json" },
-  "identity": { "required": false, "topology": "app", "methods": [] }
+  "surfaceReceiptFiles": { "home": "surfaces/home.receipt.json", "people": "surfaces/people.receipt.json" }
 }
 ```
 
@@ -281,18 +321,34 @@ A two-page app. `pwpack/project.json`:
 {
   "title": "Home",
   "blocks": [
-    { "id": "nav",  "type": "navbar", "props": { "links": [], "logoText": "Example Analytics", "showCTA": false } },
-    { "id": "hero", "type": "hero",   "props": { "title": "Example Analytics", "ctaHref": "/people" } }
-  ],
-  "appearance": { "config": { "theme": { } } },
-  "capabilities": []
+    {
+      "id": "nav",
+      "type": "navbar",
+      "props": { "logoText": "Example Analytics", "links": [], "drawerChildren": ["nav-start"], "skipTo": "main" },
+      "children": [
+        { "id": "nav-start", "type": "button", "props": { "label": "See the people", "href": "/people", "variant": "primary", "size": "small" } }
+      ]
+    },
+    {
+      "id": "main",
+      "type": "section",
+      "props": { "landmark": "main" },
+      "children": [
+        { "id": "title", "type": "heading", "props": { "text": "Example Analytics", "level": "h1" } },
+        { "id": "more", "type": "link", "props": { "text": "Who is on the team", "href": "/people" } }
+      ]
+    }
+  ]
 }
 ```
 
-`blocks/manifest.json` lists `navbar` and `hero` as in the descriptor above.
-Served in hash mode: `#/people` renders `people.receipt.json`; the navbar's
-empty `links` are filled as `#/` and `#/people`; the hero's `ctaHref` becomes
-`#/people`; `#/nowhere` renders the not-found page.
+`blocks/manifest.json` lists `navbar`, `button`, `section`, `heading` and
+`link` as in the descriptor above. Served in hash mode: `#/people` renders
+`people.receipt.json`; the navbar's empty `links` are filled as `#/` and
+`#/people`; the button's and the link's `href` become `#/people`;
+`#/nowhere` renders the not-found page. The call to action is a child of the
+navbar (foundation 4.1 has no `showCTA`): named in `drawerChildren`, it sits
+in the bar on a wide screen and at the end of the drawer on a phone.
 
 ## Not the same thing: the pwpack source archive
 
@@ -300,9 +356,10 @@ A **pwpack** archive (`.pwpack`, see the `pwpack-format` document of the
 [specification](/specification)) carries atom source trees under `atoms/`
 (`atoms/blocks/`, `atoms/capabilities/`, `atoms/appearance/`,
 `atoms/patterns/`, `atoms/icons/`, `atoms/connectors/`, `atoms/providers/`,
-`atoms/auth/`) and the app's own files under `app/` (`app/surfaces/` and the
-rest). The older layout, with the same families at the archive root, is still
-accepted. A tool that
+`atoms/auth/`, shared code under `atoms/lib/`) and the app's own files under
+`app/` (`app/surfaces/` and the rest). 5.0 accepts this layout only: atom
+families at the archive root are an error (`LAYOUT_ROOTLESS`,
+`LAYOUT_MIXED`). A tool that
 consumes it classifies each path into an atom kind (`classifyAtom` in
 `atom.ts`) and compiles it. It is not an app envelope; the runner cannot run
 it.

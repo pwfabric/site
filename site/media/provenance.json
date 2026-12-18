@@ -3,9 +3,9 @@
   "items": [
     {
       "path": "media/favicon.svg",
-      "hash": "sha256:fca6f641576a7567b183cea43505f148a85badd9e8fe4b2d8f7e9bcce465514a",
-      "source": "uploaded",
-      "createdAt": "2026-12-07T12:00:00.000Z",
+      "hash": "sha256:5277dc04c33febc6e9a84762a7472d7bc3102a1657d0b6656ff6103e186e807a",
+      "source": "generated",
+      "createdAt": "2026-12-17T12:02:02.978Z",
       "license": "Proprietary — PhiMajor Solutions"
     },
     {
@@ -36,6 +36,62 @@
       "hash": "sha256:5193d30e464e1bc98aa3509280a12ec9ec4ed98d72895b0c58a37e5fb187883a",
       "source": "uploaded",
       "createdAt": "2026-12-07T12:00:00.000Z",
+      "license": "Proprietary — PhiMajor Solutions"
+    },
+    {
+      "path": "media/architecture-flow.svg",
+      "hash": "sha256:f0d7e735262d5004c8394f1f3d0cd19fea0d517257e39745615d951e3f9dba96",
+      "source": "generated",
+      "createdAt": "2026-12-17T10:45:20.430Z",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "media/architecture-flow-narrow.svg",
+      "hash": "sha256:98cbaabea8224966285454e8a5c4813efd36329aa0c88ebf1d5d27de868395d1",
+      "source": "generated",
+      "createdAt": "2026-12-17T09:51:33.623Z",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "media/architecture-stack.svg",
+      "hash": "sha256:27f93e15ff6805a0c701a0cac3f4bacd96f5846e25a6a848c2d3d5a7a149d3e3",
+      "source": "generated",
+      "createdAt": "2026-12-17T09:51:33.633Z",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "media/architecture-stack-narrow.svg",
+      "hash": "sha256:effa223388acdc4af11c84ffb141b463af1054fb49f5b7f6f896f6af4dfaa1cf",
+      "source": "generated",
+      "createdAt": "2026-12-17T09:51:33.641Z",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "media/hero-glass.svg",
+      "hash": "sha256:6f33f52f84595ef453310168acd26e480634faf06740625ff26c2678dc328c0d",
+      "source": "generated",
+      "createdAt": "2026-12-17T10:42:16.099Z",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "media/waves.svg",
+      "hash": "sha256:b1c0949a57158d33a4b1819cb473eb51624a51538913b69a0bf0a24cc5167103",
+      "source": "generated",
+      "createdAt": "2026-12-17T10:42:16.113Z",
+      "license": "Apache-2.0"
+    },
+    {
+      "path": "media/pwfabric-mark.svg",
+      "hash": "sha256:b3228735d61516413a7c9dedaf9536c51cc53ee4cebcb36013fca5fd8be3efab",
+      "source": "generated",
+      "createdAt": "2026-12-17T11:59:41.783Z",
+      "license": "Proprietary — PhiMajor Solutions"
+    },
+    {
+      "path": "media/pwfabric-mark-dark.svg",
+      "hash": "sha256:edaedc828efb529465721fcc6dcae426a2106ad9e5d8057cd97b2d569d4efa44",
+      "source": "generated",
+      "createdAt": "2026-12-17T11:59:41.796Z",
       "license": "Proprietary — PhiMajor Solutions"
     }
   ]

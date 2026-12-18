@@ -1,0 +1,51 @@
+{
+  "id": "site.terminal",
+  "kind": "block",
+  "version": "0.1.0",
+  "category": "site",
+  "name": "terminal",
+  "state": "experimental",
+  "description": "A terminal window drawn for a landing page: a title bar with three dots and a title, then commands and their output, each output line marked by its kind.",
+  "tags": ["terminal", "code", "hero", "landing"],
+  "knowledge": {
+    "purpose": "Shows a short command-line session in a dark window: each command after a prompt, each result marked done or informational.",
+    "useCases": [
+      "The hero of a developer site: install, create and run in three commands",
+      "A band that shows the commands a page describes"
+    ],
+    "composesWith": ["layout.section", "layout.grid", "text.code"],
+    "antiPatterns": [
+      "Long listings or code to copy: use the code block",
+      "Output that was not printed by the commands shown"
+    ],
+    "implementation": "A <figure> with a glass panel behind it (glow: true) and a dark window: a title bar (three dots, the title) and a <pre> of lines. kind command: a prompt '$ ' and the text in bold white; ok: a green ✓; info: a cyan i; plain: the text alone, indented; blank: an empty line. Text wraps (pre-wrap). Colours are fixed: the window is dark in both modes. No script."
+  },
+  "definition": {
+    "props": [
+      { "name": "title", "type": "string", "default": "", "jsonSchema": { "type": "string", "maxLength": 80 }, "description": "The title bar's text." },
+      {
+        "name": "lines",
+        "type": "array",
+        "default": [],
+        "jsonSchema": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": { "type": "string", "maxLength": 200 },
+              "kind": { "type": "string", "enum": ["command", "ok", "info", "plain", "blank"] }
+            },
+            "required": ["kind"]
+          }
+        },
+        "description": "The session, line by line: command, ok, info, plain or blank."
+      },
+      { "name": "glow", "type": "boolean", "default": true, "jsonSchema": { "type": "boolean" }, "description": "Draw the tilted glass panel behind the window." },
+      { "name": "label", "type": "string", "default": "", "jsonSchema": { "type": "string", "maxLength": 200 }, "description": "What the session shows, for a screen reader. Empty: the title." }
+    ],
+    "defaultProps": { "title": "", "lines": [], "glow": true, "label": "" },
+    "canHaveChildren": false,
+    "icon": "$"
+  }
+}

@@ -1,14 +1,12 @@
 {
   "id": "@pwpack/local/pwfabric-site",
   "version": "0.1.0",
-  "formatVersion": "1.1",
-  "engines": {
-    "pwfabric": ">=4.0 <5"
-  },
+  "formatVersion": "1.3",
+  "runtime": "5",
   "requires": [
     {
       "id": "@pwpack/foundation",
-      "range": "^3.0.0"
+      "range": "^4.1.0"
     }
   ],
   "license": {
@@ -19,7 +17,10 @@
     "entry": "home",
     "surfaceOrder": [
       "home",
+      "architecture",
       "quickstart",
+      "foundation",
+      "docs",
       "cli",
       "packs",
       "authoring",
@@ -30,10 +31,16 @@
       "self-host/envelope",
       "self-host/data",
       "self-host/session",
+      "upgrading-to-5",
       "upgrading-to-4",
       "upgrading-to-3-5",
       "upgrading-to-3",
       "specification",
+      "examples",
+      "integrations",
+      "ai",
+      "changelog",
+      "contributing",
       "licence",
       "faq"
     ],
@@ -42,8 +49,8 @@
   "packs": [
     {
       "id": "@pwpack/foundation",
-      "version": "3.8.2",
-      "hash": "sha256:74350fe7de00d415d812950add15439520b8176878fd8b14b1a70a75bf1a71a0"
+      "version": "4.1.3",
+      "hash": "sha256:f14973a52884270da54d6d3121d784f820d0562ff2e3d7bd5a6860c24b2ec9a2"
     }
   ]
 }

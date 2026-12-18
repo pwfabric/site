@@ -1,7 +1,7 @@
 ---
 title: Data and receipts
 description: What a self-hosted pwapp puts on the wire when it has data — the source model the runtime expects, the exact endpoints it calls, the request and response shapes, and what your host must therefore serve or proxy.
-updated: 2026-12-13
+updated: 2026-12-18
 ---
 
 # Data and receipts
@@ -188,10 +188,10 @@ as an error, `ACCESS_RULE_MISSING` — with no `access` block, that is every
 model. Public data needs an explicit rule:
 
 ```json
-"access": { "roles": [], "rules": [
+{ "access": { "roles": [], "rules": [
   { "subject": "public", "model": "Product", "rule": "read" },
   { "subject": "member", "model": "Order",   "rule": "create, read own" }
-] }
+] } }
 ```
 
 `Record` is `{ id, entityType, …fields, createdAt, updatedAt }` — the stored
@@ -258,6 +258,41 @@ accept the record itself and may accept the mirrored envelope.
 
 Source: `packages/runtime/src/render/BehaviorSurfaceProvider.tsx` (`writer`),
 `packages/runtime/src/entity/http-connector.ts` (`create`, `request`).
+
+### A write action: its verb, its address and files
+
+A page's `write` action (`{ "type": "write", "sourceId", "op", "id",
+"values" }`) writes through a source the same way. Over HTTP (an `entity` source writes
+through its store), two of its members change where the request goes.
+
+**`method`** (`POST`, `PUT`, `PATCH` or `DELETE`) replaces the verb the
+`op` implies, and **`path`** goes under the source's endpoint, as
+`<endpoint>[/<id>]/<path>`. The request never leaves the source's address: a
+`..` segment or a host in `path` is refused. `POST <endpoint>/<id>/answer`
+is:
+
+```json
+{ "type": "write", "sourceId": "Question", "op": "update", "id": "{{item.id}}", "method": "POST", "path": "answer" }
+```
+
+**Files.** A rest write, or a bound form, whose values carry a `File` is sent
+as `multipart/form-data`: each file under its field's name (a list repeats
+the name), the other values as text. `statusKeys.progress` (of the write
+action, or of the form binding) follows the upload from 0 to 100 and returns
+to 0 when the write fails. A source that names an `entityType` or sets
+`serverQuery` is a record store and refuses a file, naming the field.
+
+A source that only a `write` action names (no form binding reads it) is
+write-only: it is not fetched at load or after a write. A rest source whose
+address has no host sends the page's own cookies (`credentials:
+"same-origin"`), so an HttpOnly session cookie of the page's own server
+reaches it; every other origin gets none. A refusal `{ "error": "text" }`
+keeps its text for the page; `{ "error": { "code", "message" } }` is read as
+before.
+
+Source: `packages/contracts/src/fabric/surface-schema.schema.ts` (the
+`write` action), `packages/runtime/src/render/source-writer.ts`,
+`packages/runtime/src/data/manager.ts`.
 
 ## Sources bound to a connection — declared engines
 
@@ -364,13 +399,17 @@ from `blocks/manifest.json`, and no API is needed to draw the page; the data
 calls above are the only ones it makes. If a receipt declares
 `platform/entities` and no facade was built, fat mode supplies an **offline**
 in-memory facade — `kind: 'entity'` sources and their writes work for the life
-of the tab and vanish on reload. **Thin** mode is a different embed path
-(`PWFabric.render(target, { surfaceId }, { apiBaseUrl })`) that fetches
+of the tab and vanish on reload. **Thin** mode is a different path of the
+renderer (`PWFabric.render(target, { surfaceId }, { apiBaseUrl })`) that fetches
 `GET {apiBaseUrl}/api/surfaces/:id/published` or `/api/surfaces/by-slug/:tenant/:slug`
 and needs a server that publishes surfaces at those paths; a pwapp never uses it.
 
-Source: `packages/embed/src/index.ts`, `fat.ts`,
-`capabilities-stub.ts`, `thin.ts`; `packages/runner/src/run-app.ts` (`mode: 'fat'`).
+The renderer is the runner's own (`@pwfabric/runner/embed`, built as
+`assets/embed.<hash>.js`); 5.0 removed the separate `@pwfabric/embed` package.
+
+Source: `packages/runner/src/embed/index.ts`, `…/embed/fat.ts`,
+`…/embed/capabilities-stub.ts`, `…/embed/thin.ts`;
+`packages/runner/src/mount-app.ts` (`mode: 'fat'`).
 
 ## What your host must provide
 

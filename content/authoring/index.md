@@ -1,73 +1,42 @@
 ---
 title: Authoring
-description: The Apache-2.0 package for writing your own blocks, factories and capabilities against the same contract the first-party ones use — what it exports, how to install it, and how a block you wrote reaches a page.
-updated: 2026-11-20
+description: Writing your own blocks, patterns and capabilities for PWFabric 5.0 — the files each one is, how pwf checks and packs them, and how a block you wrote reaches a page.
+updated: 2026-12-18
 ---
 
 # Authoring
 
-`@pwfabric/authoring` is the package a block author writes
-against. It exports `defineBlock`, `defineFactory` and `defineCapability`, a
-registry that turns block definitions into renderer components, and the
-validators a publish or install gate can run (the engine itself does not
-run them; a host's gate does). It is Apache-2.0: what you author against is
-an interface, and an interface must be free to adopt (see
-[Licensing](/licence)).
+What you author for PWFabric is files in a pack (or in an app), not calls to
+a library. In 5.0 there are three kinds:
+
+| You write | Files | Page |
+|---|---|---|
+| A **block**: a unit a page places | `atoms/blocks/<category>/<name>/manifest.json` and `component.tsx` | [Writing a block](/authoring/define-block) |
+| A **pattern**: a block tree with slots, applied to make a page | `atoms/patterns/<name>.json` | [Patterns](/authoring/define-factory) |
+| A **capability**: functions an app calls, with no view of its own | `atoms/capabilities/<name>/manifest.json` and `handler.ts` | [Capabilities](/authoring/define-capability) |
+
+The command line writes the skeletons and checks the result, with no account
+and no network:
 
 ```bash
-pnpm add @pwfabric/authoring @pwfabric/contracts react
+pwf create --pack my-blocks --requires foundation.pwpack
+cd my-blocks
+pwf add block data/pricing-card       # a block's manifest and component
+pwf validate                          # 0 errors expected
+pwf pack                              # the .pwpack archive, with its content hash
 ```
 
-The packages install from the npm public registry, with no token (see the
-[quick start](/quickstart)). React 19 is a peer dependency. A block needs no validation library: its props
-are declared as data in its manifest (see [`defineBlock()`](/authoring/define-block#props)).
-`zod` 4 is used only by `defineFactory()`'s optional `configSchema` and by the
-tooling entry points (`@pwfabric/contracts/schemas`, `@pwfabric/core/schemas`,
-`@pwfabric/runtime/schemas`). The package depends on `@pwfabric/contracts`, `@pwfabric/core` and
-`@pwfabric/runtime` and re-exports everything `@pwfabric/runtime` exports, so a
-block module needs one import.
+[`pwf create --pack`](/cli#pwf-create---pack) writes an empty pack;
+`--requires` names a pack it stands on. The foundation is shipped with pwf:
+the `@pwfabric/cli` package carries it as `foundation/foundation.pwpack`.
 
-Source: `packages/authoring/package.json`,
-`packages/authoring/src/index.ts`.
-
-## The export surface
-
-Everything below is a named export of `@pwfabric/authoring`.
-
-| Group | Export | What it is |
-|---|---|---|
-| Block | [`defineBlock(options)`](/authoring/define-block) | A frozen, typed block definition: `type`, `name`, declared `props`, `defaultProps`, React `component` |
-| Block | `validateBlockDefinition({ type, name })` | The gate's field check; returns `BlockDefinitionIssue[]`, never throws |
-| Block | `isCustomBlockDefinition(value)` | Type guard for a definition |
-| Block | `createBlockInstance(definition, id, props?, children?)` | A block instance with `defaultProps` merged and the declared props applied; throws on a value that does not fit |
-| Factory | [`defineFactory(options)`](/authoring/define-factory) | A frozen factory: `build(config)` returns blocks with generated ids |
-| Factory | `isFactoryDefinition(value)` | Type guard for a factory |
-| Factory | `composeFactoryOutputs(...arrays)` | Flattens several `build()` results into one block array |
-| Factory | `wrapInContainer(blocks, props?)` | Wraps blocks in a `container` block |
-| Factory | `resetIdCounter()` | Resets the generated-id counter (tests) |
-| Capability | [`defineCapability()`](/authoring/define-capability) | A fluent `CapabilityBuilder`; re-exported from `@pwfabric/contracts` |
-| Capability | `CapabilityBuilder` | The builder class itself |
-| Registry | `createCustomBlockRegistry()` | A fresh `CustomBlockRegistry` |
-| Registry | `getCustomBlockRegistry()` · `resetGlobalRegistry()` | A process-wide singleton registry, and its reset |
-| Registry | `CustomBlockRegistry` | `register`, `registerMany`, `get`, `has`, `list`, `getByCategory`, `types`, `unregister`, `clear`, `size`, `getComponents()` |
-| Registry | `mergeRegistries(...registries)` | A new registry with every definition; throws on a duplicate `type` |
-| Registry | `mergeWithBaseComponents(base, registry)` | A component map: `base` spread first, the registry's components on top |
-| Validation | `validateProps(props, descriptors)` | `{ valid, props?, errors }` against declared props, values as written |
-| Validation | `validatePropsWithDefaults(props, descriptors)` | The props a block renders with (defaults, coercion, fallback to default); never fails |
-| Validation | `validateBlock(block, definition)` | Checks `type`, props, `canHaveChildren`, `allowedChildren` |
-| Validation | `validateBlockTree(blocks, registry)` | Walks a tree; blocks the registry does not know are skipped |
-| Validation | `createBlockValidator(definition)` · `createPropsValidator(descriptors)` | Curried forms of the two above |
-| Validation | `formatValidationErrors(errors)` · `hasErrors(result)` | `[CODE] at path: message` lines; a boolean |
-| Validation | `isBlock(value)` · `isBlockArray(value)` | Structural guards: `id`, `type`, `props` |
-| Types | `CustomBlockOptions`, `CustomBlockDefinition`, `CustomBlockComponent`, `CustomBlockComponentProps`, `CustomBlockContext` | The block shapes |
-| Types | `FactoryOptions`, `FactoryDefinition`, `FactoryConfig`, `BlockSpec`, `FactoryValidationResult`, `FactoryValidationError` | The factory shapes |
-| Types | `ICustomBlockRegistry`, `BlockValidationResult`, `BlockValidationError`, `PropsValidationResult`, `BlockDefinitionIssue` | Registry and validation shapes |
-| Types | `InferBlockProps<T>`, `InferFactoryConfig<T>` | Inference helpers: a definition's `TProps`, a factory's config |
-
-Source: `packages/authoring/src/index.ts`,
-`packages/authoring/src/registry.ts`,
-`packages/authoring/src/validation.ts`,
-`packages/authoring/src/types.ts`.
+**What 5.0 removed.** Up to 4.x a block module was written against
+`@pwfabric/authoring` (`defineBlock`, `defineFactory`, a custom block
+registry and validators), and the renderer seeded it as the global
+`__pwfabric_sdk`. 5.0 removes the package and the global: a block declares its
+props in its `manifest.json` and its component is a plain default export,
+which the compiler names `Component`. What replaces each part is on
+[Upgrading to 5.0](/upgrading-to-5) and on the pages above.
 
 ## How a block reaches a page
 
@@ -76,94 +45,72 @@ that travel with the app, and both of their shapes are defined in the open
 engine.
 
 **1. Source.** In a pwpack source tree a block is one folder:
-`atoms/blocks/<category>/<name>/component.tsx` (the `defineBlock` module) with a
-`manifest.json` beside it. An already-compiled block may ship as
-`atoms/blocks/<category>/<name>/bundle.mjs` instead of the `.tsx`. The manifest is an
-`AtomFileManifest`: `id`, `kind: "block"`, `version`, `name`, `state`
-(`stable` · `beta` · `alpha` · `deprecated` · `experimental`), and optional
-`category`, `description`, `tags`, a `knowledge` entry and, for blocks,
-`definition` — the block's authoring metadata (`props`, `defaultProps`, `canHaveChildren`, and
-optional `allowedParents`, `icon`, `traits`, `allowedChildTraits`). `definition.props`
-is the only definition of what the block takes: each prop's name, default,
-shape (`jsonSchema`), `bindable` and `copy`
-(see [`defineBlock()`](/authoring/define-block#props)).
+`atoms/blocks/<category>/<name>/component.tsx` with a `manifest.json` beside
+it. An already-compiled block may ship as
+`atoms/blocks/<category>/<name>/bundle.mjs` instead of the `.tsx`. The
+manifest is an `AtomFileManifest`: `id` (`<category>.<name>`), `kind:
+"block"`, `version`, `name`, `state` (`stable` · `beta` · `alpha` ·
+`deprecated` · `experimental`), and optional `category`, `description`,
+`tags`, a `knowledge` entry and `definition`, the block's own metadata:
+`props`, `defaultProps`, `canHaveChildren`, and optional `events`,
+`messages`, `allowedParents`, `icon`, `traits`, `allowedChildTraits`,
+`origins` and `tokens`. `definition.props` is the only definition of what the
+block takes: each prop's name, default, shape (`jsonSchema`), `bindable` and
+`copy` (see [Writing a block](/authoring/define-block#props)).
+`definition.events` lists the events it emits, each `<namespace>:<name>`.
 
-**2. Bundle.** Publishing compiles the source into one ES module per block
-type. The renderer's loader looks for the exports `Component` and
-`definition`; it also accepts a `default`, `component` or `render` export for
-the component. A fixed list of imports stays external and is resolved by the
-page's import map: `react`, `react/jsx-runtime`, `react-dom`,
-`@pwfabric/runtime` (and its `/data`, `/capability` and `/adapters` subpaths),
-`@pwfabric/contracts`, `@pwfabric/core` and `@pwfabric/authoring`. Anything
-else a block imports is bundled into it, except `zod`: a block that imports
-it is refused (`ZOD_IMPORT`), and no visitor's page carries it. The list is
-`BLOCK_HOST_IMPORTS` in `packages/core/src/blocks/host-imports.ts`.
+**2. Bundle.** `pwf build` compiles the source into one ES module per block
+type. The module exports `Component` (a React component; the compiler gives a
+default export that name) or, for a framework-neutral block, `mount` (with
+`html` and `sizing` beside it), and `definition`. A prebuilt `bundle.mjs`
+must export one of the two: 5.0 no longer accepts a `default`, `component` or
+`render` export in a compiled module. A fixed list of imports stays external
+and is resolved by the page's import map: `react`, `react/jsx-runtime`,
+`react-dom`, `@pwfabric/runtime` (and its `/data`, `/capability` and
+`/adapters` subpaths), `@pwfabric/contracts`, `@pwfabric/core`, and
+`lit-html` with the directives `class-map`, `style-map`, `repeat`,
+`if-defined`, `live` and `ref` (one shared module, served only when a block
+imports it). Anything else a block imports is bundled into it, except `zod`:
+a block that imports it is refused (`ZOD_IMPORT`). A relative import of a
+file that is neither shared code under `atoms/lib/` nor a `_shared-*` file is
+refused too (`NOT_A_COMPANION`). The list is `BLOCK_HOST_IMPORTS` in
+`packages/core/src/blocks/host-imports.ts`.
 
 **3. Manifest.** The app's `blocks/manifest.json` is a list of
-`DynamicBlockDescriptor` entries — `blockType`, `moduleUrl`, `integrity`
-(SHA-256 of the bundle bytes), `publisher`, `publisherVerified`, and a
-`definition` (`name`, optional `props`, `icon`, `category`, `defaultProps`,
-`canHaveChildren`, `propertySchema`). `props` is the manifest's
-`definition.props` without the parts written for people (`type`,
-`description`, `copy`, and prose inside the shapes); the renderer applies it
-before the block renders. Before evaluating a bundle the loader
-fetches it, hashes it and compares; a missing or mismatching hash is a hard
-failure, not a warning.
+`DynamicBlockDescriptor` entries: `blockType`, `moduleUrl`, `integrity`
+(SHA-256 of the bundle bytes), `execution` (the build's trust decision),
+`publisher`, `publisherVerified`, and a `definition` (`name`, optional
+`props`, `icon`, `category`, `defaultProps`, `canHaveChildren`,
+`propertySchema`). `props` is the manifest's `definition.props` without the
+parts written for people (`type`, `description`, `copy`, and prose inside the
+shapes); the renderer applies it before the block renders. Before evaluating
+a bundle the loader fetches it, hashes it and compares; a missing or
+mismatching hash is a hard failure, not a warning.
 
-The engine defines the shapes on both sides of that step, and
 `@pwfabric/compiler` turns a source tree into the bundle and manifest
-(`pwf build` runs it for you; see the [CLI](/cli#pwf-build)). What the finished
-files look like inside a built app, and how the runner reads them, is in
-[The envelope](/self-host/envelope#atoms-how-blocks-reach-the-page).
+(`pwf build` runs it for you; see the [CLI](/cli#pwf-build)). What the
+finished files look like inside a built app, and how the runner reads them,
+is in [The envelope](/self-host/envelope#atoms-how-blocks-reach-the-page).
 
 Source: `packages/contracts/src/fabric/atom.ts`
 (`ATOM_KIND_META.block.pathConvention`, `AtomFileManifest`,
 `AtomBlockDefinitionMetadata`),
 `packages/contracts/src/fabric/dynamic-artifact.ts`
 (`DynamicBlockDescriptor`, `DynamicBlockDefinition`),
-`packages/runtime/src/render/dynamic-block-loader.ts`
-(`BlockModule`, the export lookup order).
+`packages/contracts/src/fabric/block-module.ts` (`BlockMount`),
+`packages/runtime/src/render/dynamic-block-loader.ts` (the export lookup).
 
 ## Rendering a block locally
 
-None of the above is needed to see a block render in your own React tree. A
-registry turns definitions into the component map the renderer takes, and the
-renderer is exported by `@pwfabric/runtime` as `BlockSurfaceRenderer` (and so by
-this package too):
+The quickest way to see a block render is an app it is placed in:
+`pwf dev` builds the app, serves it, reloads on every change, and prints a
+prop that does not fit its declaration. A pack has no pages of its own: add
+it to an app with [`pwf add`](/cli#pwf-add) (its folder or its `.pwpack`) and
+place the block in a receipt by its type.
 
-```tsx
-import {
-  createCustomBlockRegistry,
-  BlockSurfaceRenderer,
-} from '@pwfabric/authoring'
-import { DEFAULT_BLOCK_LAYOUT } from '@pwfabric/contracts'
-import { PricingCard } from './atoms/blocks/content/pricing-card/component'
-
-const registry = createCustomBlockRegistry()
-registry.register(PricingCard)
-
-export function Preview() {
-  const surface = {
-    blocks: [
-      { id: 'card-1', type: 'pricing-card', props: { title: 'Pro', price: 29, features: ['Everything'] }, layout: DEFAULT_BLOCK_LAYOUT },
-    ],
-  }
-  return <BlockSurfaceRenderer surface={surface} components={registry.getComponents()} />
-}
-```
-
-`getComponents()` wraps each definition: it applies the block's declared
-`props` to the incoming props as the runtime does for a pack block (defaults
-filled in, lossless coercion, a value that does not fit kept as written and
-reported) and never throws. The component receives `props`, `blockId`, `children`
-and `context`, where `context` is narrowed to `theme`, `viewport` and
-`onEvent`.
-
-A pack block, whose props are declared in its `manifest.json`, is given to the
-renderer with its descriptor instead: see
+A React host that draws pages itself uses the renderer of
+`@pwfabric/runtime` (`BlockSurfaceRenderer`) with the descriptors of
+`blocks/manifest.json`: see
 [a block the app gives the renderer](/authoring/define-block#a-block-the-app-gives-the-renderer).
-
-Source: `packages/authoring/src/registry.ts`
-(`getComponents`, `createBlockComponentWrapper`, `mapToCustomBlockContext`),
-`packages/runtime/src/index.ts` (`SurfaceRenderer as BlockSurfaceRenderer`),
-`packages/runtime/src/render/types.ts` (`SurfaceRendererProps.components`).
+Code without React imports `@pwfabric/runtime/headless`: the state store,
+data sources, expressions and `executeSurfaceAction`.

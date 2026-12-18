@@ -18,6 +18,9 @@ import type { CSSProperties, ReactElement } from 'react'
 export interface NavbarStyleProps {
   readonly darkLogoSrc?: string
   readonly searchWidth?: number
+  readonly brandSize?: number
+  readonly searchCollapsed?: boolean
+  readonly linksCentered?: boolean
 }
 
 export interface NavbarStyleBlockProps {
@@ -38,6 +41,23 @@ function navbarCss(props: NavbarStyleProps): string {
   const width = props.searchWidth
   if (typeof width === 'number' && Number.isFinite(width) && width >= 80 && width <= 480) {
     css += `[data-block-type="navbar"] input[type="search"]{width:${Math.round(width)}px!important}\n`
+  }
+  const brand = props.brandSize
+  if (typeof brand === 'number' && Number.isFinite(brand) && brand >= 14 && brand <= 40) {
+    css += `[data-pw-nav-brand]{font-size:${Math.round(brand)}px!important;font-weight:800!important;letter-spacing:-0.02em}\n`
+  }
+  if (props.linksCentered === true) {
+    css += `nav[data-pw-nav-wide]{justify-content:center!important;column-gap:36px!important}\nnav[data-pw-nav-wide] a{font-size:15px!important}\n`
+  }
+  if (props.searchCollapsed === true) {
+    const open = typeof width === 'number' && Number.isFinite(width) && width >= 80 && width <= 480 ? Math.round(width) : 240
+    const form = '[data-block-type="navbar"] form[role="search"]'
+    css +=
+      `${form}{position:relative;width:40px;height:40px;box-sizing:border-box;justify-content:center;padding:0!important;border-radius:999px!important;transition:width .2s ease}\n` +
+      `${form} svg{pointer-events:none}\n` +
+      `${form} input[type="search"]{position:absolute;inset:0;width:100%!important;opacity:0;cursor:pointer}\n` +
+      `${form}:focus-within{width:${open}px;justify-content:flex-start;padding:0 12px!important}\n` +
+      `${form}:focus-within input[type="search"]{position:static;opacity:1;cursor:text}\n`
   }
   return css
 }

@@ -1,108 +1,110 @@
 ---
 title: Packs
-description: The two packs every PWFabric app is built from — foundation, the block vocabulary with six themes, and widgets, the occasional blocks — what each carries, where to get it and how an app uses it.
-updated: 2026-12-09
+description: The packs a PWFabric app is built from — the open foundation pack (Apache-2.0) that ships with pwf, what it carries and how an app pins it, the PhiWebs packs of the PhiWebs Market, and writing a pack of your own.
+updated: 2026-12-18
 ---
 
 # Packs
 
 An app does not bring its blocks with it: it stands on **packs**. A pack is a
 pwpack of atoms — blocks, patterns, themes, capabilities, connectors — that an
-app pins by content hash and draws its pages from. Every app starts from
-these two:
+app pins by content hash and draws its pages from. Every app stands on a
+foundation pack, and the open one is this:
 
-| Pack | Id | Stands on | Licence |
-|---|---|---|---|
-| foundation | `@pwpack/foundation` | — | proprietary |
-| widgets | `@pwpack/widgets` | foundation | proprietary |
+| Pack | Id | Version | Stands on | Licence |
+|---|---|---|---|---|
+| foundation | `@pwpack/foundation` | 4.1.3 | — | Apache-2.0 |
 
-Both are first-party packs of PhiMajor Solutions, offered through
-[PhiWebs](https://phiwebs.com). They are not open source and not part of the
-engine: each carries its own licence in its `LICENSE` file, and that licence
-does not allow redistributing the pack. They are available to PhiWebs
-subscribers and to commercial licensees — from their PhiWebs workspace after
-[`pwf login`](/cli#pwf-login) (see [`pwf add`](/cli#pwf-add)), or as a
-`.pwpack` file delivered to them. To start an app on them, run
-[`pwf create`](/cli#pwf-create) with the foundation pack.
+Foundation 4.1.3 is open source under the Apache License 2.0 and ships inside
+the PWFabric 5.0 command line (`@pwfabric/cli`, as
+`foundation/foundation.pwpack`): there is nothing to install and nothing to
+sign in to. Its source is [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation) in the engine
+repository. For a copy of the archive outside `pwf`, take
+`foundation/foundation.pwpack` from the `@pwfabric/cli` package on npm.
+Coming from 4.x, see [Upgrading to 5](/upgrading-to-5).
 
-Releases up to foundation 3.7.2 and widgets 3.0.4 were published under
-Apache-2.0; copies of those stay under that licence, but they are no longer
-published. A pack you write yourself is yours, under the licence you choose.
+A pack you write yourself is yours, under the licence you choose.
 
 ## foundation
 
-The floor every app stands on.
+The smallest general-purpose block library an app of any kind can be built
+from. A block that belongs to one line of business, a page pattern (hero,
+pricing, footer…) or a ready solution is not foundation's. What the engine
+already does is not a block either: repeating items (`repeat` on any block),
+conditions (`visibleWhen`), binding, state, events and behaviours, routing,
+sign-in and languages.
 
-- **52 blocks**: layout (container, section, grid, split-view, navbar,
-  bottom-bar, app-rail, announcement-bar), text (heading, text, prose, alert,
-  code), controls (button, link, icon, badge, chip, avatar, breadcrumb,
-  dropdown, pagination, copy-button, divider), forms (form, input, textarea,
-  select, checkbox, radio, toggle, segmented-control, date-input,
-  number-stepper, otp-input), data (list, repeater, table, money, progress,
-  skeleton), containers (card, accordion, tabs), feedback (spinner, toast,
-  radial-progress), overlays (modal, drawer, popover, tooltip) and image.
-- **26 patterns**: the page shells (top bar, bottom bar or no chrome, each
-  with a flow, grid, dense or split body), the page parts (page header, card
-  grid, callout, FAQ, footer, legal footnote, brand mark) and the form
-  family (contact form, sign-up, form card, auth card).
-- **6 themes**, each a whole identity with its own dark mode:
+- **57 blocks**:
+  - layout: container, grid, section, spacer, split-view, navbar, app-rail,
+    bottom-bar, sidebar, table-of-contents;
+  - text: heading, text, prose, alert, code;
+  - media: image, video, audio;
+  - controls: button, link, icon, badge, avatar, chip, breadcrumb, divider,
+    dropdown, pagination, theme-toggle, language-switch;
+  - forms: form, field, input, textarea, select, checkbox, radio, toggle,
+    slider, date-input, number-stepper, file-dropzone, segmented-control;
+  - data: table, list, definition-list, progress (a bar or a ring), skeleton;
+  - feedback: toast, spinner;
+  - overlays: modal, drawer, popover, tooltip;
+  - containers: card, accordion, tabs.
+- **One theme**, `theme-base`, with its own dark mode: white ground, grey
+  text and borders, one blue, system sans. Wear it to judge a layout, or
+  extend it (`"extends": "theme-base"`) to start a theme of your own.
+- **The icon dictionary** (98 icons, drawn by Lucide and Feather) and the
+  **REST connector**.
 
-| Theme | For |
-|---|---|
-| `theme-zinc` | A shop, a service, a product: system sans, near-black on white |
-| `theme-midnight` | Dashboards and internal tools: IBM Plex on deep navy, dark in both modes |
-| `theme-paper` | Magazines, journals, long guides: serif voice, 18px body, no shadows |
-| `theme-linen` | Cafés, bookings, local places: terracotta on cream, rounded, read on a phone |
-| `theme-slate` | Intranets, admin screens, reference docs: Inter at 15px, a tight rhythm |
-| `theme-ember` | A product launch or an event: amber on warm near-black, dark in both modes |
+Foundation carries no page patterns and no brand icons. An app that needs a
+brand mark (GitHub, LinkedIn…) draws it as its own icon file,
+`app/icons/<name>.svg`.
 
-- The icon dictionary (100 icons), four capabilities (`platform/entities`,
-  `platform/persistence`, `platform/navigation`, `platform/interaction`) and
-  the REST connector.
-
-## widgets
-
-The occasional blocks, kept off the floor so an app that never places them
-never lists them: rich-text editor, file dropzone, tag input, combobox,
-slider, chart, month calendar, rating, interactive map, carousel, video,
-embed, gallery, world clock, tree view, command palette and like button.
-
-## Using them
+## Using it
 
 ```bash
-pwf login                                          # once
-pwf create my-app --foundation @pwpack/foundation
+pwf create my-app
 cd my-app
-pwf add @pwpack/widgets   # only when a page places a widgets block
 pwf dev
 ```
 
-With a `.pwpack` delivered to you as a file, name its path instead
-(`--foundation ./foundation-x.y.z.pwpack`, `pwf add ../widgets-x.y.z.pwpack`),
-or put the foundation in the packs folder of `pwf`'s config folder
-(`%APPDATA%\pwfabric\packs` on Windows, `~/.config/pwfabric/packs`
-elsewhere), where `pwf create` without `--foundation` looks for it.
+[`pwf create`](/cli#pwf-create) stands the app on the foundation that ships
+with `pwf`, copies it into the app's `.pwf/packs/` and pins it in
+`pwpack.json` by content hash, so the app builds against exactly the pack it
+was written for, offline. A newer foundation comes with a newer
+`@pwfabric/cli`: [`pwf add`](/cli#pwf-add) re-pins the app on the
+`foundation/foundation.pwpack` inside it. A page names a theme in
+`app/definitions/appearance.json` (`{ "use": "theme-base" }`) or on its own
+receipt.
 
-[`pwf create`](/cli#pwf-create) and [`pwf add`](/cli#pwf-add) copy each pack
-into the app's `.pwf/packs/` and pin it in `pwpack.json` by content hash, so
-the app builds against exactly the pack it was written for, offline. A page
-names a theme in `app/definitions/appearance.json` (`{ "use": "theme-linen" }`)
-or on its own receipt.
+When a pinned pack's cache no longer matches its pin, the build refuses it
+(`PACK_PIN_MISMATCH`); a build operator can narrow which packs run at all
+with `PWF_TRUSTED_PACKS`. See [Upgrading to 5](/upgrading-to-5#3-pins-and-trust).
+
+## PhiWebs packs
+
+[PhiWebs](https://phiwebs.com), the platform PWFabric was built for, sells
+packs of its own in the PhiWebs Market, under `@pwpack/phiwebs/…`: widgets,
+themes, patterns, events and shop, among others. They are proprietary
+products, not open source and not part of PWFabric, and this site does not
+document them: see phiwebs.com. A PhiWebs customer installs one with
+[`pwf login`](/cli#pwf-login) and [`pwf add`](/cli#pwf-add) by its pack id.
+Nothing on this site, and nothing in the engine, needs them.
 
 ## Writing your own
 
-A pack of your own stands on foundation like any app does:
+A pack of your own stands on foundation like any app does. Name the
+foundation archive inside `@pwfabric/cli` (here, a local install):
 
 ```bash
-pwf create --pack my-blocks --requires foundation-1.0.0.pwpack
+pwf create --pack my-blocks --requires node_modules/@pwfabric/cli/foundation/foundation.pwpack
 cd my-blocks
 pwf add block data/pricing-card
 pwf validate
 pwf pack
 ```
 
-[`pwf create --pack`](/cli#pwf-create---pack) writes the empty pack,
+[`pwf create --pack`](/cli#pwf-create---pack) writes the empty pack
+(`"formatVersion": "1.3"`, `"runtime": "5"`),
 [`pwf add block`](/cli#pwf-add-block) a block's manifest and component, and
-[`defineBlock()`](/authoring/define-block) is the reference for the
-component. The pack format is in the
+[Writing a block](/authoring/define-block) is the reference for both.
+`pwf pack --out <folder>` writes the archive into that folder as
+`<name>-<version>.pwpack`. The pack format is in the
 [specification](/specification).

@@ -1,10 +1,9 @@
 {
-  "$comment": "The archive each pack site/pwpack.json pins is downloaded from: the GitHub release <name>@<version> of `repository`, file <name>-<version>.pwpack, checked against `sha256` here. These packs are proprietary: their archives are fetched at build time with a read token and never committed. See scripts/packs.mjs.",
-  "repository": "phiwebs/pwpacks",
+  "$comment": "The packs site/pwpack.json may pin, each with the sha256 of its archive. Only open packs: the foundation (Apache-2.0) ships with the pinned @pwfabric/cli as foundation/foundation.pwpack; scripts/packs.mjs checks it against the sha256 here and installs it. No download, no token. A new @pwfabric/cli with another foundation build fails that check until this file names it.",
   "packs": {
     "@pwpack/foundation": {
-      "version": "3.8.2",
-      "sha256": "dc3b94ff0ecda09447758506fbe1d98aa2e6e8017fc3602831bcef8c38dc264a"
+      "version": "4.1.3",
+      "sha256": "fce1c8c882b6de7286b9214155301f370ec7487675e05bd762281472ef857337"
     }
   }
 }

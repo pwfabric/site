@@ -1,0 +1,3251 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "foundation",
+  "version": "1.0.0",
+  "kind": "surface",
+  "title": "Foundation",
+  "description": "The foundation pack every PWFabric app stands on — what a foundation carries, the open foundation 4.1.3 (Apache-2.0) that ships with pwf, how an app pins it, and writing a foundation of your own.",
+  "layout": false,
+  "blocks": [
+    {
+      "id": "nav",
+      "type": "navbar",
+      "style": {
+        "position": "sticky",
+        "top": "0",
+        "zIndex": "var(--pw-z-sticky, var(--pw-z-nav))",
+        "backgroundColor": "var(--pw-color-background)",
+        "maxHeight": "100dvh",
+        "overflowY": "auto"
+      },
+      "props": {
+        "logoSrc": "pwpack/media/pwfabric-mark.svg",
+        "logoText": "pwfabric",
+        "logoHref": "/",
+        "links": [
+          {
+            "label": "Docs",
+            "href": "/docs"
+          },
+          {
+            "label": "Specification",
+            "href": "/specification"
+          },
+          {
+            "label": "Foundation",
+            "href": "/foundation"
+          },
+          {
+            "label": "Examples",
+            "href": "/examples"
+          },
+          {
+            "label": "AI Development",
+            "href": "/ai"
+          },
+          {
+            "label": "GitHub ↗",
+            "href": "https://github.com/pwfabric/pwfabric"
+          }
+        ],
+        "showSearch": true,
+        "searchPlaceholder": "Search documentation…",
+        "contentMaxWidth": 1440,
+        "drawerLinks": [
+          {
+            "label": "Overview",
+            "href": "/"
+          },
+          {
+            "label": "Architecture",
+            "href": "/architecture"
+          },
+          {
+            "label": "Quickstart",
+            "href": "/quickstart"
+          },
+          {
+            "label": "Foundation",
+            "href": "/foundation"
+          },
+          {
+            "label": "Documentation",
+            "href": "/docs",
+            "items": [
+              {
+                "label": "Overview",
+                "href": "/docs"
+              },
+              {
+                "label": "CLI",
+                "href": "/cli"
+              },
+              {
+                "label": "Packs",
+                "href": "/packs"
+              },
+              {
+                "label": "Authoring",
+                "href": "/authoring"
+              },
+              {
+                "label": "Self-hosting",
+                "href": "/self-host"
+              },
+              {
+                "label": "Upgrading to 5",
+                "href": "/upgrading-to-5"
+              },
+              {
+                "label": "Upgrading to 4",
+                "href": "/upgrading-to-4"
+              },
+              {
+                "label": "Upgrading to 3.5",
+                "href": "/upgrading-to-3-5"
+              },
+              {
+                "label": "Upgrading to 3.0",
+                "href": "/upgrading-to-3"
+              }
+            ]
+          },
+          {
+            "label": "Specification",
+            "href": "/specification"
+          },
+          {
+            "label": "Examples",
+            "href": "/examples"
+          },
+          {
+            "label": "Integrations",
+            "href": "/integrations"
+          },
+          {
+            "label": "AI development",
+            "href": "/ai"
+          },
+          {
+            "label": "Changelog",
+            "href": "/changelog"
+          },
+          {
+            "label": "Contributing",
+            "href": "/contributing"
+          },
+          {
+            "label": "Licensing",
+            "href": "/licence"
+          },
+          {
+            "label": "FAQ",
+            "href": "/faq"
+          },
+          {
+            "label": "PhiWebs Studio ↗",
+            "href": "https://phiwebs.com/en/"
+          }
+        ],
+        "skipTo": "article",
+        "drawerChildren": [
+          "get-started"
+        ],
+        "logoHeight": 26
+      },
+      "layout": {
+        "widthScope": {
+          "xs": "viewport"
+        }
+      },
+      "children": [
+        {
+          "id": "theme-phone",
+          "type": "theme-toggle",
+          "props": {
+            "variant": "icon"
+          },
+          "layout": {
+            "showOn": [
+              "xs",
+              "sm"
+            ]
+          }
+        },
+        {
+          "id": "view-github",
+          "type": "button",
+          "props": {
+            "label": "View on GitHub",
+            "href": "https://github.com/pwfabric/pwfabric",
+            "target": "_blank",
+            "variant": "outline",
+            "size": "medium",
+            "icon": "github",
+            "iconPosition": "left"
+          },
+          "layout": {
+            "hideOn": [
+              "xs",
+              "sm"
+            ]
+          }
+        },
+        {
+          "id": "get-started",
+          "type": "button",
+          "props": {
+            "label": "Get Started",
+            "href": "/quickstart",
+            "variant": "primary",
+            "size": "small"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nav-style",
+      "type": "navbar-style",
+      "style": {
+        "position": "absolute"
+      },
+      "props": {
+        "darkLogoSrc": "/pwpack/media/pwfabric-mark-dark.svg",
+        "searchWidth": 240,
+        "brandSize": 26,
+        "searchCollapsed": true,
+        "linksCentered": true
+      }
+    },
+    {
+      "id": "landing-style",
+      "type": "landing-style",
+      "props": {},
+      "style": {
+        "position": "absolute"
+      }
+    },
+    {
+      "id": "article",
+      "type": "container",
+      "props": {
+        "direction": "column",
+        "padding": 0,
+        "gap": 0,
+        "landmark": "main"
+      },
+      "children": [
+        {
+          "id": "hero",
+          "type": "section",
+          "props": {
+            "paddingY": 28,
+            "paddingX": "clamp(16px, 2.8vw, 40px)",
+            "backgroundGradient": {
+              "type": "radial",
+              "at": "80% 20%",
+              "from": "secondary",
+              "to": "background"
+            }
+          },
+          "children": [
+            {
+              "id": "container-147",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "padding": 0,
+                "gap": 0
+              },
+              "style": {
+                "width": "100%",
+                "maxWidth": "1368px",
+                "marginInline": "auto",
+                "boxSizing": "border-box"
+              },
+              "children": [
+                {
+                  "id": "hero-grid",
+                  "type": "grid",
+                  "props": {
+                    "columns": 2,
+                    "columnsXs": 1,
+                    "gap": 56,
+                    "alignItems": "center"
+                  },
+                  "children": [
+                    {
+                      "id": "container-146",
+                      "type": "container",
+                      "props": {
+                        "direction": "column",
+                        "padding": 0,
+                        "gap": 22
+                      },
+                      "children": [
+                        {
+                          "id": "container-129",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "borderRadius": "var(--pw-border-radius-full)",
+                            "backgroundColor": "color-mix(in srgb, var(--pw-color-primary) 14%, var(--pw-color-card))"
+                          },
+                          "style": {
+                            "padding": "5px 14px",
+                            "alignSelf": "flex-start"
+                          },
+                          "children": [
+                            {
+                              "id": "text-128",
+                              "type": "text",
+                              "props": {
+                                "content": "Foundation",
+                                "fontSize": 15,
+                                "fontWeight": "bold",
+                                "color": "var(--pw-color-primary)"
+                              },
+                              "style": {
+                                "whiteSpace": "nowrap"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "hero-title",
+                          "type": "hero-heading",
+                          "props": {
+                            "text": "Composable building blocks\nfor",
+                            "accent": "evolving applications.",
+                            "level": 1,
+                            "size": "lg"
+                          }
+                        },
+                        {
+                          "id": "text-130",
+                          "type": "text",
+                          "props": {
+                            "content": "The foundation pack carries the UI primitives, the base theme and the icons a PWFabric app is made of, with each block’s props, events and knowledge declared as data. Apache-2.0, shipped with pwf.",
+                            "fontSize": 17,
+                            "color": "var(--pw-color-text-muted)",
+                            "lineHeight": 1.5
+                          },
+                          "style": {
+                            "maxWidth": "570px"
+                          }
+                        },
+                        {
+                          "id": "container-133",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 20,
+                            "wrap": true,
+                            "align": "center"
+                          },
+                          "children": [
+                            {
+                              "id": "button-131",
+                              "type": "button",
+                              "props": {
+                                "label": "Get Started",
+                                "href": "/quickstart",
+                                "variant": "primary",
+                                "size": "large",
+                                "icon": "arrow-right",
+                                "iconPosition": "right"
+                              }
+                            },
+                            {
+                              "id": "button-132",
+                              "type": "button",
+                              "props": {
+                                "label": "Read the Docs",
+                                "href": "/packs",
+                                "variant": "outline",
+                                "size": "large",
+                                "icon": "book",
+                                "iconPosition": "left"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "hero-checks",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 18,
+                            "wrap": true,
+                            "align": "center"
+                          },
+                          "children": [
+                            {
+                              "id": "container-136",
+                              "type": "container",
+                              "props": {
+                                "direction": "row",
+                                "padding": 0,
+                                "gap": 7,
+                                "wrap": false,
+                                "align": "center",
+                                "keepRow": true
+                              },
+                              "children": [
+                                {
+                                  "id": "icon-134",
+                                  "type": "icon",
+                                  "props": {
+                                    "name": "check",
+                                    "size": "sm",
+                                    "color": "var(--pw-color-primary)"
+                                  }
+                                },
+                                {
+                                  "id": "text-135",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "UI primitives",
+                                    "fontSize": 13.5,
+                                    "color": "var(--pw-color-text-muted)"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "container-139",
+                              "type": "container",
+                              "props": {
+                                "direction": "row",
+                                "padding": 0,
+                                "gap": 7,
+                                "wrap": false,
+                                "align": "center",
+                                "keepRow": true
+                              },
+                              "children": [
+                                {
+                                  "id": "icon-137",
+                                  "type": "icon",
+                                  "props": {
+                                    "name": "check",
+                                    "size": "sm",
+                                    "color": "var(--pw-color-primary)"
+                                  }
+                                },
+                                {
+                                  "id": "text-138",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "A base theme and icons",
+                                    "fontSize": 13.5,
+                                    "color": "var(--pw-color-text-muted)"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "container-142",
+                              "type": "container",
+                              "props": {
+                                "direction": "row",
+                                "padding": 0,
+                                "gap": 7,
+                                "wrap": false,
+                                "align": "center",
+                                "keepRow": true
+                              },
+                              "children": [
+                                {
+                                  "id": "icon-140",
+                                  "type": "icon",
+                                  "props": {
+                                    "name": "check",
+                                    "size": "sm",
+                                    "color": "var(--pw-color-primary)"
+                                  }
+                                },
+                                {
+                                  "id": "text-141",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "Executable knowledge",
+                                    "fontSize": 13.5,
+                                    "color": "var(--pw-color-text-muted)"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "container-145",
+                              "type": "container",
+                              "props": {
+                                "direction": "row",
+                                "padding": 0,
+                                "gap": 7,
+                                "wrap": false,
+                                "align": "center",
+                                "keepRow": true
+                              },
+                              "children": [
+                                {
+                                  "id": "icon-143",
+                                  "type": "icon",
+                                  "props": {
+                                    "name": "check",
+                                    "size": "sm",
+                                    "color": "var(--pw-color-primary)"
+                                  }
+                                },
+                                {
+                                  "id": "text-144",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "Compose and extend",
+                                    "fontSize": 13.5,
+                                    "color": "var(--pw-color-text-muted)"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "playground",
+                      "type": "card",
+                      "props": {
+                        "padding": 0,
+                        "gap": 0,
+                        "glass": "lg",
+                        "shadow": "xl",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-118",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 10,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "style": {
+                            "padding": "16px 20px",
+                            "borderBottom": "1px solid var(--pw-color-border)"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-114",
+                              "type": "icon",
+                              "props": {
+                                "name": "layers",
+                                "size": "md",
+                                "color": "var(--pw-color-primary)"
+                              }
+                            },
+                            {
+                              "id": "text-115",
+                              "type": "text",
+                              "props": {
+                                "content": "Component Playground",
+                                "fontWeight": "bold",
+                                "fontSize": 16
+                              },
+                              "style": {
+                                "whiteSpace": "nowrap"
+                              }
+                            },
+                            {
+                              "id": "badge-116",
+                              "type": "badge",
+                              "props": {
+                                "text": "In development",
+                                "variant": "warning",
+                                "size": "sm",
+                                "rounded": true
+                              }
+                            },
+                            {
+                              "id": "container-117",
+                              "type": "container",
+                              "props": {
+                                "direction": "row",
+                                "padding": 0,
+                                "gap": 10,
+                                "wrap": false,
+                                "align": "center",
+                                "keepRow": true
+                              },
+                              "style": {
+                                "marginLeft": "auto"
+                              },
+                              "children": [
+                                {
+                                  "id": "pg-device",
+                                  "type": "segmented-control",
+                                  "props": {
+                                    "label": "Device",
+                                    "hideLabel": true,
+                                    "options": [
+                                      {
+                                        "label": "Desktop",
+                                        "value": "desktop"
+                                      },
+                                      {
+                                        "label": "Tablet",
+                                        "value": "tablet"
+                                      },
+                                      {
+                                        "label": "Phone",
+                                        "value": "phone"
+                                      }
+                                    ],
+                                    "value": "desktop",
+                                    "size": "sm",
+                                    "wrap": false
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "grid-126",
+                          "type": "grid",
+                          "props": {
+                            "columns": 2,
+                            "columnsXs": 1,
+                            "gap": 0,
+                            "alignItems": "stretch"
+                          },
+                          "children": [
+                            {
+                              "id": "container-124",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 0,
+                                "gap": 8
+                              },
+                              "style": {
+                                "padding": "14px 20px",
+                                "borderRight": "1px solid var(--pw-color-border)"
+                              },
+                              "children": [
+                                {
+                                  "id": "text-119",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "Props",
+                                    "fontWeight": "bold",
+                                    "fontSize": 14
+                                  }
+                                },
+                                {
+                                  "id": "container-121",
+                                  "type": "container",
+                                  "props": {
+                                    "direction": "row",
+                                    "padding": 0,
+                                    "gap": 12,
+                                    "wrap": false,
+                                    "align": "center",
+                                    "keepRow": true,
+                                    "justify": "between"
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "text-120",
+                                      "type": "text",
+                                      "props": {
+                                        "content": "variant",
+                                        "fontSize": 14,
+                                        "color": "var(--pw-color-text)"
+                                      },
+                                      "style": {
+                                        "flex": "1 1 auto"
+                                      }
+                                    },
+                                    {
+                                      "id": "pg-variant",
+                                      "type": "select",
+                                      "props": {
+                                        "name": "pg-variant",
+                                        "label": "variant",
+                                        "hideLabel": true,
+                                        "options": [
+                                          {
+                                            "label": "primary",
+                                            "value": "primary"
+                                          },
+                                          {
+                                            "label": "secondary",
+                                            "value": "secondary"
+                                          },
+                                          {
+                                            "label": "accent",
+                                            "value": "accent"
+                                          },
+                                          {
+                                            "label": "outline",
+                                            "value": "outline"
+                                          },
+                                          {
+                                            "label": "ghost",
+                                            "value": "ghost"
+                                          },
+                                          {
+                                            "label": "destructive",
+                                            "value": "destructive"
+                                          }
+                                        ],
+                                        "defaultValue": "primary"
+                                      },
+                                      "style": {
+                                        "flex": "0 0 110px",
+                                        "maxWidth": "110px"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "container-123",
+                                  "type": "container",
+                                  "props": {
+                                    "direction": "row",
+                                    "padding": 0,
+                                    "gap": 12,
+                                    "wrap": false,
+                                    "align": "center",
+                                    "keepRow": true,
+                                    "justify": "between"
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "text-122",
+                                      "type": "text",
+                                      "props": {
+                                        "content": "size",
+                                        "fontSize": 14,
+                                        "color": "var(--pw-color-text)"
+                                      },
+                                      "style": {
+                                        "flex": "1 1 auto"
+                                      }
+                                    },
+                                    {
+                                      "id": "pg-size",
+                                      "type": "select",
+                                      "props": {
+                                        "name": "pg-size",
+                                        "label": "size",
+                                        "hideLabel": true,
+                                        "options": [
+                                          {
+                                            "label": "small",
+                                            "value": "small"
+                                          },
+                                          {
+                                            "label": "medium",
+                                            "value": "medium"
+                                          },
+                                          {
+                                            "label": "large",
+                                            "value": "large"
+                                          }
+                                        ],
+                                        "defaultValue": "medium"
+                                      },
+                                      "style": {
+                                        "flex": "0 0 110px",
+                                        "maxWidth": "110px"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "pg-disabled",
+                                  "type": "toggle",
+                                  "props": {
+                                    "name": "pg-disabled",
+                                    "label": "disabled",
+                                    "checked": false,
+                                    "size": "sm"
+                                  }
+                                },
+                                {
+                                  "id": "pg-loading",
+                                  "type": "toggle",
+                                  "props": {
+                                    "name": "pg-loading",
+                                    "label": "loading",
+                                    "checked": false,
+                                    "size": "sm"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "container-125",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 24,
+                                "align": "center",
+                                "justify": "center",
+                                "borderRadius": "var(--pw-border-radius-lg)",
+                                "backgroundColor": "var(--pw-color-secondary)"
+                              },
+                              "style": {
+                                "margin": "14px",
+                                "minHeight": "130px",
+                                "backgroundImage": "radial-gradient(var(--pw-color-border) 1px, transparent 1px)",
+                                "backgroundSize": "14px 14px"
+                              },
+                              "children": [
+                                {
+                                  "id": "pg-button",
+                                  "type": "button",
+                                  "props": {
+                                    "label": "PWFabric Button",
+                                    "variant": "primary",
+                                    "size": "large",
+                                    "icon": "arrow-right",
+                                    "iconPosition": "right"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "text-127",
+                          "type": "text",
+                          "props": {
+                            "content": "Preview only for now: the controls are in development. The button is a real foundation block, the names are its manifest’s props.",
+                            "fontSize": 12,
+                            "color": "var(--pw-color-text-muted)"
+                          },
+                          "style": {
+                            "padding": "0 20px 14px"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "blocks-band",
+          "type": "section",
+          "props": {
+            "paddingY": 24,
+            "paddingX": "clamp(16px, 2.8vw, 40px)"
+          },
+          "children": [
+            {
+              "id": "container-307",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "padding": 0,
+                "gap": 24
+              },
+              "style": {
+                "width": "100%",
+                "maxWidth": "1368px",
+                "marginInline": "auto",
+                "boxSizing": "border-box"
+              },
+              "children": [
+                {
+                  "id": "blocks",
+                  "type": "grid",
+                  "props": {
+                    "columns": 4,
+                    "columnsXs": 1,
+                    "gap": 18,
+                    "alignItems": "stretch"
+                  },
+                  "children": [
+                    {
+                      "id": "card-165",
+                      "type": "card",
+                      "props": {
+                        "padding": 16,
+                        "gap": 0,
+                        "glass": "md",
+                        "shadow": "sm",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-164",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 12,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "container-162",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 0,
+                                "gap": 8
+                              },
+                              "style": {
+                                "flex": "1 1 110px",
+                                "minWidth": "0"
+                              },
+                              "children": [
+                                {
+                                  "id": "container-160",
+                                  "type": "container",
+                                  "props": {
+                                    "direction": "row",
+                                    "padding": 0,
+                                    "gap": 10,
+                                    "wrap": false,
+                                    "align": "center",
+                                    "keepRow": true
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "container-158",
+                                      "type": "container",
+                                      "props": {
+                                        "direction": "row",
+                                        "padding": 10,
+                                        "align": "center",
+                                        "justify": "center",
+                                        "borderRadius": "var(--pw-border-radius-lg)",
+                                        "backgroundColor": "var(--pw-color-secondary)"
+                                      },
+                                      "children": [
+                                        {
+                                          "id": "icon-157",
+                                          "type": "icon",
+                                          "props": {
+                                            "name": "play",
+                                            "size": "sm",
+                                            "color": "var(--pw-color-primary)"
+                                          }
+                                        }
+                                      ],
+                                      "style": {
+                                        "flex": "0 0 auto"
+                                      }
+                                    },
+                                    {
+                                      "id": "heading-159",
+                                      "type": "heading",
+                                      "props": {
+                                        "text": "Button",
+                                        "level": 3
+                                      },
+                                      "style": {
+                                        "fontSize": "18px",
+                                        "fontWeight": "800"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "text-161",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "Runs an action or follows a link, with variants, sizes and states.",
+                                    "fontSize": 13,
+                                    "color": "var(--pw-color-text-muted)",
+                                    "lineHeight": 1.4
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "container-163",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 0,
+                                "align": "stretch",
+                                "justify": "center"
+                              },
+                              "style": {
+                                "flex": "0 0 140px",
+                                "maxWidth": "140px"
+                              },
+                              "children": [
+                                {
+                                  "id": "button-156",
+                                  "type": "button",
+                                  "props": {
+                                    "label": "Button",
+                                    "variant": "primary",
+                                    "size": "medium",
+                                    "icon": "arrow-right",
+                                    "iconPosition": "right"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    },
+                    {
+                      "id": "card-175",
+                      "type": "card",
+                      "props": {
+                        "padding": 16,
+                        "gap": 0,
+                        "glass": "md",
+                        "shadow": "sm",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-174",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 12,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "container-172",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 0,
+                                "gap": 8
+                              },
+                              "style": {
+                                "flex": "1 1 110px",
+                                "minWidth": "0"
+                              },
+                              "children": [
+                                {
+                                  "id": "container-170",
+                                  "type": "container",
+                                  "props": {
+                                    "direction": "row",
+                                    "padding": 0,
+                                    "gap": 10,
+                                    "wrap": false,
+                                    "align": "center",
+                                    "keepRow": true
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "container-168",
+                                      "type": "container",
+                                      "props": {
+                                        "direction": "row",
+                                        "padding": 10,
+                                        "align": "center",
+                                        "justify": "center",
+                                        "borderRadius": "var(--pw-border-radius-lg)",
+                                        "backgroundColor": "var(--pw-color-secondary)"
+                                      },
+                                      "children": [
+                                        {
+                                          "id": "icon-167",
+                                          "type": "icon",
+                                          "props": {
+                                            "name": "edit",
+                                            "size": "sm",
+                                            "color": "var(--pw-color-primary)"
+                                          }
+                                        }
+                                      ],
+                                      "style": {
+                                        "flex": "0 0 auto"
+                                      }
+                                    },
+                                    {
+                                      "id": "heading-169",
+                                      "type": "heading",
+                                      "props": {
+                                        "text": "Input",
+                                        "level": 3
+                                      },
+                                      "style": {
+                                        "fontSize": "18px",
+                                        "fontWeight": "800"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "text-171",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "A labelled field with its type, length and pattern rules.",
+                                    "fontSize": 13,
+                                    "color": "var(--pw-color-text-muted)",
+                                    "lineHeight": 1.4
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "container-173",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 0,
+                                "align": "stretch",
+                                "justify": "center"
+                              },
+                              "style": {
+                                "flex": "0 0 140px",
+                                "maxWidth": "140px"
+                              },
+                              "children": [
+                                {
+                                  "id": "input-166",
+                                  "type": "input",
+                                  "props": {
+                                    "type": "text",
+                                    "name": "sample",
+                                    "label": "Value",
+                                    "hideLabel": true,
+                                    "placeholder": "Enter a value"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    },
+                    {
+                      "id": "card-185",
+                      "type": "card",
+                      "props": {
+                        "padding": 16,
+                        "gap": 0,
+                        "glass": "md",
+                        "shadow": "sm",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-184",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 12,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "container-182",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 0,
+                                "gap": 8
+                              },
+                              "style": {
+                                "flex": "1 1 110px",
+                                "minWidth": "0"
+                              },
+                              "children": [
+                                {
+                                  "id": "container-180",
+                                  "type": "container",
+                                  "props": {
+                                    "direction": "row",
+                                    "padding": 0,
+                                    "gap": 10,
+                                    "wrap": false,
+                                    "align": "center",
+                                    "keepRow": true
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "container-178",
+                                      "type": "container",
+                                      "props": {
+                                        "direction": "row",
+                                        "padding": 10,
+                                        "align": "center",
+                                        "justify": "center",
+                                        "borderRadius": "var(--pw-border-radius-lg)",
+                                        "backgroundColor": "var(--pw-color-secondary)"
+                                      },
+                                      "children": [
+                                        {
+                                          "id": "icon-177",
+                                          "type": "icon",
+                                          "props": {
+                                            "name": "layout-dashboard",
+                                            "size": "sm",
+                                            "color": "var(--pw-color-primary)"
+                                          }
+                                        }
+                                      ],
+                                      "style": {
+                                        "flex": "0 0 auto"
+                                      }
+                                    },
+                                    {
+                                      "id": "heading-179",
+                                      "type": "heading",
+                                      "props": {
+                                        "text": "Container",
+                                        "level": 3
+                                      },
+                                      "style": {
+                                        "fontSize": "18px",
+                                        "fontWeight": "800"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "text-181",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "Lays out its children with spacing, padding and a surface.",
+                                    "fontSize": 13,
+                                    "color": "var(--pw-color-text-muted)",
+                                    "lineHeight": 1.4
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "container-183",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 0,
+                                "align": "stretch",
+                                "justify": "center"
+                              },
+                              "style": {
+                                "flex": "0 0 140px",
+                                "maxWidth": "140px"
+                              },
+                              "children": [
+                                {
+                                  "id": "container-176",
+                                  "type": "container",
+                                  "props": {
+                                    "padding": 0,
+                                    "borderRadius": "var(--pw-border-radius)",
+                                    "backgroundColor": "color-mix(in srgb, var(--pw-color-primary) 10%, var(--pw-color-card))",
+                                    "borderColor": "var(--pw-color-border)",
+                                    "borderWidth": 1,
+                                    "minHeight": 60
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    },
+                    {
+                      "id": "card-201",
+                      "type": "card",
+                      "props": {
+                        "padding": 16,
+                        "gap": 0,
+                        "glass": "md",
+                        "shadow": "sm",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-200",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 12,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "container-198",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 0,
+                                "gap": 8
+                              },
+                              "style": {
+                                "flex": "1 1 110px",
+                                "minWidth": "0"
+                              },
+                              "children": [
+                                {
+                                  "id": "container-196",
+                                  "type": "container",
+                                  "props": {
+                                    "direction": "row",
+                                    "padding": 0,
+                                    "gap": 10,
+                                    "wrap": false,
+                                    "align": "center",
+                                    "keepRow": true
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "container-194",
+                                      "type": "container",
+                                      "props": {
+                                        "direction": "row",
+                                        "padding": 10,
+                                        "align": "center",
+                                        "justify": "center",
+                                        "borderRadius": "var(--pw-border-radius-lg)",
+                                        "backgroundColor": "var(--pw-color-secondary)"
+                                      },
+                                      "children": [
+                                        {
+                                          "id": "icon-193",
+                                          "type": "icon",
+                                          "props": {
+                                            "name": "grid",
+                                            "size": "sm",
+                                            "color": "var(--pw-color-primary)"
+                                          }
+                                        }
+                                      ],
+                                      "style": {
+                                        "flex": "0 0 auto"
+                                      }
+                                    },
+                                    {
+                                      "id": "heading-195",
+                                      "type": "heading",
+                                      "props": {
+                                        "text": "Grid",
+                                        "level": 3
+                                      },
+                                      "style": {
+                                        "fontSize": "18px",
+                                        "fontWeight": "800"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "text-197",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "Columns that reflow by screen width, for adaptive layouts.",
+                                    "fontSize": 13,
+                                    "color": "var(--pw-color-text-muted)",
+                                    "lineHeight": 1.4
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "container-199",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 0,
+                                "align": "stretch",
+                                "justify": "center"
+                              },
+                              "style": {
+                                "flex": "0 0 140px",
+                                "maxWidth": "140px"
+                              },
+                              "children": [
+                                {
+                                  "id": "grid-192",
+                                  "type": "grid",
+                                  "props": {
+                                    "columns": 3,
+                                    "columnsXs": 3,
+                                    "gap": 6
+                                  },
+                                  "style": {
+                                    "width": "100%"
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "container-186",
+                                      "type": "container",
+                                      "props": {
+                                        "padding": 0,
+                                        "borderRadius": "var(--pw-border-radius-sm)",
+                                        "backgroundColor": "color-mix(in srgb, var(--pw-color-primary) 16%, var(--pw-color-card))",
+                                        "minHeight": 20
+                                      }
+                                    },
+                                    {
+                                      "id": "container-187",
+                                      "type": "container",
+                                      "props": {
+                                        "padding": 0,
+                                        "borderRadius": "var(--pw-border-radius-sm)",
+                                        "backgroundColor": "color-mix(in srgb, var(--pw-color-primary) 16%, var(--pw-color-card))",
+                                        "minHeight": 20
+                                      }
+                                    },
+                                    {
+                                      "id": "container-188",
+                                      "type": "container",
+                                      "props": {
+                                        "padding": 0,
+                                        "borderRadius": "var(--pw-border-radius-sm)",
+                                        "backgroundColor": "color-mix(in srgb, var(--pw-color-primary) 16%, var(--pw-color-card))",
+                                        "minHeight": 20
+                                      }
+                                    },
+                                    {
+                                      "id": "container-189",
+                                      "type": "container",
+                                      "props": {
+                                        "padding": 0,
+                                        "borderRadius": "var(--pw-border-radius-sm)",
+                                        "backgroundColor": "color-mix(in srgb, var(--pw-color-primary) 16%, var(--pw-color-card))",
+                                        "minHeight": 20
+                                      }
+                                    },
+                                    {
+                                      "id": "container-190",
+                                      "type": "container",
+                                      "props": {
+                                        "padding": 0,
+                                        "borderRadius": "var(--pw-border-radius-sm)",
+                                        "backgroundColor": "color-mix(in srgb, var(--pw-color-primary) 16%, var(--pw-color-card))",
+                                        "minHeight": 20
+                                      }
+                                    },
+                                    {
+                                      "id": "container-191",
+                                      "type": "container",
+                                      "props": {
+                                        "padding": 0,
+                                        "borderRadius": "var(--pw-border-radius-sm)",
+                                        "backgroundColor": "color-mix(in srgb, var(--pw-color-primary) 16%, var(--pw-color-card))",
+                                        "minHeight": 20
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    },
+                    {
+                      "id": "card-210",
+                      "type": "card",
+                      "props": {
+                        "padding": 16,
+                        "gap": 0,
+                        "glass": "md",
+                        "shadow": "sm",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-209",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 12,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "container-207",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 0,
+                                "gap": 8
+                              },
+                              "style": {
+                                "flex": "1 1 110px",
+                                "minWidth": "0"
+                              },
+                              "children": [
+                                {
+                                  "id": "container-205",
+                                  "type": "container",
+                                  "props": {
+                                    "direction": "row",
+                                    "padding": 0,
+                                    "gap": 10,
+                                    "wrap": false,
+                                    "align": "center",
+                                    "keepRow": true
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "container-203",
+                                      "type": "container",
+                                      "props": {
+                                        "direction": "row",
+                                        "padding": 10,
+                                        "align": "center",
+                                        "justify": "center",
+                                        "borderRadius": "var(--pw-border-radius-lg)",
+                                        "backgroundColor": "var(--pw-color-secondary)"
+                                      },
+                                      "children": [
+                                        {
+                                          "id": "icon-202",
+                                          "type": "icon",
+                                          "props": {
+                                            "name": "layout-dashboard",
+                                            "size": "sm",
+                                            "color": "var(--pw-color-primary)"
+                                          }
+                                        }
+                                      ],
+                                      "style": {
+                                        "flex": "0 0 auto"
+                                      }
+                                    },
+                                    {
+                                      "id": "heading-204",
+                                      "type": "heading",
+                                      "props": {
+                                        "text": "Modal",
+                                        "level": 3
+                                      },
+                                      "style": {
+                                        "fontSize": "18px",
+                                        "fontWeight": "800"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "text-206",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "A dialog over the page for a focused task or a confirmation.",
+                                    "fontSize": 13,
+                                    "color": "var(--pw-color-text-muted)",
+                                    "lineHeight": 1.4
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "container-208",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 0,
+                                "align": "stretch",
+                                "justify": "center"
+                              },
+                              "style": {
+                                "flex": "0 0 140px",
+                                "maxWidth": "140px"
+                              },
+                              "children": [
+                                {
+                                  "id": "card-155",
+                                  "type": "card",
+                                  "props": {
+                                    "padding": 10,
+                                    "gap": 6,
+                                    "shadow": "md",
+                                    "borderRadius": "var(--pw-border-radius)",
+                                    "borderColor": "var(--pw-color-border)",
+                                    "borderWidth": 1
+                                  },
+                                  "style": {
+                                    "width": "100%"
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "container-150",
+                                      "type": "container",
+                                      "props": {
+                                        "direction": "row",
+                                        "padding": 0,
+                                        "gap": 12,
+                                        "wrap": false,
+                                        "align": "center",
+                                        "justify": "between",
+                                        "keepRow": true
+                                      },
+                                      "children": [
+                                        {
+                                          "id": "text-148",
+                                          "type": "text",
+                                          "props": {
+                                            "content": "Confirm",
+                                            "fontSize": 12,
+                                            "fontWeight": "bold"
+                                          }
+                                        },
+                                        {
+                                          "id": "icon-149",
+                                          "type": "icon",
+                                          "props": {
+                                            "name": "x",
+                                            "size": "xs",
+                                            "color": "var(--pw-color-text-muted)"
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "skeleton-151",
+                                      "type": "skeleton",
+                                      "props": {},
+                                      "style": {
+                                        "height": "6px"
+                                      }
+                                    },
+                                    {
+                                      "id": "container-154",
+                                      "type": "container",
+                                      "props": {
+                                        "direction": "row",
+                                        "padding": 0,
+                                        "gap": 6,
+                                        "wrap": false,
+                                        "align": "center",
+                                        "justify": "end",
+                                        "keepRow": true
+                                      },
+                                      "children": [
+                                        {
+                                          "id": "button-152",
+                                          "type": "button",
+                                          "props": {
+                                            "label": "Cancel",
+                                            "variant": "outline",
+                                            "size": "small"
+                                          }
+                                        },
+                                        {
+                                          "id": "button-153",
+                                          "type": "button",
+                                          "props": {
+                                            "label": "OK",
+                                            "variant": "primary",
+                                            "size": "small"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    },
+                    {
+                      "id": "card-222",
+                      "type": "card",
+                      "props": {
+                        "padding": 16,
+                        "gap": 0,
+                        "glass": "md",
+                        "shadow": "sm",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-221",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 12,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "container-219",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 0,
+                                "gap": 8
+                              },
+                              "style": {
+                                "flex": "1 1 110px",
+                                "minWidth": "0"
+                              },
+                              "children": [
+                                {
+                                  "id": "container-217",
+                                  "type": "container",
+                                  "props": {
+                                    "direction": "row",
+                                    "padding": 0,
+                                    "gap": 10,
+                                    "wrap": false,
+                                    "align": "center",
+                                    "keepRow": true
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "container-215",
+                                      "type": "container",
+                                      "props": {
+                                        "direction": "row",
+                                        "padding": 10,
+                                        "align": "center",
+                                        "justify": "center",
+                                        "borderRadius": "var(--pw-border-radius-lg)",
+                                        "backgroundColor": "var(--pw-color-secondary)"
+                                      },
+                                      "children": [
+                                        {
+                                          "id": "icon-214",
+                                          "type": "icon",
+                                          "props": {
+                                            "name": "layers",
+                                            "size": "sm",
+                                            "color": "var(--pw-color-primary)"
+                                          }
+                                        }
+                                      ],
+                                      "style": {
+                                        "flex": "0 0 auto"
+                                      }
+                                    },
+                                    {
+                                      "id": "heading-216",
+                                      "type": "heading",
+                                      "props": {
+                                        "text": "Tabs",
+                                        "level": 3
+                                      },
+                                      "style": {
+                                        "fontSize": "18px",
+                                        "fontWeight": "800"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "text-218",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "Panels behind tabs, with keyboard navigation.",
+                                    "fontSize": 13,
+                                    "color": "var(--pw-color-text-muted)",
+                                    "lineHeight": 1.4
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "container-220",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 0,
+                                "align": "stretch",
+                                "justify": "center"
+                              },
+                              "style": {
+                                "flex": "0 0 140px",
+                                "maxWidth": "140px"
+                              },
+                              "children": [
+                                {
+                                  "id": "tabs-213",
+                                  "type": "tabs",
+                                  "props": {
+                                    "tabs": [
+                                      {
+                                        "id": "overview",
+                                        "label": "Overview"
+                                      },
+                                      {
+                                        "id": "props",
+                                        "label": "Props"
+                                      }
+                                    ],
+                                    "defaultTab": "overview",
+                                    "variant": "underline"
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "text-211",
+                                      "type": "text",
+                                      "props": {
+                                        "content": "",
+                                        "fontSize": 12
+                                      }
+                                    },
+                                    {
+                                      "id": "text-212",
+                                      "type": "text",
+                                      "props": {
+                                        "content": "",
+                                        "fontSize": 12
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    },
+                    {
+                      "id": "card-232",
+                      "type": "card",
+                      "props": {
+                        "padding": 16,
+                        "gap": 0,
+                        "glass": "md",
+                        "shadow": "sm",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-231",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 12,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "container-229",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 0,
+                                "gap": 8
+                              },
+                              "style": {
+                                "flex": "1 1 110px",
+                                "minWidth": "0"
+                              },
+                              "children": [
+                                {
+                                  "id": "container-227",
+                                  "type": "container",
+                                  "props": {
+                                    "direction": "row",
+                                    "padding": 0,
+                                    "gap": 10,
+                                    "wrap": false,
+                                    "align": "center",
+                                    "keepRow": true
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "container-225",
+                                      "type": "container",
+                                      "props": {
+                                        "direction": "row",
+                                        "padding": 10,
+                                        "align": "center",
+                                        "justify": "center",
+                                        "borderRadius": "var(--pw-border-radius-lg)",
+                                        "backgroundColor": "var(--pw-color-secondary)"
+                                      },
+                                      "children": [
+                                        {
+                                          "id": "icon-224",
+                                          "type": "icon",
+                                          "props": {
+                                            "name": "database",
+                                            "size": "sm",
+                                            "color": "var(--pw-color-primary)"
+                                          }
+                                        }
+                                      ],
+                                      "style": {
+                                        "flex": "0 0 auto"
+                                      }
+                                    },
+                                    {
+                                      "id": "heading-226",
+                                      "type": "heading",
+                                      "props": {
+                                        "text": "Table",
+                                        "level": 3
+                                      },
+                                      "style": {
+                                        "fontSize": "18px",
+                                        "fontWeight": "800"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "text-228",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "Rows of data in columns; the page sorts and searches them through state.",
+                                    "fontSize": 13,
+                                    "color": "var(--pw-color-text-muted)",
+                                    "lineHeight": 1.4
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "container-230",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 0,
+                                "align": "stretch",
+                                "justify": "center"
+                              },
+                              "style": {
+                                "flex": "0 0 140px",
+                                "maxWidth": "140px"
+                              },
+                              "children": [
+                                {
+                                  "id": "table-223",
+                                  "type": "table",
+                                  "props": {
+                                    "columns": [
+                                      {
+                                        "key": "block",
+                                        "header": "Block"
+                                      },
+                                      {
+                                        "key": "kind",
+                                        "header": "Kind"
+                                      }
+                                    ],
+                                    "data": [
+                                      {
+                                        "block": "button",
+                                        "kind": "control"
+                                      },
+                                      {
+                                        "block": "table",
+                                        "kind": "data"
+                                      }
+                                    ],
+                                    "compact": true,
+                                    "phoneLayout": "rows"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    },
+                    {
+                      "id": "card-242",
+                      "type": "card",
+                      "props": {
+                        "padding": 16,
+                        "gap": 0,
+                        "glass": "md",
+                        "shadow": "sm",
+                        "borderRadius": "var(--pw-border-radius-xl)",
+                        "borderColor": "var(--pw-color-border)",
+                        "borderWidth": 1
+                      },
+                      "children": [
+                        {
+                          "id": "container-241",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 12,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "container-239",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 0,
+                                "gap": 8
+                              },
+                              "style": {
+                                "flex": "1 1 110px",
+                                "minWidth": "0"
+                              },
+                              "children": [
+                                {
+                                  "id": "container-237",
+                                  "type": "container",
+                                  "props": {
+                                    "direction": "row",
+                                    "padding": 0,
+                                    "gap": 10,
+                                    "wrap": false,
+                                    "align": "center",
+                                    "keepRow": true
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "container-235",
+                                      "type": "container",
+                                      "props": {
+                                        "direction": "row",
+                                        "padding": 10,
+                                        "align": "center",
+                                        "justify": "center",
+                                        "borderRadius": "var(--pw-border-radius-lg)",
+                                        "backgroundColor": "var(--pw-color-secondary)"
+                                      },
+                                      "children": [
+                                        {
+                                          "id": "icon-234",
+                                          "type": "icon",
+                                          "props": {
+                                            "name": "alert-circle",
+                                            "size": "sm",
+                                            "color": "var(--pw-color-primary)"
+                                          }
+                                        }
+                                      ],
+                                      "style": {
+                                        "flex": "0 0 auto"
+                                      }
+                                    },
+                                    {
+                                      "id": "heading-236",
+                                      "type": "heading",
+                                      "props": {
+                                        "text": "Alert",
+                                        "level": 3
+                                      },
+                                      "style": {
+                                        "fontSize": "18px",
+                                        "fontWeight": "800"
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "text-238",
+                                  "type": "text",
+                                  "props": {
+                                    "content": "A message that stands out: info, success, warning or error.",
+                                    "fontSize": 13,
+                                    "color": "var(--pw-color-text-muted)",
+                                    "lineHeight": 1.4
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "container-240",
+                              "type": "container",
+                              "props": {
+                                "direction": "column",
+                                "padding": 0,
+                                "align": "stretch",
+                                "justify": "center"
+                              },
+                              "style": {
+                                "flex": "0 0 140px",
+                                "maxWidth": "140px"
+                              },
+                              "children": [
+                                {
+                                  "id": "alert-233",
+                                  "type": "alert",
+                                  "props": {
+                                    "variant": "info",
+                                    "message": "Information message",
+                                    "showIcon": true
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "style": {
+                        "height": "100%"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "style": {}
+        },
+        {
+          "id": "wave-band-contracts",
+          "type": "section",
+          "props": {
+            "paddingY": 24,
+            "paddingX": "clamp(16px, 2.8vw, 40px)"
+          },
+          "children": [
+            {
+              "id": "container-284",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "padding": 0,
+                "gap": 24
+              },
+              "style": {
+                "width": "100%",
+                "maxWidth": "1368px",
+                "marginInline": "auto",
+                "boxSizing": "border-box"
+              },
+              "children": [
+                {
+                  "id": "contracts-panel",
+                  "type": "container",
+                  "props": {
+                    "direction": "column",
+                    "gap": 22,
+                    "padding": 32,
+                    "borderRadius": "var(--pw-border-radius-2xl)",
+                    "borderColor": "var(--pw-color-border)",
+                    "borderWidth": 1,
+                    "backgroundGradient": {
+                      "from": "secondary",
+                      "to": "background",
+                      "direction": "180deg"
+                    }
+                  },
+                  "children": [
+                    {
+                      "id": "text-243",
+                      "type": "text",
+                      "props": {
+                        "content": "Architecture",
+                        "fontSize": 13,
+                        "fontWeight": "bold",
+                        "color": "var(--pw-color-primary)",
+                        "textAlign": "center"
+                      },
+                      "style": {
+                        "letterSpacing": "0.22em",
+                        "textTransform": "uppercase"
+                      }
+                    },
+                    {
+                      "id": "contracts-title",
+                      "type": "hero-heading",
+                      "props": {
+                        "text": "Built on shared contracts",
+                        "level": 2,
+                        "size": "md"
+                      },
+                      "style": {
+                        "textAlign": "center"
+                      }
+                    },
+                    {
+                      "id": "text-244",
+                      "type": "text",
+                      "props": {
+                        "content": "A contract-first foundation: what a block takes is declared apart from how it is drawn, so a page, a tool and a person read the same description.",
+                        "textAlign": "center",
+                        "color": "var(--pw-color-text-muted)",
+                        "fontSize": 16
+                      },
+                      "style": {
+                        "maxWidth": "720px",
+                        "marginInline": "auto"
+                      }
+                    },
+                    {
+                      "id": "contracts",
+                      "type": "container",
+                      "props": {
+                        "direction": "row",
+                        "padding": 0,
+                        "gap": 14,
+                        "wrap": true,
+                        "align": "center",
+                        "justify": "center"
+                      },
+                      "style": {
+                        "maxWidth": "1180px",
+                        "marginInline": "auto",
+                        "width": "100%"
+                      },
+                      "children": [
+                        {
+                          "id": "card-251",
+                          "type": "card",
+                          "props": {
+                            "padding": 20,
+                            "gap": 12,
+                            "glass": "md",
+                            "shadow": "sm",
+                            "borderRadius": "var(--pw-border-radius-xl)",
+                            "borderColor": "var(--pw-color-border)",
+                            "borderWidth": 1
+                          },
+                          "children": [
+                            {
+                              "id": "container-250",
+                              "type": "container",
+                              "props": {
+                                "direction": "row",
+                                "padding": 0,
+                                "gap": 16,
+                                "wrap": false,
+                                "align": "center",
+                                "keepRow": true
+                              },
+                              "children": [
+                                {
+                                  "id": "container-246",
+                                  "type": "container",
+                                  "props": {
+                                    "direction": "row",
+                                    "padding": 10,
+                                    "align": "center",
+                                    "justify": "center",
+                                    "borderRadius": "var(--pw-border-radius-lg)",
+                                    "backgroundColor": "var(--pw-color-secondary)"
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "icon-245",
+                                      "type": "icon",
+                                      "props": {
+                                        "name": "file-text",
+                                        "size": "lg",
+                                        "color": "var(--pw-color-primary)"
+                                      }
+                                    }
+                                  ],
+                                  "style": {
+                                    "flex": "0 0 auto"
+                                  }
+                                },
+                                {
+                                  "id": "container-249",
+                                  "type": "container",
+                                  "props": {
+                                    "direction": "column",
+                                    "padding": 0,
+                                    "gap": 4
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "heading-247",
+                                      "type": "heading",
+                                      "props": {
+                                        "text": "Contracts",
+                                        "level": 3
+                                      },
+                                      "style": {
+                                        "fontSize": "19px"
+                                      }
+                                    },
+                                    {
+                                      "id": "text-248",
+                                      "type": "text",
+                                      "props": {
+                                        "content": "Each block’s manifest.json: props, defaults, JSON schemas and knowledge. Types in @pwfabric/contracts.",
+                                        "fontSize": 14,
+                                        "color": "var(--pw-color-text-muted)",
+                                        "lineHeight": 1.45
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "style": {
+                            "height": "100%",
+                            "flex": "1 1 260px"
+                          }
+                        },
+                        {
+                          "id": "text-252",
+                          "type": "text",
+                          "props": {
+                            "content": "→",
+                            "fontSize": 26,
+                            "color": "var(--pw-color-primary)",
+                            "textAlign": "center",
+                            "fontWeight": "bold"
+                          },
+                          "style": {
+                            "flex": "0 0 32px"
+                          },
+                          "layout": {
+                            "hideOn": [
+                              "xs",
+                              "sm"
+                            ]
+                          }
+                        },
+                        {
+                          "id": "card-259",
+                          "type": "card",
+                          "props": {
+                            "padding": 20,
+                            "gap": 12,
+                            "glass": "md",
+                            "shadow": "md",
+                            "borderRadius": "var(--pw-border-radius-xl)",
+                            "borderColor": "var(--pw-color-primary)",
+                            "borderWidth": 2
+                          },
+                          "children": [
+                            {
+                              "id": "container-258",
+                              "type": "container",
+                              "props": {
+                                "direction": "row",
+                                "padding": 0,
+                                "gap": 16,
+                                "wrap": false,
+                                "align": "center",
+                                "keepRow": true
+                              },
+                              "children": [
+                                {
+                                  "id": "container-254",
+                                  "type": "container",
+                                  "props": {
+                                    "direction": "row",
+                                    "padding": 10,
+                                    "align": "center",
+                                    "justify": "center",
+                                    "borderRadius": "var(--pw-border-radius-lg)",
+                                    "backgroundColor": "var(--pw-color-secondary)"
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "icon-253",
+                                      "type": "icon",
+                                      "props": {
+                                        "name": "layers",
+                                        "size": "lg",
+                                        "color": "var(--pw-color-primary)"
+                                      }
+                                    }
+                                  ],
+                                  "style": {
+                                    "flex": "0 0 auto"
+                                  }
+                                },
+                                {
+                                  "id": "container-257",
+                                  "type": "container",
+                                  "props": {
+                                    "direction": "column",
+                                    "padding": 0,
+                                    "gap": 4
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "heading-255",
+                                      "type": "heading",
+                                      "props": {
+                                        "text": "Implementations",
+                                        "level": 3
+                                      },
+                                      "style": {
+                                        "fontSize": "19px"
+                                      }
+                                    },
+                                    {
+                                      "id": "text-256",
+                                      "type": "text",
+                                      "props": {
+                                        "content": "A component per block, compiled by @pwfabric/compiler into the module the runtime loads.",
+                                        "fontSize": 14,
+                                        "color": "var(--pw-color-text-muted)",
+                                        "lineHeight": 1.45
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "style": {
+                            "height": "100%",
+                            "flex": "1 1 260px"
+                          }
+                        },
+                        {
+                          "id": "text-260",
+                          "type": "text",
+                          "props": {
+                            "content": "→",
+                            "fontSize": 26,
+                            "color": "var(--pw-color-primary)",
+                            "textAlign": "center",
+                            "fontWeight": "bold"
+                          },
+                          "style": {
+                            "flex": "0 0 32px"
+                          },
+                          "layout": {
+                            "hideOn": [
+                              "xs",
+                              "sm"
+                            ]
+                          }
+                        },
+                        {
+                          "id": "card-267",
+                          "type": "card",
+                          "props": {
+                            "padding": 20,
+                            "gap": 12,
+                            "glass": "md",
+                            "shadow": "sm",
+                            "borderRadius": "var(--pw-border-radius-xl)",
+                            "borderColor": "var(--pw-color-border)",
+                            "borderWidth": 1
+                          },
+                          "children": [
+                            {
+                              "id": "container-266",
+                              "type": "container",
+                              "props": {
+                                "direction": "row",
+                                "padding": 0,
+                                "gap": 16,
+                                "wrap": false,
+                                "align": "center",
+                                "keepRow": true
+                              },
+                              "children": [
+                                {
+                                  "id": "container-262",
+                                  "type": "container",
+                                  "props": {
+                                    "direction": "row",
+                                    "padding": 10,
+                                    "align": "center",
+                                    "justify": "center",
+                                    "borderRadius": "var(--pw-border-radius-lg)",
+                                    "backgroundColor": "var(--pw-color-secondary)"
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "icon-261",
+                                      "type": "icon",
+                                      "props": {
+                                        "name": "package",
+                                        "size": "lg",
+                                        "color": "var(--pw-color-primary)"
+                                      }
+                                    }
+                                  ],
+                                  "style": {
+                                    "flex": "0 0 auto"
+                                  }
+                                },
+                                {
+                                  "id": "container-265",
+                                  "type": "container",
+                                  "props": {
+                                    "direction": "column",
+                                    "padding": 0,
+                                    "gap": 4
+                                  },
+                                  "children": [
+                                    {
+                                      "id": "heading-263",
+                                      "type": "heading",
+                                      "props": {
+                                        "text": "Applications",
+                                        "level": 3
+                                      },
+                                      "style": {
+                                        "fontSize": "19px"
+                                      }
+                                    },
+                                    {
+                                      "id": "text-264",
+                                      "type": "text",
+                                      "props": {
+                                        "content": "Pages that place blocks by type with their props, on packs pinned by content hash.",
+                                        "fontSize": 14,
+                                        "color": "var(--pw-color-text-muted)",
+                                        "lineHeight": 1.45
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "style": {
+                            "height": "100%",
+                            "flex": "1 1 260px"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "implementations",
+                      "type": "container",
+                      "props": {
+                        "direction": "row",
+                        "padding": 0,
+                        "gap": 14,
+                        "wrap": true,
+                        "align": "center",
+                        "justify": "center"
+                      },
+                      "children": [
+                        {
+                          "id": "container-270",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 10,
+                            "gap": 8,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true,
+                            "backgroundColor": "var(--pw-color-card)",
+                            "borderColor": "var(--pw-color-border)",
+                            "borderWidth": 1,
+                            "borderRadius": "var(--pw-border-radius-lg)"
+                          },
+                          "style": {
+                            "boxShadow": "var(--pw-shadow-sm)",
+                            "paddingInline": "16px",
+                            "flex": "0 0 auto"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-268",
+                              "type": "icon",
+                              "props": {
+                                "name": "check-circle",
+                                "size": "sm",
+                                "color": "var(--pw-color-primary)"
+                              }
+                            },
+                            {
+                              "id": "text-269",
+                              "type": "text",
+                              "props": {
+                                "content": "React",
+                                "fontWeight": "bold",
+                                "fontSize": 15
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "container-274",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 10,
+                            "gap": 8,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true,
+                            "backgroundColor": "var(--pw-color-card)",
+                            "borderColor": "var(--pw-color-border)",
+                            "borderWidth": 1,
+                            "borderRadius": "var(--pw-border-radius-lg)"
+                          },
+                          "style": {
+                            "boxShadow": "var(--pw-shadow-sm)",
+                            "paddingInline": "16px",
+                            "flex": "0 0 auto"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-271",
+                              "type": "icon",
+                              "props": {
+                                "name": "code",
+                                "size": "sm",
+                                "color": "var(--pw-color-primary)"
+                              }
+                            },
+                            {
+                              "id": "text-272",
+                              "type": "text",
+                              "props": {
+                                "content": "Preact",
+                                "fontWeight": "bold",
+                                "fontSize": 15
+                              }
+                            },
+                            {
+                              "id": "badge-273",
+                              "type": "badge",
+                              "props": {
+                                "text": "In development",
+                                "variant": "warning",
+                                "size": "sm",
+                                "rounded": true
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "container-278",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 10,
+                            "gap": 8,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true,
+                            "backgroundColor": "var(--pw-color-card)",
+                            "borderColor": "var(--pw-color-border)",
+                            "borderWidth": 1,
+                            "borderRadius": "var(--pw-border-radius-lg)"
+                          },
+                          "style": {
+                            "boxShadow": "var(--pw-shadow-sm)",
+                            "paddingInline": "16px",
+                            "flex": "0 0 auto"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-275",
+                              "type": "icon",
+                              "props": {
+                                "name": "code",
+                                "size": "sm",
+                                "color": "var(--pw-color-primary)"
+                              }
+                            },
+                            {
+                              "id": "text-276",
+                              "type": "text",
+                              "props": {
+                                "content": "Lit",
+                                "fontWeight": "bold",
+                                "fontSize": 15
+                              }
+                            },
+                            {
+                              "id": "badge-277",
+                              "type": "badge",
+                              "props": {
+                                "text": "In development",
+                                "variant": "warning",
+                                "size": "sm",
+                                "rounded": true
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "container-282",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 10,
+                            "gap": 8,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true,
+                            "backgroundColor": "var(--pw-color-card)",
+                            "borderColor": "var(--pw-color-border)",
+                            "borderWidth": 1,
+                            "borderRadius": "var(--pw-border-radius-lg)"
+                          },
+                          "style": {
+                            "boxShadow": "var(--pw-shadow-sm)",
+                            "paddingInline": "16px",
+                            "flex": "0 0 auto"
+                          },
+                          "children": [
+                            {
+                              "id": "icon-279",
+                              "type": "icon",
+                              "props": {
+                                "name": "code",
+                                "size": "sm",
+                                "color": "var(--pw-color-primary)"
+                              }
+                            },
+                            {
+                              "id": "text-280",
+                              "type": "text",
+                              "props": {
+                                "content": "Web Components",
+                                "fontWeight": "bold",
+                                "fontSize": 15
+                              }
+                            },
+                            {
+                              "id": "badge-281",
+                              "type": "badge",
+                              "props": {
+                                "text": "In development",
+                                "variant": "warning",
+                                "size": "sm",
+                                "rounded": true
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "text-283",
+                      "type": "text",
+                      "props": {
+                        "content": "React 19 today; the renderer also accepts React 18. In 5.0 a block may export mount instead and draw itself without React.",
+                        "textAlign": "center",
+                        "fontSize": 13,
+                        "color": "var(--pw-color-text-muted)"
+                      }
+                    }
+                  ],
+                  "style": {
+                    "padding": "28px clamp(16px, 2.8vw, 40px)"
+                  }
+                }
+              ]
+            }
+          ],
+          "style": {}
+        },
+        {
+          "id": "open-band",
+          "type": "section",
+          "props": {
+            "paddingY": 24,
+            "paddingX": "clamp(16px, 2.8vw, 40px)"
+          },
+          "children": [
+            {
+              "id": "container-306",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "padding": 0,
+                "gap": 24
+              },
+              "style": {
+                "width": "100%",
+                "maxWidth": "1368px",
+                "marginInline": "auto",
+                "boxSizing": "border-box"
+              },
+              "children": [
+                {
+                  "id": "open-reference",
+                  "type": "container",
+                  "props": {
+                    "direction": "row",
+                    "gap": 32,
+                    "padding": 28,
+                    "align": "center",
+                    "wrap": true,
+                    "backgroundColor": "var(--pw-color-card)",
+                    "borderColor": "var(--pw-color-border)",
+                    "borderWidth": 1,
+                    "borderRadius": "var(--pw-border-radius-2xl)"
+                  },
+                  "style": {
+                    "boxShadow": "var(--pw-shadow-md)"
+                  },
+                  "children": [
+                    {
+                      "id": "container-292",
+                      "type": "container",
+                      "props": {
+                        "direction": "row",
+                        "padding": 0,
+                        "gap": 20,
+                        "wrap": false,
+                        "align": "start",
+                        "keepRow": true
+                      },
+                      "style": {
+                        "flex": "1.3 1 420px"
+                      },
+                      "children": [
+                        {
+                          "id": "icon-285",
+                          "type": "icon",
+                          "props": {
+                            "name": "package",
+                            "size": 64,
+                            "color": "var(--pw-color-primary)",
+                            "strokeWidth": 1.5
+                          }
+                        },
+                        {
+                          "id": "container-291",
+                          "type": "container",
+                          "props": {
+                            "direction": "column",
+                            "padding": 0,
+                            "gap": 8
+                          },
+                          "style": {
+                            "flex": "1 1 300px"
+                          },
+                          "children": [
+                            {
+                              "id": "container-288",
+                              "type": "container",
+                              "props": {
+                                "direction": "row",
+                                "padding": 0,
+                                "gap": 12,
+                                "wrap": true,
+                                "align": "center"
+                              },
+                              "children": [
+                                {
+                                  "id": "heading-286",
+                                  "type": "heading",
+                                  "props": {
+                                    "text": "Open source reference package",
+                                    "level": 3
+                                  }
+                                },
+                                {
+                                  "id": "badge-287",
+                                  "type": "badge",
+                                  "props": {
+                                    "text": "5.0",
+                                    "variant": "warning",
+                                    "size": "sm",
+                                    "rounded": true
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": "text-289",
+                              "type": "text",
+                              "props": {
+                                "content": "Foundation 4.1.3 is open source under the Apache License 2.0 and ships inside @pwfabric/cli 5.0: pwf create stands an app on it with no sign-in and no network. Its source is packs/foundation in the engine repository.",
+                                "color": "var(--pw-color-text-muted)",
+                                "fontSize": 15,
+                                "lineHeight": 1.5
+                              }
+                            },
+                            {
+                              "id": "link-290",
+                              "type": "link",
+                              "props": {
+                                "text": "Licensing →",
+                                "href": "/licence#packs",
+                                "underline": "hover",
+                                "fontWeight": "semibold"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "container-305",
+                      "type": "container",
+                      "props": {
+                        "direction": "column",
+                        "padding": 0,
+                        "gap": 10
+                      },
+                      "style": {
+                        "flex": "1 1 300px",
+                        "borderLeft": "1px solid var(--pw-color-border)",
+                        "paddingLeft": "24px"
+                      },
+                      "children": [
+                        {
+                          "id": "container-295",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 10,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "icon-293",
+                              "type": "icon",
+                              "props": {
+                                "name": "check",
+                                "size": "sm",
+                                "color": "var(--pw-color-primary)"
+                              }
+                            },
+                            {
+                              "id": "text-294",
+                              "type": "text",
+                              "props": {
+                                "content": "Reusable — composable blocks that work across projects",
+                                "fontSize": 14
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "container-298",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 10,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "icon-296",
+                              "type": "icon",
+                              "props": {
+                                "name": "check",
+                                "size": "sm",
+                                "color": "var(--pw-color-primary)"
+                              }
+                            },
+                            {
+                              "id": "text-297",
+                              "type": "text",
+                              "props": {
+                                "content": "Accessible — built with inclusive, standards-based practices",
+                                "fontSize": 14
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "container-301",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 10,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "icon-299",
+                              "type": "icon",
+                              "props": {
+                                "name": "check",
+                                "size": "sm",
+                                "color": "var(--pw-color-primary)"
+                              }
+                            },
+                            {
+                              "id": "text-300",
+                              "type": "text",
+                              "props": {
+                                "content": "Themed — consistent and customisable design tokens",
+                                "fontSize": 14
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "id": "container-304",
+                          "type": "container",
+                          "props": {
+                            "direction": "row",
+                            "padding": 0,
+                            "gap": 10,
+                            "wrap": false,
+                            "align": "center",
+                            "keepRow": true
+                          },
+                          "children": [
+                            {
+                              "id": "icon-302",
+                              "type": "icon",
+                              "props": {
+                                "name": "check",
+                                "size": "sm",
+                                "color": "var(--pw-color-primary)"
+                              }
+                            },
+                            {
+                              "id": "text-303",
+                              "type": "text",
+                              "props": {
+                                "content": "Testable — tested and reliable by design",
+                                "fontSize": 14
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "foundation-terminal",
+                      "type": "terminal",
+                      "props": {
+                        "title": "pwfabric/foundation",
+                        "glow": false,
+                        "label": "The command that starts an app on the open foundation.",
+                        "lines": [
+                          {
+                            "kind": "command",
+                            "text": "pwf create my-app"
+                          },
+                          {
+                            "kind": "plain",
+                            "text": "foundation @pwpack/foundation@4.1.3"
+                          },
+                          {
+                            "kind": "plain",
+                            "text": "taken from the foundation shipped with pwf"
+                          }
+                        ]
+                      },
+                      "style": {
+                        "flex": "1 1 340px",
+                        "maxWidth": "420px"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "style": {}
+        },
+        {
+          "id": "more",
+          "type": "section",
+          "props": {
+            "paddingY": 48,
+            "paddingX": "clamp(16px, 2.8vw, 40px)"
+          },
+          "children": [
+            {
+              "id": "container-308",
+              "type": "container",
+              "props": {
+                "direction": "column",
+                "padding": 0,
+                "gap": 24
+              },
+              "style": {
+                "width": "100%",
+                "maxWidth": "1368px",
+                "marginInline": "auto",
+                "boxSizing": "border-box"
+              },
+              "children": [
+                {
+                  "id": "body",
+                  "type": "prose",
+                  "props": {
+                    "content": "Every PWFabric app stands on a **foundation pack**: a pack that carries the\nbasic blocks, a theme and the icons an app is made of. The engine has no\nblocks of its own; [`pwf create`](/cli#pwf-create) starts an app on a\nfoundation, and every page draws its blocks from it or from packs added later.\n\n## What a foundation carries\n\nA foundation is a pack like any other: a folder of atoms with a\n`pwpack.json`, specified in the [pwpack format](/specification).\n\n| Atom | What it is |\n|---|---|\n| Blocks | The building units of a page: layout, text, media, controls, forms, data, feedback, overlays, containers. Each has a `manifest.json` that declares its props, their defaults and JSON schemas, the events it emits, and its `knowledge`. |\n| Themes | Appearance tokens with a dark variant, chosen in `app/definitions/appearance.json` or on a page. |\n| Icons | The icon dictionary blocks draw their icons from. |\n| Connectors | How an app reads an outside API. |\n\nA block’s `knowledge` is what a composer, a person or a model, reads to choose\nit: one sentence of purpose, the situations that should reach for it, the\nblocks it pairs with, and when not to use it.\n\n## The open foundation\n\n`@pwpack/foundation` 4.1.3 is open source under the **Apache License 2.0**.\nIt ships inside the PWFabric 5.0 command line, `@pwfabric/cli`, as\n`foundation/foundation.pwpack`, so it needs no install, and its source is\n[`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation) in the engine repository. It carries 57\nblocks, the theme `theme-base` with its dark mode, 98 icons and the REST\nconnector; [Packs](/packs#foundation) lists them.\n\nFoundation 4.1 is smaller than the foundations before it. The page frames\n(`shell-*`, `layout-*`, `weave-*`), the brand icons and the blocks `money`,\n`copy-button`, `otp-input` and `consent-banner` moved to PhiWebs packs,\n`repeater` gave way to `repeat` on any block, `back-to-top` was removed, and\nthe `navbar` became a plain navigation block whose call to action is a child.\nSee [Upgrading to 5](/upgrading-to-5#7-foundation-41).\n\n## Using it\n\n```bash\npwf create my-app\ncd my-app\npwf dev\n```\n\nWithout `--foundation`, `pwf create` stands the app on the foundation that\nships with `pwf`: no sign-in, no network. `--foundation` names another one,\nas a `.pwpack` file or a pack folder (or the `PWF_FOUNDATION` environment\nvariable does).\n\n`pwf create` copies the pack into the app’s `.pwf/packs/` and pins it in\n`pwpack.json` by content hash, so the app builds against exactly the\nfoundation it was written for, offline:\n\n```json\n{\n  \"requires\": [{ \"id\": \"@pwpack/foundation\", \"range\": \"^4.0.0\" }],\n  \"packs\": [\n    {\n      \"id\": \"@pwpack/foundation\",\n      \"version\": \"4.1.3\",\n      \"hash\": \"sha256:f14973a52884270da54d6d3121d784f820d0562ff2e3d7bd5a6860c24b2ec9a2\"\n    }\n  ]\n}\n```\n\n## A foundation of your own\n\nThe engine does not require this foundation. A foundation pack you write\nyourself works the same way: start it with\n[`pwf create --pack`](/cli#pwf-create---pack), add blocks with\n[`pwf add block`](/cli#pwf-add-block), check it with `pwf validate` and pack\nit with `pwf pack`. Then pass its `.pwpack` or its folder to\n`pwf create --foundation`. Foundation’s own source, under Apache-2.0, is a\nplace to start from. A pack you write is yours, under the licence you choose.\n",
+                    "copyButton": true,
+                    "headingLinks": true,
+                    "anchors": "github",
+                    "tableWidth": "content",
+                    "copyButtonReveal": "hover"
+                  }
+                },
+                {
+                  "id": "aside-links",
+                  "type": "container",
+                  "props": {
+                    "direction": "row",
+                    "padding": 0,
+                    "gap": 24,
+                    "wrap": true,
+                    "align": "center"
+                  },
+                  "chrome": true,
+                  "children": [
+                    {
+                      "id": "feedback",
+                      "type": "link",
+                      "props": {
+                        "text": "Question? Give us feedback ↗",
+                        "href": "https://github.com/pwfabric/pwfabric/issues/new?title=Feedback%20for%20%E2%80%9CFoundation%E2%80%9D&labels=feedback",
+                        "external": true,
+                        "underline": "none",
+                        "color": "var(--pw-color-text-muted)",
+                        "fontSize": 12,
+                        "fontWeight": "medium",
+                        "display": "block"
+                      },
+                      "style": {
+                        "lineHeight": "16px"
+                      }
+                    },
+                    {
+                      "id": "edit",
+                      "type": "link",
+                      "props": {
+                        "text": "Edit this page ↗",
+                        "href": "https://github.com/pwfabric/site/blob/main/content/foundation.md",
+                        "external": true,
+                        "underline": "none",
+                        "color": "var(--pw-color-text-muted)",
+                        "fontSize": 12,
+                        "fontWeight": "medium",
+                        "display": "block"
+                      },
+                      "style": {
+                        "lineHeight": "16px"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "updated",
+                  "type": "text",
+                  "chrome": true,
+                  "props": {
+                    "content": "Last updated on December 18, 2026",
+                    "textAlign": "right",
+                    "color": "var(--pw-color-text-muted)"
+                  },
+                  "style": {
+                    "marginTop": "48px",
+                    "fontSize": "var(--pw-font-size-xs)",
+                    "lineHeight": "16px",
+                    "fontWeight": "500"
+                  }
+                }
+              ]
+            }
+          ],
+          "style": {}
+        }
+      ],
+      "style": {
+        "width": "100%"
+      }
+    },
+    {
+      "id": "foot",
+      "type": "container",
+      "props": {
+        "direction": "column",
+        "landmark": "footer",
+        "padding": 0,
+        "align": "center"
+      },
+      "style": {
+        "borderTop": "1px solid var(--pw-color-border)",
+        "padding": "48px 16px",
+        "borderRadius": "0px"
+      },
+      "children": [
+        {
+          "id": "legal",
+          "type": "prose",
+          "props": {
+            "content": "PWFabric's interface is open source (Apache-2.0); its engine is source-available (BSL 1.1), free in production for an individual's own non-commercial use — see [licensing](/licence). Built by PhiMajor Solutions for [PhiWebs Studio ↗](https://phiwebs.com/en/). © 2026 PhiMajor Solutions.",
+            "tableWidth": "content"
+          },
+          "style": {
+            "fontSize": "var(--pw-font-size-sm)",
+            "color": "var(--pw-color-text-muted)",
+            "textAlign": "center"
+          }
+        }
+      ]
+    }
+  ]
+}

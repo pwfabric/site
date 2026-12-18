@@ -5,7 +5,7 @@
   "category": "site",
   "name": "navbar-style",
   "state": "experimental",
-  "description": "Styles the foundation navbar beyond its props: the logo centred beside the name, a second logo for dark grounds, and a wider search field. Draws nothing visible itself.",
+  "description": "Styles the foundation navbar beyond its props: the logo centred beside the name, a second logo for dark grounds, the brand name's size, and a search field that is wider, or folded into an icon button that opens on focus. Draws nothing visible itself.",
   "tags": [
     "navbar",
     "logo",
@@ -17,7 +17,8 @@
     "purpose": "Gives the site's navbar what its props do not: a dark-ground logo (the navbar takes one logoSrc, and a logo drawn for light grounds can be hard to see on a dark one), a search field wide enough for its placeholder, and a logo centred on the brand's line.",
     "useCases": [
       "A brand logo that has a separate variant for dark grounds, on a site with a light/dark/system switch",
-      "A navbar search field whose placeholder is longer than a word"
+      "A navbar search field whose placeholder is longer than a word",
+      "A navbar with many links, where a search box would crowd them: the search folds into an icon"
     ],
     "composesWith": [
       "navbar",
@@ -27,7 +28,7 @@
       "Placing it on every page: place it once, in the app layout",
       "Styling anything but the navbar"
     ],
-    "implementation": "Renders a hidden <div> holding one <style>. Always: the img inside [data-pw-nav-brand] gets align-self:center. darkLogoSrc: under :root[data-pw-theme=\"dark\"], and under @media (prefers-color-scheme: dark) when :root is not data-pw-theme=\"light\", that img gets object-position -9999px (its own picture moves out of the box) and darkLogoSrc as a contained, left-aligned background, so the dark picture takes the same box; it must be a plain same-origin path (letters, digits, / . _ -), anything else is ignored. searchWidth (80–480 px): the navbar's input[type=search] width. No script, no other origin; style-src needs 'unsafe-inline' or the engine's hoisted stylesheet."
+    "implementation": "Renders a hidden <div> holding one <style>. Always: the img inside [data-pw-nav-brand] gets align-self:center. darkLogoSrc: under :root[data-pw-theme=\"dark\"], and under @media (prefers-color-scheme: dark) when :root is not data-pw-theme=\"light\", that img gets object-position -9999px (its own picture moves out of the box) and darkLogoSrc as a contained, left-aligned background, so the dark picture takes the same box; it must be a plain same-origin path (letters, digits, / . _ -), anything else is ignored. searchWidth (80–480 px): the navbar's input[type=search] width. No script, no other origin; style-src needs 'unsafe-inline' or the engine's hoisted stylesheet. brandSize (14–40 px): the font size of the brand name beside the logo, weight 800. searchCollapsed: the navbar's search form shrinks to its magnifier icon (a 40px square button); its input covers the button, transparent, so a click or Tab focuses it, and on focus-within the form opens to searchWidth (or 240px) with its placeholder. linksCentered: the wide bar's links are centred between the brand and the actions, 36px apart, at 15px."
   },
   "definition": {
     "props": [
@@ -51,10 +52,40 @@
           "maximum": 480
         },
         "description": "Width of the navbar's search field in px. Unset: the navbar's own (120px)."
+      },
+      {
+        "name": "brandSize",
+        "type": "number",
+        "jsonSchema": {
+          "type": "number",
+          "minimum": 14,
+          "maximum": 40
+        },
+        "description": "Font size of the brand name in px. Unset: the navbar's own."
+      },
+      {
+        "name": "searchCollapsed",
+        "type": "boolean",
+        "default": false,
+        "jsonSchema": {
+          "type": "boolean"
+        },
+        "description": "Fold the search field into an icon button that opens when it is focused."
+      },
+      {
+        "name": "linksCentered",
+        "type": "boolean",
+        "default": false,
+        "jsonSchema": {
+          "type": "boolean"
+        },
+        "description": "Centre the wide bar's links between the brand and the actions, with more room between them."
       }
     ],
     "defaultProps": {
-      "darkLogoSrc": ""
+      "darkLogoSrc": "",
+      "searchCollapsed": false,
+      "linksCentered": false
     },
     "canHaveChildren": false,
     "icon": "◐"

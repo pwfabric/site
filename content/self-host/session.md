@@ -1,7 +1,7 @@
 ---
 title: Visitor sign-in
 description: The session protocol a self-hosted pwapp runs when its pages are gated — the PKCE flow, the endpoints, where the session lives, refresh, sign-out, and what a self-host must configure.
-updated: 2026-12-13
+updated: 2026-12-18
 ---
 
 # Visitor sign-in and sessions
@@ -96,7 +96,7 @@ receives a code, a token or a credential must be `https` (`http` only on
 
 **`pwpack/auth.json`**, one of three shapes:
 
-```json
+```jsonc
 // external — the build appends offline_access to the declared scopes
 { "provider": "oauth2-pkce", "issuer": "https://…", "clientId": "…",
   "scopes": ["openid","profile","email","offline_access"],
@@ -276,12 +276,16 @@ its token exactly as a password sign-in does. The base is `auth.json`
 `/login`, …, `startUrl` without `/_auth/start`); see
 [Data and receipts](/self-host/data#where-the-base-url-comes-from).
 
-**Sign-out.** The account control (and an `auth:signOut` event) posts, in
-parallel and ignoring failures, `POST logoutUrl` with `x-app-session`
-(revoking the token) and `POST <gatewayLogoutUrl>` (default `/_auth/logout`) with `credentials: same-origin`
-and `x-pwapp-request: 1` (deleting the cookie), then clears the stored
-session, the PKCE session if any, and the data caches, and re-evaluates the
-gate.
+**Sign-out.** The account control (and an `auth:signOut` event) first stops
+using the session: it clears the PKCE session if any, the stored session and
+the data caches, re-evaluates the gate and draws the page again, so no request
+the page sends afterwards carries the old token. Then, with the token it kept,
+it posts, in parallel and ignoring failures, `POST logoutUrl` with
+`x-app-session` (revoking the token) and `POST <gatewayLogoutUrl>` (default
+`/_auth/logout`) with `credentials: same-origin` and `x-pwapp-request: 1`
+(deleting the cookie). The visitor is signed out on the page even when the
+revoke fails. A second press while a sign-out is on its way is the same
+sign-out.
 
 ```text
 password  gate form ── POST loginUrl {email,password} ──► server: verify password, mint token
@@ -316,8 +320,9 @@ site cannot read a session out. Which providers reach `auth.json` is decided
 when the app is built: declared providers filtered by what the host has
 credentials for. See session-protocol §4.2.
 
-Source: `packages/runner/src/app-session.ts`, `…/helpers.ts` (`fetchJson`),
-`…/run-app.ts` (`dataServiceConfig.getAccessToken`).
+Source: `packages/runner/src/app-session.ts`, `…/account-controller.ts`
+(`signOut`), `…/helpers.ts` (`fetchJson`), `…/run-app.ts`
+(`dataServiceConfig.getAccessToken`).
 
 ## The gate
 
@@ -345,7 +350,7 @@ confirms (cache positive answers briefly, negative ones never). On a plain
 static host there is no such gateway: receipts are plain files, and the only
 server-side enforcement is the record server's refusal of records.
 
-Source: `packages/runner/src/sign-in-gate.ts`, `…/login-button.ts`,
+Source: `packages/runner/src/sign-in-gate.ts`,
 `…/run-app.ts`.
 
 ## Self-host checklist
@@ -355,8 +360,9 @@ Source: `packages/runner/src/sign-in-gate.ts`, `…/login-button.ts`,
 1. Register a **public client** (PKCE, no secret). `clientId` goes in
    `auth.json`; the record server expects audience `identity.issuer.audience ?? clientId`.
 2. Register **one redirect URI**: `https://<host><app base>` — the shell's
-   pathname under hash routing, the `<base href>` under path routing.
-   Legacy `redirectPath` is honoured only if a callback already lands there.
+   pathname under hash routing, the `<base href>` under path routing. The
+   runner recognises a callback on any page; 5.0 no longer reads the 4.x
+   `redirectPath` of `auth.json`.
 3. The issuer's discovery document and token endpoint must answer
    cross-origin `fetch` from your host, or state `authorizeUrl`/`tokenUrl`
    in `auth.json` to skip discovery.

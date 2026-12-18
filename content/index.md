@@ -1,7 +1,7 @@
 ---
 title: PWFabric
 description: The engine that renders an app — blocks, bindings, capabilities, appearance. Public source, an open-source interface, and yours to run.
-updated: 2026-12-14
+updated: 2026-12-18
 ---
 
 # PWFabric
@@ -18,18 +18,17 @@ yours cannot rest on an engine you are not allowed to read. Public source is
 not open source for every package; see [Licensing](/licence).
 
 ```bash
-pwf login    # PhiWebs subscription or commercial licence, for the foundation pack
-pwf create my-app --foundation @pwpack/foundation
+pwf create my-app   # stands on the open foundation pack that ships with pwf
 cd my-app
-pwf dev      # serves the app and reloads on every change
-pwf build    # writes the static app to .pwf/out/
+pwf dev             # serves the app and reloads on every change
+pwf build           # writes the static app to .pwf/out/
 ```
 
-`pwf` is the PWFabric command line: `npm install -g @pwfabric/cli`. The
-`@pwfabric/*` packages are released on the npm public registry and need no token; the
-[quick start](/quickstart) shows the setup and where the foundation pack
-comes from. Coming from 2.x?
-See [Upgrading to 3.0](/upgrading-to-3).
+`pwf` is the PWFabric command line: `npm install -g @pwfabric/cli` installs
+the current release, 5.0.0. The `@pwfabric/*` packages are released on the
+npm public registry and need no token; the [quick start](/quickstart) shows
+the setup. This site describes **PWFabric 5.0**. Coming from 4.x? See
+[Upgrading to 5](/upgrading-to-5).
 
 ## The packages
 
@@ -45,12 +44,12 @@ See [Upgrading to 3.0](/upgrading-to-3).
 
 Seven packages carry the engine: `contracts`, `core`, `runtime`, `runner`,
 `compiler` and `pack` release together under one version, and `cli` has a
-version line of its own. Two older packages are on their way out and go in 5.0:
-`@pwfabric/embed` is a deprecated shim, its code is `@pwfabric/runner/embed`
-(and `embed.js`, `static.js` live in the runner); `@pwfabric/authoring`
-(`defineBlock`, `defineFactory`) is frozen (last published 4.3.0) and a
-block still declares its props in `manifest.json`. See
-[Upgrading to 4](/upgrading-to-4#41-to-44).
+version line of its own. 5.0 removes two older packages: `@pwfabric/embed`
+(its code is `@pwfabric/runner/embed`, and `embed.js`, `static.js` live in
+the runner) and `@pwfabric/authoring` (`defineBlock`, `defineFactory`; a
+block declares its props in `manifest.json`). The foundation pack,
+`@pwpack/foundation` 4.1.3, is open source (Apache-2.0) and ships inside
+`@pwfabric/cli`. See [Upgrading to 5](/upgrading-to-5).
 
 Source: [github.com/pwfabric/pwfabric](https://github.com/pwfabric/pwfabric).
 
@@ -58,12 +57,20 @@ Source: [github.com/pwfabric/pwfabric](https://github.com/pwfabric/pwfabric).
 
 | You want to… | Go to |
 |---|---|
+| See how the pieces fit together | [Architecture](/architecture) |
 | Run a built app on any static host | [Quickstart, track A](/quickstart#track-a--run-an-exported-app) |
-| Write your own block | [`defineBlock`](/authoring/define-block) |
+| Write your own block | [Writing a block](/authoring/define-block) |
 | Build an app of your own from scratch | [Quickstart, track C](/quickstart#track-c--build-a-pwfabric-app-from-scratch) |
+| Know what an app stands on | [Foundation](/foundation) |
+| Find a documentation page | [Documentation](/docs) |
 | Run a built app on your own host | [Self-hosting](/self-host) |
 | Look up a `pwf` command | [CLI](/cli) |
 | Read the formats themselves | [Specification](/specification) |
+| Read complete example apps | [Examples](/examples) |
+| Connect an app to a host, an API or a sign-in | [Integrations](/integrations) |
+| Build apps with an AI coding tool | [AI development](/ai) |
+| See what each release changed | [Changelog](/changelog) |
+| Report a bug or send a change | [Contributing](/contributing) |
 | Understand what you may do with the code | [Licensing](/licence) |
 
 ## Two licences, on purpose
@@ -76,7 +83,7 @@ production use by an individual for their own non-commercial purposes; any
 other production use needs a commercial licence, and offering PWFabric itself
 as a hosted service is not permitted under the grant. Releases up to 3.14.3
 keep the broader grant they were published with. Each release becomes
-Apache-2.0 on its Change Date (2030-12-09 for 3.15.0). The first-party packs
-are proprietary.
+Apache-2.0 on its Change Date (2030-12-09 for 3.15.0). The foundation pack is
+Apache-2.0; packs sold by PhiWebs are its own proprietary products.
 
 [Read the licensing model →](/licence)
