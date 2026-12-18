@@ -15,8 +15,10 @@
  *     behaviour (`event` with `actions`): the surface schemas; every event
  *     `<namespace>:<name>`; every placed block type one the foundation the
  *     site pins carries, one of the site's own, or one the same page writes
- *     (a manifest sample with that id); and, on a foundation block, only the
- *     props its manifest declares.
+ *     (a manifest sample with that id); on a foundation block, only the
+ *     props its manifest declares; and, as `pwf validate` judges a page
+ *     (`@pwfabric/pack` `checkBlockIds`), a `repeat` that is an expression
+ *     (`BLOCK_REPEAT_INVALID`) and block ids unique within the sample.
  *
  * What a sample shows as it was before 5.0 is not judged: the pages that
  * upgrade from 2.x, 3.x and 4.x, and on any page a sample whose paragraph
@@ -39,6 +41,8 @@ const EVENT = /^[a-z][a-z0-9-]*:[a-z][a-zA-Z0-9-]*$/
 // The contracts of the engine the site builds with: a dependency of the pinned CLI.
 const cliRequire = createRequire(createRequire(join(ROOT, 'package.json')).resolve('@pwfabric/cli/package.json'))
 const schemas = await import(pathToFileURL(cliRequire.resolve('@pwfabric/contracts/schemas')).href)
+// The page checks of the same engine: BLOCK_REPEAT_INVALID and BLOCK_ID_DUPLICATE, as pwf validate reports them.
+const { checkBlockIds } = await import(pathToFileURL(cliRequire.resolve('@pwfabric/pack')).href)
 
 /** The foundation the site pins, as `pnpm packs` cached it: block type → declared prop names. */
 function foundationBlocks() {
@@ -96,6 +100,11 @@ const issues = (result) => result.error.issues.map((x) => `${x.path.join('.') ||
 /** Every problem the 5.0 contracts and the pinned foundation find in one parsed sample. */
 export function judge(value, { foundation, own, written }) {
   const problems = []
+  // A page sample is judged whole; a lone placed block as a page of one block.
+  const page = value && typeof value === 'object' && Array.isArray(value.blocks)
+    ? value
+    : value && typeof value === 'object' && typeof value.type === 'string' && typeof value.id === 'string' ? { blocks: [value] } : null
+  if (page) for (const issue of checkBlockIds({ path: 'sample', receipt: page })) problems.push(`$: ${issue.code} ${issue.message}`)
   const visit = (node, path) => {
     if (Array.isArray(node)) return node.forEach((x, i) => visit(x, `${path}[${i}]`))
     if (!node || typeof node !== 'object') return
@@ -153,6 +162,8 @@ describe('the documentation code samples', () => {
     assert.match(judge({ id: 'nav', type: 'navbar', props: { showCTA: true } }, ctx).join('\n'), /does not declare "showCTA"/)
     assert.match(judge({ id: 'r', type: 'repeater', props: {} }, ctx).join('\n'), /"repeater" is not in the pinned foundation/)
     assert.match(judge({ id: 'b', event: 'block.click', actions: [] }, ctx).join('\n'), /not <namespace>:<name>/)
+    assert.match(judge({ id: 'list', type: 'container', props: {}, repeat: [{ name: 'a' }] }, ctx).join('\n'), /BLOCK_REPEAT_INVALID/)
+    assert.deepEqual(judge({ id: 'list', type: 'container', props: {}, repeat: '{{state.items}}' }, ctx), [])
     assert.match(judge({ id: '@pwpack/x', version: '1.0.0', formatVersion: '1.1', engines: { pwfabric: '>=4' } }, ctx).join('\n'), /declares engines[\s\S]*formatVersion 1\.1/)
   })
 
