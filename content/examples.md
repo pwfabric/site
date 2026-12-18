@@ -48,5 +48,5 @@ reach. See [Specification](/specification#conformance).
 | The files of a built app, one by one | [The envelope, worked example](/self-host/envelope#worked-example) |
 | A pack of your own blocks | [Packs, writing your own](/packs#writing-your-own) |
 | Moving an app from 4.x: `pwpack.json`, events, `repeat`, the navbar | [Upgrading to 5](/upgrading-to-5) |
-| A complete block pack under Apache-2.0 | The foundation's source, `packs/foundation` in [`pwfabric/pwfabric`](https://github.com/pwfabric/pwfabric) |
+| A complete block pack under Apache-2.0 | The foundation's source, [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/next-major/packs/foundation) in `pwfabric/pwfabric` (on the `next-major` branch until 5.0 is merged) |
 | This site | Itself a PWFabric app: its source is [`pwfabric/site`](https://github.com/pwfabric/site) |

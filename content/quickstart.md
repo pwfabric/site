@@ -18,20 +18,20 @@ Tracks A and C use `pwf`, the PWFabric command line. It needs Node 22.
 The `@pwfabric/*` packages are on the npm public registry: installing them
 needs no token and no `.npmrc` setting.
 
+The current stable release is 4.4.0:
+
 ```bash
 npm install -g @pwfabric/cli   # puts `pwf` on your PATH
 pwf --version
 ```
 
-This site describes **PWFabric 5.0**, a prerelease: `pwf --version` prints
-`5.0.0-next.0`. The latest stable release on npm is `4.4.0`; until 5.0 is
-published there, `npm install -g @pwfabric/cli` installs 4.4.0, and
-[Upgrading to 5](/upgrading-to-5) lists what differs. A stable release is
-published on npm only. A prerelease (a version with `-next.`) is published on
-GitHub Packages only, needs a token and is never `latest`: install one only
-when told to. (Versions 3.15.0 and 4.0.0 were published on GitHub Packages only; if you
+This site describes **PWFabric 5.0**, which is in preview. Until it is
+released, `npm install -g @pwfabric/cli` installs 4.4.0, and
+[Upgrading to 5](/upgrading-to-5) lists what differs; the tracks below show
+5.0. Releases are published on npm. (Versions 3.15.0 and 4.0.0 were
+published on GitHub Packages only; if you
 installed one of them from there, remove the two `@pwfabric:registry` lines
-from your `~/.npmrc`.) They are ES modules only: a project that imports them sets
+from your `~/.npmrc`.) The packages are ES modules only: a project that imports them sets
 `"type": "module"` in its `package.json`. Every command lists its options with
 `pwf <command> --help`; all of them are on the [CLI](/cli) page. (To work on
 PWFabric itself, clone [pwfabric/pwfabric](https://github.com/pwfabric/pwfabric),

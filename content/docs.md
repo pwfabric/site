@@ -7,8 +7,8 @@ updated: 2026-12-18
 # Documentation
 
 Every documentation page of this site, by what you are doing. The pages
-document PWFabric 5.0, a prerelease (`5.0.0-next.0`); the latest stable
-release of the `@pwfabric/*` packages on the npm public registry is 4.4.0.
+document PWFabric 5.0, which is in preview; the current stable release of
+the `@pwfabric/*` packages, on the npm public registry, is 4.4.0.
 
 ## Getting started
 

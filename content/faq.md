@@ -24,10 +24,10 @@ a surface is plain JSON — but none is part of the engine.
 
 ### How do I get started?
 
-Install the command line with `npm install -g @pwfabric/cli` (it comes from
-the npm public registry and needs no token; this site describes 5.0, a
-prerelease, `5.0.0-next.0`, while the latest stable release on npm is 4.4.0)
-and follow
+Install the current stable command line, 4.4.0, with
+`npm install -g @pwfabric/cli` (it comes from the npm public registry and
+needs no token). This site describes 5.0, which is in preview; until it is
+released, [Upgrading to 5](/upgrading-to-5) says what it changes. Then follow
 the [Quickstart](/quickstart): it runs a built app, writes a first block or
 creates an app from scratch. The packages are ES modules only.
 

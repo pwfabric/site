@@ -18,10 +18,10 @@ package, `packages/<name>/CHANGELOG.md` in the
 |---|---|
 | `vX.Y.Z` | The core packages, released together under one version: `contracts`, `core`, `runtime`, `runner`, `compiler` and `pack` (up to 4.x also the `embed` shim, removed in 5.0) |
 | `cli@X.Y.Z` | `@pwfabric/cli`, which has a version line of its own |
-| `v…-next.N`, `cli@…-next.N` | A prerelease, published on GitHub Packages only; never `latest` |
+| `v…-next.N`, `cli@…-next.N` | An internal prerelease: not on npm, never `latest` |
 
-Where a version can be installed from (the npm public registry or GitHub
-Packages) is on the [Quickstart](/quickstart). What to change when you move
+How to install the current stable release, from the npm public registry,
+is on the [Quickstart](/quickstart). What to change when you move
 to a new major version is in the upgrade guides:
 [Upgrading to 5](/upgrading-to-5), [Upgrading to 4](/upgrading-to-4), [Upgrading to 3.5](/upgrading-to-3-5) and
 [Upgrading to 3.0](/upgrading-to-3).
@@ -31,8 +31,8 @@ to a new major version is in the upgrade guides:
 Every stable release on the releases page, newest first, with the date
 GitHub shows for it (UTC). Prereleases are on the releases page only.
 
-**5.0** is a prerelease and not in this list: the command line reports
-`5.0.0-next.0`, and the 5.0 changelogs say what it changes. This site
+**5.0** is in preview and not in this list: the 5.0 changelogs say what it
+changes. This site
 describes 5.0; [Upgrading to 5](/upgrading-to-5) is the summary.
 
 | Release | Published |

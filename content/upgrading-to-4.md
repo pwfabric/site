@@ -1,7 +1,7 @@
 ---
 title: Upgrading to 4
 description: What changes for an app, a block and a host moving to PWFabric 4.0, 4.1 and on to 4.4 — sign-in methods and providers, the declared door scope, per-resource tokens, the runtime contract, the packages, security fixes and what is new.
-updated: 2026-12-14
+updated: 2026-12-18
 ---
 
 # Upgrading to 4
@@ -215,8 +215,8 @@ has its own version line and tag, and depends on the core with a caret range.
 
 **Releases.** A stable release is published on npm only: first under the
 dist-tag `next`, verified from a clean machine, then promoted to `latest`. A
-prerelease (`X.Y.Z-next.N`) is published on GitHub Packages only, with a read
-token, and is never on npm and never `latest`. Production runs on stable
+prerelease (`X.Y.Z-next.N`) is internal: it is never on npm and never
+`latest`. Production runs on stable
 versions. The core packages release together under `v<version>`; the CLI has
 its own tag (`cli@<version>`).
 

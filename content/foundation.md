@@ -31,11 +31,11 @@ blocks it pairs with, and when not to use it.
 
 `@pwpack/foundation` 4.1.0 is open source under the **Apache License 2.0**.
 It ships inside the PWFabric 5.0 command line, `@pwfabric/cli`, as
-`foundation/foundation.pwpack`, and its source is `packs/foundation` in the
-[engine repository](https://github.com/pwfabric/pwfabric). It carries 57
+`foundation/foundation.pwpack`, so it needs no install, and its source is
+[`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/next-major/packs/foundation) in the engine repository (on the `next-major`
+branch until 5.0 is merged). It carries 57
 blocks, the theme `theme-base` with its dark mode, 98 icons and the REST
-connector; [Packs](/packs#foundation) lists them. 5.0 is a prerelease
-(`5.0.0-next.0`).
+connector; [Packs](/packs#foundation) lists them. 5.0 is in preview.
 
 Foundation 4.1 is smaller than the foundations before it. The page frames
 (`shell-*`, `layout-*`, `weave-*`), the brand icons and the blocks `money`,
