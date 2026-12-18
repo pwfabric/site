@@ -26,17 +26,45 @@ to a new major version is in the upgrade guides:
 [Upgrading to 5](/upgrading-to-5), [Upgrading to 4](/upgrading-to-4), [Upgrading to 3.5](/upgrading-to-3-5) and
 [Upgrading to 3.0](/upgrading-to-3).
 
+## 5.0.0
+
+Released 2026-12-18: the core packages as `v5.0.0` and `@pwfabric/cli` as
+`cli@5.0.0`, on the npm public registry. This site describes it. The
+package changelogs say what each package changes; the engine's
+[`MIGRATION-5.md`](https://github.com/pwfabric/pwfabric/blob/main/MIGRATION-5.md)
+and [Upgrading to 5](/upgrading-to-5) are the summary for a move from 4.x.
+
+- **Identity.** A `pwpack.json` declares `"formatVersion": "1.3"` (or a later
+  `1.x`) and `"runtime": "5"`; the runtime contract is `5.0`, and a pack of
+  runtime 4 is refused (`RUNTIME_UNSUPPORTED`). Atoms sit under `atoms/`
+  only; the rootless layout is an error.
+- **Pins and trust.** A pinned pack builds only when its cached content
+  matches its pin (`PACK_PIN_MISMATCH`, `PACK_PIN_UNHASHED`). A build
+  operator narrows trust with `PWF_TRUSTED_PACKS` or
+  `PWF_TRUSTED_PACKS_FILE`.
+- **Events and lists.** Events are named `<namespace>:<name>`
+  (`block:click`); `repeat` on any block, with `repeatEmpty` and
+  `repeatLoading`, replaces the `repeater` block.
+- **Blocks and capabilities.** A block may export `mount` (and `html` for
+  its first frame) instead of a React component, and declares the events it
+  emits in `definition.events`. A capability atom names a `namespace` and
+  exports `helpers` and `actions` that an app calls.
+- **Removed.** `@pwfabric/embed` (import `@pwfabric/runner/embed`) and
+  `@pwfabric/authoring`; `@pwfabric/core/monitoring`, `NextImageAdapter` and
+  the registry singletons.
+- **The CLI.** `pwf create` stands a new app on the foundation that ships
+  with `pwf`, `@pwpack/foundation` 4.1.3 (Apache-2.0): no sign-in, no
+  network. The static first paint runs in an isolated sandbox.
+
 ## Stable releases
 
 Every stable release on the releases page, newest first, with the date
 GitHub shows for it (UTC). Prereleases are on the releases page only.
 
-**5.0** is in preview and not in this list: the 5.0 changelogs say what it
-changes. This site
-describes 5.0; [Upgrading to 5](/upgrading-to-5) is the summary.
-
 | Release | Published |
 |---|---|
+| [`cli@5.0.0`](https://github.com/pwfabric/pwfabric/releases/tag/cli%405.0.0) | 2026-12-18 |
+| [`v5.0.0`](https://github.com/pwfabric/pwfabric/releases/tag/v5.0.0) | 2026-12-18 |
 | [`cli@4.4.0`](https://github.com/pwfabric/pwfabric/releases/tag/cli%404.4.0) | 2026-12-14 |
 | [`v4.4.0`](https://github.com/pwfabric/pwfabric/releases/tag/v4.4.0) | 2026-12-14 |
 | [`v4.3.0`](https://github.com/pwfabric/pwfabric/releases/tag/v4.3.0) | 2026-12-13 |
