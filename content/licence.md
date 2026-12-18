@@ -98,9 +98,14 @@ gives them substantially the functionality of PWFabric.
 ### Commercial licence
 
 Every production use outside the community grant needs a commercial licence:
-a separate licence from the Licensor, PhiMajor Solutions. It may be included
-in a subscription to a Licensor service. Write to
-[licensing@phimajor.com](mailto:licensing@phimajor.com).
+a separate licence from the Licensor, PhiMajor Solutions. There are two ways
+to get it:
+
+- **With a PhiWebs plan.** The paid plans (Pro, Business and Enterprise) include
+  the commercial licence for the organisation's own apps, wherever they run. The
+  Free plan is the community grant only. See [phiwebs.com](https://phiwebs.com/).
+- **On its own.** If you use PWFabric without a PhiWebs plan, for example on your
+  own servers, write to [licensing@phimajor.com](mailto:licensing@phimajor.com).
 
 ### The licence notice in a built app
 
