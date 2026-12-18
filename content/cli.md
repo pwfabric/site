@@ -26,7 +26,7 @@ the npm public registry, so installing needs no token and no `.npmrc` setting.
 (Versions 3.15.0 and 4.0.0 were published on GitHub Packages only; 4.1.0 and
 later are on npm.)
 
-Then `npm install -g @pwfabric/cli` installs the current release, 5.0.0, or
+Then `npm install -g @pwfabric/cli` installs the current release, 5.0.1, or
 run it once with `npx -p @pwfabric/cli pwf <command>`. `pwf --version` prints
 the installed version. The
 [quick start](/quickstart#track-c--build-a-pwfabric-app-from-scratch) walks
@@ -454,7 +454,7 @@ app folder the way the local host reads it:
 | `PIN_INVALID` | error | A `packs[]` pin cannot name a cache folder. |
 | `UNKNOWN_BLOCK_TYPE` | error | A page places a block type that neither the app nor a pinned pack defines; `pwf build` refuses it with the same words. Not judged while a pinned pack is not cached. |
 | `BLOCK_ID_DUPLICATE` | error | Two blocks of one page, nested ones included, have the same `id` (an id is unique within its page); the message names both paths. `pwf build` refuses it too. |
-| `BLOCK_REPEAT_INVALID` | error | A block's `repeat` is not an expression: a list, an object or `null` written in its place draws the template once. Put the list into the page's state or a source and repeat over it (`"repeat": "{{state.items}}"`). |
+| `BLOCK_REPEAT_INVALID` | error | A block's `repeat` is not an expression: a list, an object or `null` written in its place draws the template once. Put the list into the page's state or a source and repeat over it (`"repeat": "{{state.items}}"`). As a warning, since 5.0.1: the block repeats but has no `children`, so it is drawn once with no item. |
 | `BEHAVIOR_EVENT_INVALID` | error | A page behavior's `event` is not `<namespace>:<name>`; the dotted 4.x form (`block.click`) never fires. Write `block:click`. |
 | `BLOCK_ENTRY_MISSING` | error | A block folder has a manifest and no `component.tsx` (or prebuilt `bundle.mjs`), so it defines no block. |
 | `CONTAINER_QUERY_ON_SELF` | warning | A rule inside an `@container` block selects the element that declares `container-type` itself; a container query is measured on the nearest ancestor container, so the rule never applies. Names the file, the line and the selector. |
@@ -777,7 +777,7 @@ organisation is licensed for them.
 
 Add it to your client. With `pwf` installed globally the command is `pwf`
 with the argument `mcp`; without it, use `npx` as below (it installs
-`@pwfabric/cli` from npm, so it runs the current release, 5.0.0).
+`@pwfabric/cli` from npm, so it runs the current release, 5.0.1).
 
 **Claude Code**
 

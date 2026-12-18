@@ -24,7 +24,7 @@ a surface is plain JSON — but none is part of the engine.
 
 ### How do I get started?
 
-Install the command line, 5.0.0, with `npm install -g @pwfabric/cli` (it
+Install the command line, 5.0.1, with `npm install -g @pwfabric/cli` (it
 comes from the npm public registry and needs no token). Coming from 4.x,
 [Upgrading to 5](/upgrading-to-5) says what 5.0 changes. Then follow
 the [Quickstart](/quickstart): it runs a built app, writes a first block or

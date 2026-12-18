@@ -37,7 +37,7 @@ command is `npx -y @pwfabric/cli mcp`; for example, in Claude Code:
 claude mcp add pwfabric -- npx -y @pwfabric/cli mcp
 ```
 
-`npx` runs the latest release from npm, 5.0.0.
+`npx` runs the latest release from npm, 5.0.1.
 
 The setup for Cursor, VS Code and Gemini CLI is on the
 [CLI page](/cli#pwf-mcp).

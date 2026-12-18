@@ -25,7 +25,7 @@ pwf build           # writes the static app to .pwf/out/
 ```
 
 `pwf` is the PWFabric command line: `npm install -g @pwfabric/cli` installs
-the current release, 5.0.0. The `@pwfabric/*` packages are released on the
+the current release, 5.0.1. The `@pwfabric/*` packages are released on the
 npm public registry and need no token; the [quick start](/quickstart) shows
 the setup. This site describes **PWFabric 5.0**. Coming from 4.x? See
 [Upgrading to 5](/upgrading-to-5).

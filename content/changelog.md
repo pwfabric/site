@@ -26,10 +26,35 @@ to a new major version is in the upgrade guides:
 [Upgrading to 5](/upgrading-to-5), [Upgrading to 4](/upgrading-to-4), [Upgrading to 3.5](/upgrading-to-3-5) and
 [Upgrading to 3.0](/upgrading-to-3).
 
+## 5.0.1
+
+Released 2026-12-18: the core packages as `v5.0.1` and `@pwfabric/cli` as
+`cli@5.0.1`. It adds to 5.0.0 and removes nothing.
+
+- **Files straight to storage.** A `rest` source takes
+  `upload: { path, origins? }`: the browser sends a written file to an
+  address your server signs ([Data and receipts](/self-host/data)).
+- **Pictures from a connection.** A connection declares `origins` (`img`,
+  `media`, `frame`), the hosts its data points at, and the build adds them to
+  the app's content security policy.
+- **A host hook.** An app may ship `app/host.mjs`, which exports
+  `interaction` and `onInstance`; the build bundles it and the boot module
+  passes them to `runApp`.
+- **Expressions** take object literals: `{{t('cart.count', { n: items.length })}}`.
+  A `}` right before the closing `}}` needs a space between.
+- **Account links** written as `{{t('nav.orders')}}` are shown in the
+  visitor's language.
+- **Interaction.** An action may take bounded array inputs, `navigate_page`
+  takes a `query`, and a mount block runs an action with `ctx.perform` and
+  learns how it ended.
+- **Validation.** A `repeat` on a block with no `children` is a warning
+  (`BLOCK_REPEAT_INVALID`), and `pwf validate` reports what the build reports
+  about `connections.json`.
+
 ## 5.0.0
 
 Released 2026-12-18: the core packages as `v5.0.0` and `@pwfabric/cli` as
-`cli@5.0.0`, on the npm public registry. This site describes it. The
+`cli@5.0.0`, on the npm public registry. The
 package changelogs say what each package changes; the engine's
 [`MIGRATION-5.md`](https://github.com/pwfabric/pwfabric/blob/main/MIGRATION-5.md)
 and [Upgrading to 5](/upgrading-to-5) are the summary for a move from 4.x.
@@ -63,6 +88,8 @@ GitHub shows for it (UTC). Prereleases are on the releases page only.
 
 | Release | Published |
 |---|---|
+| [`cli@5.0.1`](https://github.com/pwfabric/pwfabric/releases/tag/cli%405.0.1) | 2026-12-18 |
+| [`v5.0.1`](https://github.com/pwfabric/pwfabric/releases/tag/v5.0.1) | 2026-12-18 |
 | [`cli@5.0.0`](https://github.com/pwfabric/pwfabric/releases/tag/cli%405.0.0) | 2026-12-18 |
 | [`v5.0.0`](https://github.com/pwfabric/pwfabric/releases/tag/v5.0.0) | 2026-12-18 |
 | [`cli@4.4.0`](https://github.com/pwfabric/pwfabric/releases/tag/cli%404.4.0) | 2026-12-14 |
