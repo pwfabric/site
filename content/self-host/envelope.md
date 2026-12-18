@@ -195,9 +195,11 @@ Before evaluating a bundle the renderer fetches `moduleUrl`, hashes the bytes
 with SHA-256 and compares them to `integrity` (hex, or SRI `sha256-<base64>`).
 A missing or mismatching hash is a hard failure. Bundles keep `react`,
 `@pwfabric/*` and `lit-html` external (a block may not import `zod`); the
-shell's import map points those specifiers at `./shims/*.mjs`.
-`shims/lit-html.mjs` is written only when a block of the app imports
-`lit-html`, and it is never preloaded.
+shell's import map points those specifiers at `./shims/*.mjs`. `lit-html` is
+named in the import map, and `shims/lit-html.mjs` written, only when a block
+of the app imports it; it is never preloaded. (An app whose blocks import no
+`lit-html` has no `lit-html` entry in its map, nor in the policy's hash of
+it.)
 
 `engines/manifest.json` entries are either **bundled** (`moduleUrl` +
 `integrity`, same rule as blocks) or **declared** (an `engine` object and no

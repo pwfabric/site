@@ -6,11 +6,15 @@ updated: 2026-12-18
 
 # Upgrading to 5
 
-PWFabric 5.0 is a prerelease: the command line reports `5.0.0-next.0`, and
-the latest stable release on npm is 4.4.0. This page is written from the
-engine's own migration guide,
-[`MIGRATION-5.md`](https://github.com/pwfabric/pwfabric/blob/main/MIGRATION-5.md),
-and the 5.0 changelogs.
+PWFabric 5.0 is in preview. The current stable release is 4.4.0, on npm
+(`npm install -g @pwfabric/cli`); this page says what changes when you move
+to 5.0. It is written from the engine's own migration guide,
+[`MIGRATION-5.md`](https://github.com/pwfabric/pwfabric/blob/next-major/MIGRATION-5.md), and the 5.0 changelogs. Until 5.0 is merged, it
+lives on the engine repository's
+[`next-major`](https://github.com/pwfabric/pwfabric/tree/next-major) branch,
+and so do the files this page links to; the specification's 5.0 documents
+are on the [`next-major`](https://github.com/pwfabric/spec/tree/next-major)
+branch of `pwfabric/spec`.
 
 5.0 removes what 4.x kept for older folders and adds explicit trust. Rebuild
 from a separate copy of the source and keep a working 4.x delivery until the
@@ -30,11 +34,13 @@ needs a hosted service or an account.
 | Layout | atom families at the root were still read | everything under `atoms/`, shared code under `atoms/lib/` (`LAYOUT_ROOTLESS`, `LAYOUT_MIXED`) |
 | Pins | a pinned pack was compiled as cached | only when its cache matches its pin (`PACK_PIN_MISMATCH`, `PACK_PIN_UNHASHED`) |
 | Trust | — | `PWF_TRUSTED_PACKS` / `PWF_TRUSTED_PACKS_FILE` for a build operator |
-| Events | `block.click`, `click`, `canonicalType` | `block:click` (`<namespace>:<name>`) only |
-| Lists | the `repeater` block | `repeat` on any block, with `repeatEmpty` and `repeatLoading` |
+| Events | `block.click`, `click`, `canonicalType` | `block:click` (`<namespace>:<name>`) only; a dotted behavior event is `BEHAVIOR_EVENT_INVALID` |
+| Lists | the `repeater` block | `repeat` on any block, an expression (`BLOCK_REPEAT_INVALID` otherwise), with `repeatEmpty` and `repeatLoading` |
 | Navbar | CTA, secondary CTA and social props | children, named in `drawerChildren` / `menuChildren` |
 | Foundation | proprietary, from the PhiWebs market | 4.1.0, Apache-2.0, ships inside `@pwfabric/cli` |
 | Packages | `@pwfabric/embed`, `@pwfabric/authoring` | removed; the renderer is `@pwfabric/runner/embed` |
+| Build | refused only some of what `validate` reports | refuses every `pwf validate` error and writes nothing |
+| First paint | in the build's own process (`node:vm`) | in an isolated sandbox (isolated-vm, optional) |
 
 ## 1. `pwpack.json`
 
@@ -68,8 +74,11 @@ After (5.0):
 Write `"5.0"` instead of `"5"` when the folder needs a minor of the
 contract. A folder that still names only `engines` is refused:
 `pwf validate` reports `RUNTIME_UNSUPPORTED` and `RUNTIME_NOT_DECLARED`
-(and `ENGINE_RANGE_EXCLUDED` for a range that stops before 5). A pack of
-runtime 4 is refused too. A `pwpack.json` `category`, when given, is one of
+(and `ENGINE_RANGE_EXCLUDED` for a range that stops before 5, whose fix
+says to set `runtime` to `"5"` and remove `engines`). A pack of runtime 4 is
+refused too. `pwf upgrade` and `pwf update` judge whether a newer pack build
+runs on this engine by its `runtime`, and by `engines` only when it declares
+none. A `pwpack.json` `category`, when given, is one of
 seven kinds: `foundation`, `widgets`, `themes`, `patterns`, `connectors`,
 `capabilities`, `solutions`.
 
@@ -111,7 +120,9 @@ PWF_TRUSTED_PACKS=sha256:31e3988b5fdf81c2dac7f90728d81811c0c492931caf4cf27734ce0
 
 Name every event `<namespace>:<name>`, in blocks and in behaviors. A dotted
 (`block.click`) or bare (`click`) name reaches no behavior; the renderer says
-so once per name on the console. Hosts read `event.type`; `canonicalType` is
+so once per name on the console, and `pwf validate` reports a behavior whose
+event is not `<namespace>:<name>` as an error, `BEHAVIOR_EVENT_INVALID` (so
+`pwf build` refuses the app). Hosts read `event.type`; `canonicalType` is
 gone.
 
 Before (4.x):
@@ -136,7 +147,11 @@ The `repeater` block is gone. Put `repeat` on any block: its children are the
 template drawn once per element, with `{{item.*}}` and `{{index}}` in scope.
 `repeatEmpty` is what it draws when the list is empty, and `repeatLoading`
 the skeleton it draws `count` times while `when` is true. A page that still
-places a `repeater` fails with `UNKNOWN_BLOCK_TYPE`.
+places a `repeater` fails with `UNKNOWN_BLOCK_TYPE`. `repeat` is an
+expression: a list written in its place (a pattern slot filled with JSON)
+would draw the template once, and is an error, `BLOCK_REPEAT_INVALID`. Put
+the list into the page's state or a source and repeat over it
+(`"repeat": "{{state.items}}"`).
 
 Before (4.x):
 
@@ -243,8 +258,8 @@ the app draws it as its own `app/icons/github.svg`, or `pwf validate` warns
 Foundation is open: `@pwpack/foundation` 4.1.0 is under the Apache License
 2.0 and ships inside `@pwfabric/cli` as `foundation/foundation.pwpack`.
 `pwf create` stands a new app on it with no sign-in and no network. Its
-source is `packs/foundation` in the
-[engine repository](https://github.com/pwfabric/pwfabric). What left it:
+source is [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/next-major/packs/foundation) in the engine repository (on
+`next-major` until 5.0 is merged); it needs no install. What left it:
 
 - **Frames and patterns.** The `shell-*`, `layout-*` and `weave-*` frames are
   no longer foundation's; they are in the PhiWebs patterns pack, a
@@ -270,7 +285,10 @@ Declare props in `manifest.json` (`definition.props`) and write
 `component.tsx`; a default export in source is fine, the compiler emits
 `Component`. `@pwfabric/authoring` (`defineBlock`, `defineFactory`) and its
 `__pwfabric_sdk` global are gone, and a prebuilt module must export
-`Component`. A block may also export `mount` (with `html` and `sizing`)
+`Component`. A folder under `atoms/blocks/` with a manifest and no
+`component.tsx` (or prebuilt `bundle.mjs`) defines no block and is an error,
+`BLOCK_ENTRY_MISSING`; the message names a `component.ts` or `index.tsx` it
+finds. A block may also export `mount` (with `html` and `sizing`)
 instead of a React component. See [Writing a block](/authoring/define-block).
 
 Block styles are shared: a block's `<style>` whose `url()`s mean the same on
@@ -306,16 +324,55 @@ A 4.x capability atom (no namespace) is never shipped. Its id is
   inferred.
 - `mountApp` and `runApp` trust a block or engine module that has an
   integrity, which the renderer verifies, and block one that has none; pass
-  `authorizeBlock` / `authorizeEngine` to decide yourself. `pwf build` writes
+  `authorizeBlock` (both) or `authorizeEngine` (`mountApp`) to decide
+  yourself. `pwf build` writes
   `manifestLocks` into the boot script, so the runner checks the blocks and
   engines manifests before it mounts.
 
 A host that runs `pwf` from a linked engine checkout, or paints in a sandbox
 that may not start programs, has two more notes in
-[`MIGRATION-5.md`](https://github.com/pwfabric/pwfabric/blob/main/MIGRATION-5.md).
+[`MIGRATION-5.md`](https://github.com/pwfabric/pwfabric/blob/next-major/MIGRATION-5.md).
 
-## 11. Check
+## 11. What else 5.0 changes
+
+These need no change to an app, but they change what you see:
+
+- **The first paint runs in a sandbox.** `pwf build` draws each page's first
+  frame in an isolated sandbox (isolated-vm, an optional dependency): block
+  code gets no Node APIs and runs under a time and a memory limit. Where
+  isolated-vm has no prebuilt binary (Intel macOS, Windows on ARM, Node 25)
+  the first frame is skipped with one warning and the pages render in the
+  browser; `PWF_REQUIRE_SANDBOX=1` makes that an error. See
+  [`pwf build`](/cli#pwf-build).
+- **No signed-out first frame.** The first frame leaves the account control
+  empty, and the browser fills it in once the session is known. A branch that
+  reads a source still loading is drawn as its wrapper only, so an empty-state
+  text is no longer baked into the page or flashed while the data loads.
+- **Sign-out** stops using the session on the page first, then asks the
+  server to revoke it, so no request carries a token already revoked (see
+  [Visitor sign-in](/self-host/session)).
+- **Writes.** A `write` action names its verb (`method`) and an address under
+  the source (`path`); a write that carries a file is sent as
+  `multipart/form-data`, with its progress in `statusKeys.progress`; a source
+  only a `write` names is not fetched. See
+  [Data and receipts](/self-host/data#a-write-action-its-verb-its-address-and-files).
+- **Navigation.** A `navigate` action with `"target": "_top"` loads the
+  address as a document (the page's own head and policy) instead of swapping
+  the page in place.
+- **`pwf dev --allow-host <name>`** answers a preview reached through a
+  proxy or a name of its own; every other `Host` is still refused.
+- **The import map** names `lit-html` only when a block of the app imports it.
+- **The content security policy** opens a media or frame address only when a
+  prop that holds an address carries it; an address in a label or a
+  description opens nothing.
+- **New warnings**: `CONTAINER_QUERY_ON_SELF`, `ENDPOINT_NAMES_SOURCE` and
+  `FORM_FIELD_DUPLICATE` (see [`pwf validate`](/cli#pwf-validate)).
+
+## 12. Check
 
 Run `pwf validate`, `pwf pack` and `pwf build`, then check bindings,
 permissions, theme, navigation and data writes against the environment you
-deploy to. A version field changed by hand is not a migration.
+deploy to. `pwf build` runs `pwf validate` first and writes nothing while it
+reports an error: a `MESSAGES_MISSING`, a `BEHAVIOR_EVENT_INVALID` or a
+`BLOCK_REPEAT_INVALID` stops the build as it stops `validate`. A version
+field changed by hand is not a migration.

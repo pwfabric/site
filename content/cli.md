@@ -6,9 +6,9 @@ updated: 2026-12-18
 
 # The `pwf` command line
 
-This page describes `pwf` 5.0 (prerelease, `5.0.0-next.0`: `pwf --version`
-prints it). The latest stable release on npm is 4.4.0; what changed between
-them is in [Upgrading to 5.0](/upgrading-to-5).
+This page describes `pwf` 5.0, which is in preview. The current stable
+release, on npm, is 4.4.0; what changed between them is in
+[Upgrading to 5.0](/upgrading-to-5).
 
 `pwf` creates, develops, checks, packs and serves PWFabric applications using
 only the engine's own packages. It carries the open foundation pack
@@ -22,15 +22,14 @@ covers (`pwf add @pwpack/<handle>/<name>`), show which of them are behind
 checks a licence file offline. Every other command works without an account
 and without a network.
 
-Install it with Node 22. A stable release of the `@pwfabric/*` packages is on
+Install it with Node 22. The releases of the `@pwfabric/*` packages are on
 the npm public registry, so installing needs no token and no `.npmrc` setting.
-A prerelease (a version with `-next.`, such as `5.0.0-next.0`) is never
-published on npm; prereleases go to GitHub Packages only. (Versions 3.15.0
-and 4.0.0 were published on GitHub Packages only; 4.1.0 and later are on npm.)
+(Versions 3.15.0 and 4.0.0 were published on GitHub Packages only; 4.1.0 and
+later are on npm.)
 
-Then `npm install -g @pwfabric/cli`, or run it once with
-`npx -p @pwfabric/cli pwf <command>`. `pwf --version` prints the
-installed version. The
+Then `npm install -g @pwfabric/cli` installs the current stable release, or
+run it once with `npx -p @pwfabric/cli pwf <command>`. `pwf --version` prints
+the installed version. The
 [quick start](/quickstart#track-c--build-a-pwfabric-app-from-scratch) walks
 through the commands in the order you use them.
 
@@ -90,7 +89,7 @@ pwf create <name> [--dir <path>] [--foundation <folder|.pwpack|pack id>] [--auth
 Without `--foundation`, `pwf create` stands the app on the foundation pack
 that ships with `pwf`: `@pwpack/foundation` 4.1.0, Apache-2.0, carried in
 the `@pwfabric/cli` package as `foundation/foundation.pwpack` and built from
-the engine repository's `packs/foundation`. No sign-in, no network.
+the engine repository's [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/next-major/packs/foundation). No sign-in, no network.
 
 Writes `pwpack.json` (`"formatVersion": "1.3"`, `"runtime": "5"`, the
 foundation required at `^<major>.0.0` and pinned), `app/plan.json`,
@@ -139,7 +138,7 @@ with [`pwf add block`](#pwf-add-block). The folder validates clean with
 ## `pwf dev`
 
 ```text
-pwf dev [dir] [--port <n>] [--host <name>] [--router <hash|path|auto>] [--base <path>]
+pwf dev [dir] [--port <n>] [--host <name>] [--allow-host <name>]... [--router <hash|path|auto>] [--base <path>]
         [--local-host | --no-host] [--as <role>[,<role>]] [--issuer <stand-in|declared>]
         [--cors <origin>]... [--debug]
 ```
@@ -149,6 +148,7 @@ pwf dev [dir] [--port <n>] [--host <name>] [--router <hash|path|auto>] [--base <
 | `dir` | The app folder. Default: the current folder. |
 | `--port <n>` | Port to listen on, `0`–`65535`. Default `4600`; `0` picks any free port. |
 | `--host <name>` | Interface name or address to bind. Default `127.0.0.1`. The dev server answers 403 to a request whose `Host` header is not `localhost`, `127.0.0.1`, `[::1]` or this name (on `0.0.0.0` an IP address is accepted too). |
+| `--allow-host <name>` | Also answer requests whose `Host` header is this name: a bare host name or address, exact, with no port and no wildcard. Repeat it, or separate names with commas, for more. For a preview reached through a proxy or a name of its own. It only adds names: any other `Host` is still refused with 403, which keeps a page on another site from reaching the dev server by DNS rebinding. |
 | `--router <mode>` | How the app routes, as [`pwf build --router`](#pwf-build). Default `hash`. |
 | `--base <path>` | The path the app is served under, for `path` and `auto`, as `pwf build --base`. The app is served at that path (`/docs` is sent on to `/docs/`). Default `/`. |
 | `--local-host` | Mount the local host for sign-in and data even when the app declares neither. |
@@ -211,7 +211,8 @@ press Ctrl+C to stop
 built in 619 ms — 1 page, 3 block types, 57/58 atoms compiled (57 from cache; 1 skipped: RestConnector (connector declared as data, no code to compile))
 ```
 
-The last line is the rebuild after a saved change. "Skipped" names the atoms
+`pwf dev` holds its requests until the first build is done (it used to
+answer 404 while building). The last line is the rebuild after a saved change. "Skipped" names the atoms
 that have nothing to compile and why: here a connector that is a declaration
 only.
 
@@ -231,10 +232,12 @@ pwf build [dir] [--out <dir> | --out-app <dir>] [--router <hash|path|auto>] [--b
 
 Assembles the app into a static **pwapp**: `index.html`, the runner and its
 assets, one compiled bundle per block type, connector engines, and the app's
-JSON under `pwpack/`. Prints every diagnostic; on any error, nothing is
-written and the exit code is `1`. It judges the pages as
-[`pwf validate`](#pwf-validate) does, with the same codes and words
-(`UNKNOWN_BLOCK_TYPE`, `BLOCK_ID_DUPLICATE`, …). Compiled atoms are cached in
+JSON under `pwpack/`. It runs [`pwf validate`](#pwf-validate) first and
+refuses whatever `validate` refuses: an app with any validate error (a
+`MESSAGES_MISSING`, a `BEHAVIOR_EVENT_INVALID`, an `UNKNOWN_BLOCK_TYPE`, …)
+writes nothing, and each error is printed in build's own format, with the same
+codes and words. Then it prints the build's own diagnostics; on any error,
+nothing is written and the exit code is `1`. Compiled atoms are cached in
 `.pwf/build-cache/`.
 
 ```console
@@ -248,13 +251,23 @@ router: path, base / — one document per page (<page>/index.html) and 404.html,
 wrote 35 files to .pwf/out
 ```
 
+An app that `pwf validate` refuses is not built:
+
+```console
+$ pwf build
+error   app/surfaces/home.receipt.json  BEHAVIOR_EVENT_INVALID  app/surfaces/home.receipt.json behaviors[0].event "block.click" is not a block event: write <namespace>:<name>, such as "block:click" (the dotted 4.x form never fires)
+pwf build: 1 error; nothing written
+```
+
 #### Which packs a build runs
 
 A pinned pack is compiled only when its cached content in `.pwf/packs/`
 still matches the pin `pwf add` wrote. A pin without a hash is
 `PACK_PIN_UNHASHED`; a cache whose content changed is `PACK_PIN_MISMATCH`.
 Both are errors: run `pwf add` for the pack again, and never edit
-`.pwf/packs/`.
+`.pwf/packs/`. For the foundation, the fix these errors (and
+[`pwf doctor`](#pwf-doctor)'s `PIN_NOT_CACHED`) print names the `.pwpack`
+shipped with `pwf`, not the market.
 
 With no operator policy, every pack that matches its pin is trusted: that is
 a developer building their own app. A build operator (a hosted builder, a CI)
@@ -305,6 +318,22 @@ any static host and under [`pwf run`](#pwf-run); an unknown address is answered
 with `404.html`, status 404 (see
 [Routing on a static host](/self-host#routing-on-a-static-host)).
 
+**The first paint runs in a sandbox.** The build draws each first frame in an
+isolated JavaScript sandbox, [isolated-vm](https://github.com/laverdet/isolated-vm),
+an optional dependency with prebuilt binaries for Linux, Windows x64 and macOS
+on Apple silicon. Block, shared-module and capability code gets no Node APIs;
+every call has a time limit (`PWF_SANDBOX_TIMEOUT_MS`, default 5000 per page)
+and the sandbox a memory limit (`PWF_SANDBOX_MEMORY_MB`, default 128). Where
+isolated-vm cannot be loaded (Intel macOS, Windows on ARM, Node 25), the first
+frame is skipped with one warning per build
+(`STATIC_PAINT_SANDBOX_UNAVAILABLE`) and the pages render in the browser;
+`PWF_REQUIRE_SANDBOX=1` makes that an error
+(`STATIC_PAINT_SANDBOX_REQUIRED`), for a CI that must ship a first frame. The
+first frame never draws the signed-out state: the account control is left
+empty and the browser fills it in once the session is known. A branch that
+reads a source that has not answered yet (`visibleWhen`, `if`, `repeat`) is
+drawn as its wrapper only, so an empty-state text is not baked into the page.
+
 Block styles that more than one page writes, or that one page writes more
 than once (a block placed ten times), are sent once, in a shared
 `assets/frame.<hash>.css` that every page links; the page keeps an empty
@@ -342,12 +371,17 @@ app library, is on [Self-hosting](/self-host#mounting-apps-into-a-page).
 
 The build also writes the app's **Content Security Policy**, derived from what
 the app declares: its data addresses, its connections' engine hosts, its
-sign-in addresses, its media and its webfonts. The policy is in `index.html`
+sign-in addresses, its media and its webfonts. A media or frame address
+opens the policy only when a prop that holds an address carries it, alone: an
+address in a `label`, `alt`, `text` or `description` opens nothing. The policy is in `index.html`
 as a `<meta>`, in `_headers` (the convention most static hosts read) and in
 `publish.json` as `csp.policy`; serve it as a header where you can. Anything
 it cannot resolve at build time (a compiled engine, a host templated with
 config the connection does not set) is listed in `csp.unresolved` and is not
-allowed. What a host must add is in the `hosting-security` document of the
+allowed; an entry for a media address names the `directives` (`img-src`,
+`media-src`, `frame-src`) a host that learns the origin at run time extends,
+in the response header **and** in the page's `<meta>` (a browser enforces
+both). What a host must add is in the `hosting-security` document of the
 [specification](/specification).
 
 It also writes `pwpack/theme.resolved.json`: the app's theme resolved to a few
@@ -394,7 +428,12 @@ with `engines.pwfabric` and no `runtime` `RUNTIME_UNSUPPORTED` (with the
 warning `RUNTIME_NOT_DECLARED`: `engines` alone no longer builds), and atom
 families at the root `LAYOUT_ROOTLESS` or `LAYOUT_MIXED`: all errors. A
 block manifest's `definition.events` must name each event
-`<namespace>:<name>` (`BLOCK_EVENT_INVALID`). See
+`<namespace>:<name>` (`BLOCK_EVENT_INVALID`), and so must a page's behaviors:
+a dotted 4.x event such as `block.click` never fires and is an error,
+`BEHAVIOR_EVENT_INVALID`. A `repeat` that is not an expression (a list
+written in its place) is `BLOCK_REPEAT_INVALID`, and a folder under
+`atoms/blocks/` with a manifest and no `component.tsx` (or `bundle.mjs`) is
+`BLOCK_ENTRY_MISSING`, naming a `component.ts` or `index.tsx` it finds. See
 [Upgrading to 5.0](/upgrading-to-5).
 
 ```console
@@ -416,6 +455,12 @@ app folder the way the local host reads it:
 | `PIN_INVALID` | error | A `packs[]` pin cannot name a cache folder. |
 | `UNKNOWN_BLOCK_TYPE` | error | A page places a block type that neither the app nor a pinned pack defines; `pwf build` refuses it with the same words. Not judged while a pinned pack is not cached. |
 | `BLOCK_ID_DUPLICATE` | error | Two blocks of one page, nested ones included, have the same `id` (an id is unique within its page); the message names both paths. `pwf build` refuses it too. |
+| `BLOCK_REPEAT_INVALID` | error | A block's `repeat` is not an expression: a list, an object or `null` written in its place draws the template once. Put the list into the page's state or a source and repeat over it (`"repeat": "{{state.items}}"`). |
+| `BEHAVIOR_EVENT_INVALID` | error | A page behavior's `event` is not `<namespace>:<name>`; the dotted 4.x form (`block.click`) never fires. Write `block:click`. |
+| `BLOCK_ENTRY_MISSING` | error | A block folder has a manifest and no `component.tsx` (or prebuilt `bundle.mjs`), so it defines no block. |
+| `CONTAINER_QUERY_ON_SELF` | warning | A rule inside an `@container` block selects the element that declares `container-type` itself; a container query is measured on the nearest ancestor container, so the rule never applies. Names the file, the line and the selector. |
+| `ENDPOINT_NAMES_SOURCE` | warning | A rest source's `endpoint` reads another data source; an endpoint's expressions see page state (`state.*`) only, so the address resolves to nothing. |
+| `FORM_FIELD_DUPLICATE` | warning | Two fields of one name in one form: both are sent, and a hidden `required` one blocks the form. |
 | `SEED_INVALID` | error | An `app/data/<typeId>.json(l)` file the local host would reject. |
 | `ENTITY_INVALID` | error | `app/definitions/entities.json` is not JSON, or an entry has no `typeId` or a field no `name`. |
 | `ENTITY_UNDECLARED` | error | A page binds an entity type `entities.json` does not declare. |
@@ -713,7 +758,7 @@ no account and no network.
 |---|---|
 | `pwf_create_app` | `pwf create`: a new app folder on the foundation shipped with `pwf` (leave `foundation` out), or on a foundation `.pwpack`, folder or PhiWebs pack id you name |
 | `pwf_create_pack` | `pwf create --pack`: a new, empty pack folder |
-| `pwf_add_pack` | `pwf add`: install a `.pwpack`, a pack folder, or a PhiWebs market pack id `@pwpack/<handle>/<name>[@<version>]` (signed in, licensed) and pin it |
+| `pwf_add_pack` | `pwf add`: install a `.pwpack`, a pack folder, or a PhiWebs market pack id `@pwpack/<handle>/<name>[@<version>]` such as `@pwpack/phiwebs/widgets` (signed in, licensed) and pin it. The foundation ships with `pwf`: an app made with `pwf_create_app` already pins it |
 | `pwf_add_block` | `pwf add block`: a new block of the folder's own |
 | `pwf_add_connection` | `pwf add connection`: declare a connection to an outside API and, with `page`, `source` and `path`, a page source that reads through it; never a secret |
 | `pwf_describe_project` | Read-only: the folder's pages, pinned packs, and the blocks (type, prop names, purpose) and themes they offer |
@@ -733,8 +778,8 @@ organisation is licensed for them.
 
 Add it to your client. With `pwf` installed globally the command is `pwf`
 with the argument `mcp`; without it, use `npx` as below (it installs
-`@pwfabric/cli` from npm, so it runs the latest stable release there until
-5.0 is published on npm).
+`@pwfabric/cli` from npm, so it runs the current stable release, 4.4.0,
+until 5.0 is released).
 
 **Claude Code**
 
@@ -862,10 +907,11 @@ pwf update [<pack id>] [--check] [--dir <app>] [--json] [--auth-url <url>] [--ap
 
 Needs [`pwf login`](#pwf-login). Moves each pinned market pack that is behind
 to the newest licensed version this engine can run: it walks down the licensed
-versions when the newest does not admit this engine, and says why when none
-does. The build is downloaded and checked against its sha256, then passed
-through the checks of [`pwf upgrade`](#pwf-upgrade) (whether its
-`engines.pwfabric` admits this engine, whether its major changed, the blocks
+versions when the newest does not run on this engine, and says why when none
+does (naming the runtime the newest needs). The build is downloaded and checked against its sha256, then passed
+through the checks of [`pwf upgrade`](#pwf-upgrade) (whether it runs on this
+engine, judged by its `runtime`, or by its `engines.pwfabric` range only when
+it declares no runtime; whether its major changed, the blocks
 and props it no longer has and the receipts that still use them, its
 CHANGELOG). A build that runs on this engine is re-pinned as `pwf add`
 installs it; one that does not is reported and the pin stays. `<pack id>`
@@ -1015,7 +1061,8 @@ pwf upgrade [--check] [--from <.pwpack|folder>]... [--to <pack id>@<version>] [-
 pwf upgrade looks at no registry: the newer builds are the ones --from
 names. Packs of the PhiWebs market are checked with `pwf outdated` and
 moved (with these same checks) by `pwf update`. For each pinned pack with a newer
-build: whether its engines.pwfabric admits this engine, whether its major
+build: whether it runs on this engine (its runtime, or engines.pwfabric
+when it declares no runtime), whether its major
 changed, the blocks, props (definition.props) and patterns the pinned build
 has and the newer one does not, with the receipts that still use them (e.g.
 a navbar's sticky), and the build's CHANGELOG.md between the two versions
