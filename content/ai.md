@@ -1,7 +1,7 @@
 ---
 title: AI development
 description: Building PWFabric apps with an AI coding tool — the local MCP server pwf mcp, apps written as checkable JSON, the knowledge every block carries, and the llms.txt files a build writes.
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 # AI development
@@ -37,7 +37,7 @@ command is `npx -y @pwfabric/cli mcp`; for example, in Claude Code:
 claude mcp add pwfabric -- npx -y @pwfabric/cli mcp
 ```
 
-`npx` runs the latest release from npm, 5.0.0.
+`npx` runs the latest release from npm, 5.1.0.
 
 The setup for Cursor, VS Code and Gemini CLI is on the
 [CLI page](/cli#pwf-mcp).

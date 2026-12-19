@@ -163,7 +163,8 @@ describe('the documentation code samples', () => {
     assert.match(judge({ id: 'r', type: 'repeater', props: {} }, ctx).join('\n'), /"repeater" is not in the pinned foundation/)
     assert.match(judge({ id: 'b', event: 'block.click', actions: [] }, ctx).join('\n'), /not <namespace>:<name>/)
     assert.match(judge({ id: 'list', type: 'container', props: {}, repeat: [{ name: 'a' }] }, ctx).join('\n'), /BLOCK_REPEAT_INVALID/)
-    assert.deepEqual(judge({ id: 'list', type: 'container', props: {}, repeat: '{{state.items}}' }, ctx), [])
+    assert.match(judge({ id: 'list', type: 'container', props: {}, repeat: '{{state.items}}' }, ctx).join('\n'), /BLOCK_REPEAT_INVALID.*no children/)
+    assert.deepEqual(judge({ id: 'list', type: 'container', props: {}, repeat: '{{state.items}}', children: [{ id: 'row', type: 'container', props: {} }] }, ctx), [])
     assert.match(judge({ id: '@pwpack/x', version: '1.0.0', formatVersion: '1.1', engines: { pwfabric: '>=4' } }, ctx).join('\n'), /declares engines[\s\S]*formatVersion 1\.1/)
   })
 

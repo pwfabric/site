@@ -1,7 +1,7 @@
 ---
 title: Foundation
-description: The foundation pack every PWFabric app stands on — what a foundation carries, the open foundation 4.1.3 (Apache-2.0) that ships with pwf, how an app pins it, and writing a foundation of your own.
-updated: 2026-12-18
+description: The foundation pack every PWFabric app stands on — what a foundation carries, the open foundation 4.2.0 (Apache-2.0) that ships with pwf, how an app pins it, and writing a foundation of your own.
+updated: 2026-12-19
 ---
 
 # Foundation
@@ -29,7 +29,7 @@ blocks it pairs with, and when not to use it.
 
 ## The open foundation
 
-`@pwpack/foundation` 4.1.3 is open source under the **Apache License 2.0**.
+`@pwpack/foundation` 4.2.0 is open source under the **Apache License 2.0**.
 It ships inside the PWFabric 5.0 command line, `@pwfabric/cli`, as
 `foundation/foundation.pwpack`, so it needs no install, and its source is
 [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation) in the engine repository. It carries 57
@@ -66,8 +66,8 @@ foundation it was written for, offline:
   "packs": [
     {
       "id": "@pwpack/foundation",
-      "version": "4.1.3",
-      "hash": "sha256:f14973a52884270da54d6d3121d784f820d0562ff2e3d7bd5a6860c24b2ec9a2"
+      "version": "4.2.0",
+      "hash": "sha256:48b168b980fe5d74cae84e2e057e428c9792401d28c84572a8a9620d9365def6"
     }
   ]
 }
