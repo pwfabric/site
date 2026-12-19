@@ -87,7 +87,7 @@
       "key": "foundation",
       "name": "Foundation",
       "isEntry": false,
-      "purpose": "The foundation pack every PWFabric app stands on — what a foundation carries, the open foundation 4.1.3 (Apache-2.0) that ships with pwf, how an app pins it, and writing a foundation of your own.",
+      "purpose": "The foundation pack every PWFabric app stands on — what a foundation carries, the open foundation 4.2.0 (Apache-2.0) that ships with pwf, how an app pins it, and writing a foundation of your own.",
       "keyContent": [
         "body"
       ],
@@ -115,7 +115,7 @@
       "key": "cli",
       "name": "CLI",
       "isEntry": false,
-      "purpose": "Every pwf command and option in PWFabric 5.0 — create, dev, build, validate, pack, add, font, run, migrate, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its market packs.",
+      "purpose": "Every pwf command and option in PWFabric 5.1 — create, dev, build, validate, pack, add, font, run, migrate, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its market packs.",
       "keyContent": [
         "body"
       ],

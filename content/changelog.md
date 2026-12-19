@@ -1,7 +1,7 @@
 ---
 title: Changelog
 description: Where PWFabric's release history is kept — the GitHub releases of pwfabric/pwfabric, the changelog of each package, and the list of stable releases published there.
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 # Changelog
@@ -25,6 +25,31 @@ is on the [Quickstart](/quickstart). What to change when you move
 to a new major version is in the upgrade guides:
 [Upgrading to 5](/upgrading-to-5), [Upgrading to 4](/upgrading-to-4), [Upgrading to 3.5](/upgrading-to-3-5) and
 [Upgrading to 3.0](/upgrading-to-3).
+
+## 5.1.0
+
+Released 2026-12-19: the core packages as `v5.1.0` and `@pwfabric/cli` as
+`cli@5.1.0`, with `@pwpack/foundation` 4.2.0 inside. One check is new and can
+stop a build: the first item below.
+
+- **Sign-in methods are checked.** A `methods` in `auth.json` that names
+  anything but `password` is an error, `AUTH_METHOD_INVALID`. An app that
+  still names `google` or `github` stops building until it declares the
+  sign-in under `providers`, or removes the name.
+- **The visitor's language at the issuer.** The sign-in of an `external` app
+  sends the locale the page is drawn in as `ui_locales`.
+- **Account addresses as words.** `profileHref` and the `href` of an account
+  link may be `{{t('…')}}`, so each language opens its own address.
+- **`urlEncode(value)`** in an expression writes one value into an address
+  whole: `/search?q={{urlEncode(state.q)}}`.
+- **Local sign-in.** The stand-in issuer of `pwf dev` and `pwf run` signs a
+  visitor in again.
+- **Forms.** A form's `onSubmitAction` reads expressions (foundation 4.2.0).
+- **Validation.** `pwf validate` reports an `app/host.mjs` that does not
+  compile (`HOST_MODULE_INVALID`), and `pwf build` reports a `repeat` with no
+  `children` as the warning it is.
+- **The runtime contract** is `5.1`. A pack that declares `"runtime": "5"` or
+  `"5.0"` is accepted as before.
 
 ## 5.0.1
 
@@ -88,6 +113,8 @@ GitHub shows for it (UTC). Prereleases are on the releases page only.
 
 | Release | Published |
 |---|---|
+| [`cli@5.1.0`](https://github.com/pwfabric/pwfabric/releases/tag/cli%405.1.0) | 2026-12-19 |
+| [`v5.1.0`](https://github.com/pwfabric/pwfabric/releases/tag/v5.1.0) | 2026-12-19 |
 | [`cli@5.0.1`](https://github.com/pwfabric/pwfabric/releases/tag/cli%405.0.1) | 2026-12-18 |
 | [`v5.0.1`](https://github.com/pwfabric/pwfabric/releases/tag/v5.0.1) | 2026-12-18 |
 | [`cli@5.0.0`](https://github.com/pwfabric/pwfabric/releases/tag/cli%405.0.0) | 2026-12-18 |

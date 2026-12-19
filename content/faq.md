@@ -1,7 +1,7 @@
 ---
 title: Developer FAQ
 description: Frequently asked technical questions about PWFabric.
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 # Developer FAQ
@@ -24,7 +24,7 @@ a surface is plain JSON — but none is part of the engine.
 
 ### How do I get started?
 
-Install the command line, 5.0.1, with `npm install -g @pwfabric/cli` (it
+Install the command line, 5.1.0, with `npm install -g @pwfabric/cli` (it
 comes from the npm public registry and needs no token). Coming from 4.x,
 [Upgrading to 5](/upgrading-to-5) says what 5.0 changes. Then follow
 the [Quickstart](/quickstart): it runs a built app, writes a first block or
@@ -88,7 +88,7 @@ needs a commercial licence from PhiMajor Solutions
 Apache-2.0 on its Change Date, 2030-12-09 for 3.15.0. See
 [Licensing](/licence) and [Self-hosting](/self-host).
 
-The foundation pack, 4.1.3, ships inside `@pwfabric/cli` 5.0. Packs sold by
+The foundation pack, 4.2.0, ships inside `@pwfabric/cli` 5.1. Packs sold by
 [PhiWebs](https://phiwebs.com) in its Market are proprietary products, not
 part of PWFabric; see [Packs](/packs#phiwebs-packs).
 

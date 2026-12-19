@@ -1,7 +1,7 @@
 ---
 title: Quick start
 description: Three short tracks — run an exported app with pwf run, write a first block (a manifest and a component), or build a PWFabric app from scratch with the pwf command line on the open foundation.
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 # Quick start
@@ -18,14 +18,14 @@ Tracks A and C use `pwf`, the PWFabric command line. It needs Node 22.
 The `@pwfabric/*` packages are on the npm public registry: installing them
 needs no token and no `.npmrc` setting.
 
-The current release is 5.0.1:
+The current release is 5.1.0:
 
 ```bash
 npm install -g @pwfabric/cli   # puts `pwf` on your PATH
 pwf --version
 ```
 
-This site describes **PWFabric 5.0**; coming from 4.x,
+This site describes **PWFabric 5.1**; coming from 4.x,
 [Upgrading to 5](/upgrading-to-5) lists what differs. Releases are published
 on npm. (Versions 3.15.0 and 4.0.0 were
 published on GitHub Packages only; if you
@@ -249,7 +249,7 @@ on your machine, with no account and no network.
 
 **1. The foundation.** Every app stands on a foundation pack, the pack that
 supplies the blocks, the theme and the icons its pages are made of. The open
-[foundation](/foundation), `@pwpack/foundation` 4.1.3 (Apache-2.0), ships
+[foundation](/foundation), `@pwpack/foundation` 4.2.0 (Apache-2.0), ships
 inside `pwf`: there is nothing to download. A foundation pack of your own
 works the same way (`--foundation <path>`).
 
@@ -258,9 +258,9 @@ works the same way (`--foundation <path>`).
 ```bash
 pwf create my-app
 # Created @pwpack/local/my-app in …/my-app
-#   foundation @pwpack/foundation@4.1.3 (sha256:f14973a5…)
+#   foundation @pwpack/foundation@4.2.0 (sha256:48b168b9…)
 #   taken from the foundation shipped with pwf
-#   cached in  .pwf/packs/@pwpack/foundation@4.1.3
+#   cached in  .pwf/packs/@pwpack/foundation@4.2.0
 #   home page  heading, text, button; theme theme-base
 ```
 

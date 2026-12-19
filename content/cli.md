@@ -1,17 +1,17 @@
 ---
 title: CLI
-description: Every pwf command and option in PWFabric 5.0 — create, dev, build, validate, pack, add, font, run, migrate, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its market packs.
-updated: 2026-12-18
+description: Every pwf command and option in PWFabric 5.1 — create, dev, build, validate, pack, add, font, run, migrate, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its market packs.
+updated: 2026-12-19
 ---
 
 # The `pwf` command line
 
-This page describes `pwf` 5.0, the current release on npm. What changed
+This page describes `pwf` 5.1, the current release on npm. What changed
 from 4.x is in [Upgrading to 5.0](/upgrading-to-5).
 
 `pwf` creates, develops, checks, packs and serves PWFabric applications using
 only the engine's own packages. It carries the open foundation pack
-(`@pwpack/foundation` 4.1.3, Apache-2.0), so `pwf create` starts an app with
+(`@pwpack/foundation` 4.2.0, Apache-2.0), so `pwf create` starts an app with
 no account and no network, and so do the other commands. `pwf mcp` serves the
 same work to AI coding tools. A few commands talk to
 [PhiWebs](https://phiwebs.com), the platform PWFabric was built for, and need
@@ -26,7 +26,7 @@ the npm public registry, so installing needs no token and no `.npmrc` setting.
 (Versions 3.15.0 and 4.0.0 were published on GitHub Packages only; 4.1.0 and
 later are on npm.)
 
-Then `npm install -g @pwfabric/cli` installs the current release, 5.0.1, or
+Then `npm install -g @pwfabric/cli` installs the current release, 5.1.0, or
 run it once with `npx -p @pwfabric/cli pwf <command>`. `pwf --version` prints
 the installed version. The
 [quick start](/quickstart#track-c--build-a-pwfabric-app-from-scratch) walks
@@ -86,7 +86,7 @@ pwf create <name> [--dir <path>] [--foundation <folder|.pwpack|pack id>] [--auth
 | `--force` | Write into a folder that is not empty. |
 
 Without `--foundation`, `pwf create` stands the app on the foundation pack
-that ships with `pwf`: `@pwpack/foundation` 4.1.3, Apache-2.0, carried in
+that ships with `pwf`: `@pwpack/foundation` 4.2.0, Apache-2.0, carried in
 the `@pwfabric/cli` package as `foundation/foundation.pwpack` and built from
 the engine repository's [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation). No sign-in, no network.
 
@@ -102,9 +102,9 @@ foundation is copied into `.pwf/packs/<id>@<version>/` and pinned in
 ```console
 $ pwf create my-app
 Created @pwpack/local/my-app in …/my-app
-  foundation @pwpack/foundation@4.1.3 (sha256:f14973a5…)
+  foundation @pwpack/foundation@4.2.0 (sha256:48b168b9…)
   taken from the foundation shipped with pwf
-  cached in  .pwf/packs/@pwpack/foundation@4.1.3
+  cached in  .pwf/packs/@pwpack/foundation@4.2.0
   home page  heading, text, button; theme theme-base
 ```
 
@@ -287,7 +287,7 @@ that place its blocks are reported too.
 
 ```console
 $ PWF_TRUSTED_PACKS=sha256:0000…0000 pwf build
-error   pwpack.json  PACK_NOT_APPROVED  @pwpack/foundation@4.1.3 (sha256:f14973a5…) is not on the operator's trust list (PWF_TRUSTED_PACKS) and has no view/1 rendering for every block: review it and add its digest to the list
+error   pwpack.json  PACK_NOT_APPROVED  @pwpack/foundation@4.2.0 (sha256:48b168b9…) is not on the operator's trust list (PWF_TRUSTED_PACKS) and has no view/1 rendering for every block: review it and add its digest to the list
 error   app/surfaces/home.receipt.json  UNKNOWN_BLOCK_TYPE  page "home" places a block of type "button", which neither the app nor its pinned packs define
 …
 pwf build: 4 errors; nothing written
@@ -464,6 +464,8 @@ app folder the way the local host reads it:
 | `ENTITY_INVALID` | error | `app/definitions/entities.json` is not JSON, or an entry has no `typeId` or a field no `name`. |
 | `ENTITY_UNDECLARED` | error | A page binds an entity type `entities.json` does not declare. |
 | `AUTH_NO_WAY_IN` | warning | The app requires sign-in, or an access rule in `app/definitions/auth.json` grants records to a signed-in visitor (`member`, a role, an `own` rule, a `match` on the caller), but the `app` topology names no `methods` and no `providers`: no visitor can sign in, so those records reach nobody. The message names the rules and the fix (`"methods": ["password"]` with `registration`, a provider, or `"topology": "external"` with an issuer). |
+| `AUTH_METHOD_INVALID` | error | `methods` in `app/definitions/auth.json` is not a list, or names anything but `password` (since 5.1.0; such a name used to pass and signed nobody in). Declare `google` or `github` under `providers`, or remove the name. `pwf build` and `pwf pack` refuse it too. |
+| `HOST_MODULE_INVALID` | error | `app/host.mjs` does not compile. `pwf validate` compiles it without running it (since 5.1.0). |
 | `REGISTRATION_UNSTATED` | warning | A password door does not state `registration`. The default is unchanged (`closed` when sign-in is required, else `open`); the message names the one the app gets, and with `open`, that every `member` rule is open to whoever registers. |
 | `PROVIDER_INVALID` | error | A `providers` entry of `app/definitions/auth.json` is not a valid declaration: a missing address, a public client without PKCE, a secret written into the file, a duplicate id. An app with a provider also needs the message `auth.error.email_missing`. |
 | `INSECURE_TOKEN_URL` | error | An address that would receive a token, a code or a client credential over plain http: an issuer, endpoint, provider address, `apiBase` or a connection's `resource` or base. Only `https`, or `http` on `localhost`, `127.0.0.1`, `[::1]` or `*.localhost`, is allowed. |
@@ -777,7 +779,7 @@ organisation is licensed for them.
 
 Add it to your client. With `pwf` installed globally the command is `pwf`
 with the argument `mcp`; without it, use `npx` as below (it installs
-`@pwfabric/cli` from npm, so it runs the current release, 5.0.1).
+`@pwfabric/cli` from npm, so it runs the current release, 5.1.0).
 
 **Claude Code**
 
