@@ -1,7 +1,7 @@
 ---
 title: Changelog
 description: Where PWFabric's release history is kept — the GitHub releases of pwfabric/pwfabric, the changelog of each package, and the list of stable releases published there.
-updated: 2026-12-19
+updated: 2026-12-21
 ---
 
 # Changelog
@@ -25,6 +25,59 @@ is on the [Quickstart](/quickstart). What to change when you move
 to a new major version is in the upgrade guides:
 [Upgrading to 5](/upgrading-to-5), [Upgrading to 4](/upgrading-to-4), [Upgrading to 3.5](/upgrading-to-3-5) and
 [Upgrading to 3.0](/upgrading-to-3).
+
+## 5.2.0
+
+Released 2026-12-21: the core packages as `v5.2.0` and `@pwfabric/cli` as
+`cli@5.2.0`, with `@pwpack/foundation` 4.3.0 inside. Two checks can stop a
+build that passed before: `HOST_SUBPATH_IMPORT` and `SOURCE_CYCLE`.
+
+- **Every finding has a number**, printed before its code:
+  `PWF2232 PACK_NOT_CACHED`. The code stays the finding's name, and
+  `--json` output carries `number` beside `code`. A script that reads the
+  printed text by the code at a fixed place must allow for the number. The
+  list is `@pwfabric/contracts/findings`.
+- **`pwf validate` refuses what `pwf build` refuses**, and `pwf build` prints
+  every warning of `pwf validate`, each once. `pwf pack` refuses the same.
+  No app that builds before is refused.
+- **An import the page cannot resolve is refused.** A block or capability that
+  imports a part of a package the page carries, such as `react-dom/client`,
+  is `HOST_SUBPATH_IMPORT`, an error; it was a warning of the build, and the
+  block never loaded in the browser. Import from the package itself.
+- **`SOURCE_CYCLE`** (error): sources whose queries read each other in a
+  circle. **`ON_SUCCESS_NOT_RUN`** (warning): an `onSuccess` that is not run
+  where it is written.
+- **`pwf dev` prints what `pwf validate` and `pwf build` report**; it said
+  nothing of them. The page is still served whenever it can be made, and
+  `/_pwf/status` carries `served` beside the findings.
+- **A page's rules stay on that page.** `hideOn`, `showOn`, states and
+  responsive styles that two pages wrote alike were moved to a stylesheet
+  every page links, and reached a third page. `assets/theme.<hash>.css` writes
+  a theme's values once for all the pages that wear it: 74 pages in 4 themes
+  went from 1,068 KB to 80 KB.
+- **Sources that read each other's rows.** A source whose `query` reads
+  another source's rows now gets them over HTTP, the app's own records
+  included; it was sent as an empty list or as no condition, which answered
+  with every record. `urlEncode` in a `rest` source's `endpoint` encodes once.
+- **A page's data is asked for once on first load**, with its address, so a
+  page opened without the id its record needs shows the not-found page.
+- **An issuer that rotates refresh tokens** no longer signs people out by
+  accident when tabs renew together; an `authorizeUrl` without a `tokenUrl`
+  is used; an issuer that is slow or unreachable no longer keeps the page
+  blank or signs anyone out. Tabs open across the upgrade count as separate
+  sign-ins until closed.
+- **`pwf upgrade --check`** lists the words a newer pack build asks the app
+  for that its messages do not set, with the blocks that read them
+  (`missingWords` in `--json`).
+- **Removed codes** nothing could reach: `PACK_PIN_UNHASHED`,
+  `RECEIPT_MISSING` and `FILE_INVALID`.
+- **Foundation 4.3.0** fixes look faults found in forty themes (`app-rail`,
+  `bottom-bar`, `segmented-control`, `form`, `skeleton`, `progress`, `toggle`,
+  `avatar`, `file-dropzone`); no prop or name changed. An app may be asked
+  for new words when it moves: `pwf validate` names them
+  (`MESSAGES_MISSING`) and `pwf upgrade --check` names them before the move.
+- **The runtime contract** is `5.2`. A pack that declares `"runtime"` `"5"`,
+  `"5.0"` or `"5.1"` runs as before.
 
 ## 5.1.0
 
@@ -113,6 +166,8 @@ GitHub shows for it (UTC). Prereleases are on the releases page only.
 
 | Release | Published |
 |---|---|
+| [`cli@5.2.0`](https://github.com/pwfabric/pwfabric/releases/tag/cli%405.2.0) | 2026-12-21 |
+| [`v5.2.0`](https://github.com/pwfabric/pwfabric/releases/tag/v5.2.0) | 2026-12-21 |
 | [`cli@5.1.0`](https://github.com/pwfabric/pwfabric/releases/tag/cli%405.1.0) | 2026-12-19 |
 | [`v5.1.0`](https://github.com/pwfabric/pwfabric/releases/tag/v5.1.0) | 2026-12-19 |
 | [`cli@5.0.1`](https://github.com/pwfabric/pwfabric/releases/tag/cli%405.0.1) | 2026-12-18 |

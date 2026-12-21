@@ -1,7 +1,7 @@
 ---
 title: Licensing
 description: Apache-2.0 for the interface, the tools and the foundation pack, Business Source License 1.1 for the engine with a community grant for an individual's own non-commercial use — what each permits, what stays under the old terms, where PhiWebs packs stand, and why the line falls there.
-updated: 2026-12-19
+updated: 2026-12-21
 ---
 
 # Licensing
@@ -20,7 +20,7 @@ it and a package's `LICENSE` file differ, the `LICENSE` governs.
 - `@pwfabric/contracts`
 - `@pwfabric/pack`
 - `@pwfabric/cli`
-- `@pwpack/foundation`, the foundation pack (4.2.0, shipped inside
+- `@pwpack/foundation`, the foundation pack (4.3.0, shipped inside
   `@pwfabric/cli` 5.0)
 
 These are the interface and the tools: the types and schemas that anything
@@ -150,7 +150,7 @@ work of their licensor, and their production use is what the licence governs.
 A pack is a separate work with a licence of its own, in its `LICENSE` file;
 the licences of the engine do not cover it.
 
-- **Foundation** (`@pwpack/foundation`) 4.2.0 is under the Apache License
+- **Foundation** (`@pwpack/foundation`) 4.3.0 is under the Apache License
   2.0 and ships inside `@pwfabric/cli` 5.0. Its `NOTICE` credits the icon
   artwork (Lucide, ISC; Feather, MIT). An earlier version keeps the licence
   it was released under.

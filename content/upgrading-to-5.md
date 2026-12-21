@@ -1,7 +1,7 @@
 ---
 title: Upgrading to 5
 description: What changes for an app, a pack, a block and a host moving to PWFabric 5.0 — runtime "5" and format 1.3, pins and pack trust, namespaced events, repeat in place of the repeater, the open foundation 4.1 and its plain navbar, removed packages and APIs.
-updated: 2026-12-19
+updated: 2026-12-21
 ---
 
 # Upgrading to 5
@@ -34,7 +34,7 @@ needs a hosted service or an account.
 | Events | `block.click`, `click`, `canonicalType` | `block:click` (`<namespace>:<name>`) only; a dotted behavior event is `BEHAVIOR_EVENT_INVALID` |
 | Lists | the `repeater` block | `repeat` on any block, an expression (`BLOCK_REPEAT_INVALID` otherwise), with `repeatEmpty` and `repeatLoading` |
 | Navbar | CTA, secondary CTA and social props | children, named in `drawerChildren` / `menuChildren` |
-| Foundation | proprietary, from the PhiWebs market | 4.2.0, Apache-2.0, ships inside `@pwfabric/cli` |
+| Foundation | proprietary, from the PhiWebs market | 4.3.0, Apache-2.0, ships inside `@pwfabric/cli` |
 | Packages | `@pwfabric/embed`, `@pwfabric/authoring` | removed; the renderer is `@pwfabric/runner/embed` |
 | Build | refused only some of what `validate` reports | refuses every `pwf validate` error and writes nothing |
 | First paint | in the build's own process (`node:vm`) | in an isolated sandbox (isolated-vm, optional) |
@@ -96,7 +96,7 @@ from `atoms/patterns/` only.
 ## 3. Pins and trust
 
 A pinned pack is compiled only when its cached content in `.pwf/packs/`
-matches the pin `pwf add` wrote: a pin without a hash is `PACK_PIN_UNHASHED`,
+matches the pin `pwf add` wrote: a pin without a hash is `IDENTITY_INVALID`,
 a cache that changed is `PACK_PIN_MISMATCH`. Never edit `.pwf/packs/`; run
 `pwf add <pack>` again instead.
 
@@ -110,7 +110,7 @@ malformed list is `TRUST_POLICY_INVALID`. The list comes from outside the app
 tree: an app cannot trust itself.
 
 ```bash
-PWF_TRUSTED_PACKS=sha256:48b168b980fe5d74cae84e2e057e428c9792401d28c84572a8a9620d9365def6 pwf build
+PWF_TRUSTED_PACKS=sha256:dbd64f85bb90b5545bb8b4302611e39c9253254a256b615fa035801a4d15e954 pwf build
 ```
 
 ## 4. Events
@@ -252,7 +252,7 @@ the app draws it as its own `app/icons/github.svg`, or `pwf validate` warns
 
 ## 7. Foundation 4.1
 
-Foundation is open: `@pwpack/foundation` 4.2.0 is under the Apache License
+Foundation is open: `@pwpack/foundation` 4.3.0 is under the Apache License
 2.0 and ships inside `@pwfabric/cli` as `foundation/foundation.pwpack`.
 `pwf create` stands a new app on it with no sign-in and no network. Its
 source is [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation) in the engine repository; it needs no
