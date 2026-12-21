@@ -282,6 +282,25 @@ action, or of the form binding) follows the upload from 0 to 100 and returns
 to 0 when the write fails. A source that names an `entityType` or sets
 `serverQuery` is a record store and refuses a file, naming the field.
 
+**Files straight to storage** (since 5.0.1). With `upload` on the source, a
+file does not pass through your server:
+
+```json
+{ "id": "releases", "kind": "rest", "endpoint": "/api/releases",
+  "upload": { "path": "uploads", "origins": ["https://files.example.com"] } }
+```
+
+For each file the runtime sends `POST <endpoint>/<path>` with
+`{ name, size, type }`, and your API answers `{ url, value, headers? }`. The
+bytes go to `url` as a `PUT` with those headers and without the visitor's
+token; then the record is written as JSON with `value` in the file's place.
+`url` must be on the page's own origin or one of `origins`.
+
+Your API decides: check who asks, the size and the type before you sign, sign
+one object for a short time, and check the stored object before you accept the
+record. The storage's CORS rules must allow `PUT` and the signed headers from
+the app's origin.
+
 A source that only a `write` action names (no form binding reads it) is
 write-only: it is not fetched at load or after a write. A rest source whose
 address has no host sends the page's own cookies (`credentials:

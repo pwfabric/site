@@ -45,9 +45,9 @@ pnpm validate   # pwf validate: 0 errors expected
 
 ## Packs
 
-The site stands on one pack, the foundation (`@pwpack/foundation` 4.1.3,
+The site stands on one pack, the foundation (`@pwpack/foundation` 4.3.0,
 Apache-2.0), which is open and ships with pwf: the pinned `@pwfabric/cli`
-(PWFabric 5.0.0) carries it as
+(PWFabric 5.2.0) carries it as
 `foundation/foundation.pwpack`. `pnpm packs` takes that archive, checks it
 against the sha256 `packs.lock.json` pins and installs it with `pwf add` (no
 download, no token). The repository keeps no copy of the archive.
