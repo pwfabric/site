@@ -67,7 +67,7 @@
                 "failedLabel": "Copy failed"
               },
               "style": {
-                "borderRadius": "6px",
+                "borderRadius": "var(--pw-border-radius-sm)",
                 "backgroundColor": "var(--pw-color-background)",
                 "position": "absolute",
                 "right": "0",
