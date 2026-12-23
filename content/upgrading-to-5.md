@@ -1,14 +1,15 @@
 ---
 title: Upgrading to 5
 description: What changes for an app, a pack, a block and a host moving to PWFabric 5.0 — runtime "5" and format 1.3, pins and pack trust, namespaced events, repeat in place of the repeater, the open foundation 4.1 and its plain navbar, removed packages and APIs.
-updated: 2026-12-21
+updated: 2026-12-23
 ---
 
 # Upgrading to 5
 
 PWFabric 5.0.0 is released on npm (`npm install -g @pwfabric/cli`); the
 stable line before it was 4.4.0. This page says what changes when you move
-from 4.x to 5.0. It is written from the engine's own migration guide,
+from 4.x to 5.0; [§13](#13-from-52-to-53) says what a 5.2 app meets when it
+moves to 5.3.0, the current release. It is written from the engine's own migration guide,
 [`MIGRATION-5.md`](https://github.com/pwfabric/pwfabric/blob/main/MIGRATION-5.md), and the 5.0 changelogs. The
 specification's 5.0 documents are in
 [`pwfabric/spec`](https://github.com/pwfabric/spec).
@@ -34,7 +35,7 @@ needs a hosted service or an account.
 | Events | `block.click`, `click`, `canonicalType` | `block:click` (`<namespace>:<name>`) only; a dotted behavior event is `BEHAVIOR_EVENT_INVALID` |
 | Lists | the `repeater` block | `repeat` on any block, an expression (`BLOCK_REPEAT_INVALID` otherwise), with `repeatEmpty` and `repeatLoading` |
 | Navbar | CTA, secondary CTA and social props | children, named in `drawerChildren` / `menuChildren` |
-| Foundation | proprietary, from the PhiWebs market | 4.3.0, Apache-2.0, ships inside `@pwfabric/cli` |
+| Foundation | proprietary, from the PhiWebs market | 4.4.0, Apache-2.0, ships inside `@pwfabric/cli` |
 | Packages | `@pwfabric/embed`, `@pwfabric/authoring` | removed; the renderer is `@pwfabric/runner/embed` |
 | Build | refused only some of what `validate` reports | refuses every `pwf validate` error and writes nothing |
 | First paint | in the build's own process (`node:vm`) | in an isolated sandbox (isolated-vm, optional) |
@@ -110,7 +111,7 @@ malformed list is `TRUST_POLICY_INVALID`. The list comes from outside the app
 tree: an app cannot trust itself.
 
 ```bash
-PWF_TRUSTED_PACKS=sha256:dbd64f85bb90b5545bb8b4302611e39c9253254a256b615fa035801a4d15e954 pwf build
+PWF_TRUSTED_PACKS=sha256:caf718dfe7a5c1179e03d3125da6478e9629416cf63b12a37f7062f8989ec0f3 pwf build
 ```
 
 ## 4. Events
@@ -252,7 +253,7 @@ the app draws it as its own `app/icons/github.svg`, or `pwf validate` warns
 
 ## 7. Foundation 4.1
 
-Foundation is open: `@pwpack/foundation` 4.3.0 is under the Apache License
+Foundation is open: `@pwpack/foundation` 4.4.0 is under the Apache License
 2.0 and ships inside `@pwfabric/cli` as `foundation/foundation.pwpack`.
 `pwf create` stands a new app on it with no sign-in and no network. Its
 source is [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation) in the engine repository; it needs no
@@ -373,3 +374,85 @@ deploy to. `pwf build` runs `pwf validate` first and writes nothing while it
 reports an error: a `MESSAGES_MISSING`, a `BEHAVIOR_EVENT_INVALID` or a
 `BLOCK_REPEAT_INVALID` stops the build as it stops `validate`. A version
 field changed by hand is not a migration.
+
+## 13. From 5.2 to 5.3
+
+5.3.0 (`@pwfabric/cli` 5.3.0, with foundation 4.4.0) closes what data or the
+address could do, and fixes pages that drew something other than what they
+hold. Most apps move with no change; `pwf validate` names what to change. The
+full list is at the top of the CLI changelog's 5.3.0 entry; the ones an app
+may meet:
+
+- **New words.** Foundation 4.4.0 asks for these where a page uses what reads
+  them; `pwf validate` names the ones the app's pages show
+  (`MESSAGES_MISSING`), now in pages in subfolders too:
+
+  | Id | Read by | English |
+  |---|---|---|
+  | `ui.notifications` | `toast` with `mode: "region"` | Notifications |
+  | `ui.table.actions` | `table` with `rowActions`, without `actionsHeader` | Actions |
+  | `ui.table.cancel` | `table` with `rowActions`, without `cancelLabel` | Cancel |
+  | `ui.table.range` | `table` with `totalRows` | {from}–{to} of {total} |
+  | `ui.form.refused` | `form` with `fieldErrors` as a list | {label} was not accepted. |
+  | `ui.pagination.label`, `ui.pagination.previous`, `ui.pagination.next` | `table` with `pageStateKey` | Pages, Previous, Next |
+  | `ui.sidebar.menu` | `sidebar` without `title` (the phone fold's button) | Menu |
+
+- **`map` takes a written expression only.** `map(rows, state.f)` or any
+  second argument computed at run time is not used, and `pwf validate`
+  refuses it (`MAP_EXPRESSION_COMPUTED`). Write the expression as text and
+  pass outer values as a third argument,
+  `map(rows, 'item.x * rate', { rate: state.rate })`, or read a field with
+  `pluck`.
+- **`formatDate` reads the time of day**: `HH`, `H`, `hh`, `h`, `mm`, `ss` and
+  `a` (the day period as the app's locale writes it) are tokens, and so are
+  `YYYY`, `YY`, `DD` and `D` (as `yyyy`, `yy`, `dd`, `d`). Quote a literal
+  letter that was printed as written before.
+- **`filter(…, 'eq', null)`** keeps the rows whose field is empty, where it
+  kept every row: keep a select's "All" choice as `""`, not `null`.
+- **A `{{…}}` that is not resolved is reported.** In a block's `style` it is
+  an error (`BLOCK_STYLE_EXPRESSION`); in `plan.json`'s `titleTemplate` it is
+  refused (`PLAN_TITLE_TEMPLATE_INVALID`); in a `static` source's
+  `staticData` it is a warning (`STATIC_DATA_EXPRESSION`). None was ever
+  resolved.
+- **A block node member nothing reads** is a warning (`BLOCK_KEY_UNKNOWN`),
+  and `loadingWhen` / `errorWhen` on a block node a note
+  (`BLOCK_KEY_NOT_READ`).
+- **A `create` or `update` `write` with no `values`** outside a form's
+  `onSubmitAction` is an error (`WRITE_VALUES_MISSING`); inside one it sends
+  the fields the form submits.
+- **A `when:true` behaviour runs page actions only**: state, sources, blocks,
+  an in-app `navigate`, `print`, `copy` and `share`. A `write`, a
+  `capability`, a `download`, an `auth:*` action or a `navigate` off the app
+  is refused (`WHEN_TRUE_ACTION_REFUSED`).
+- **A capability action's `capability` and `action`** are written as text;
+  they are never resolved.
+- **A write's `onSuccess` and `onError`** read its `statusKeys` as just set:
+  a string that reads `state` there sees the state after the write.
+- **A required field hidden by `visibleWhen`** no longer blocks its form: a
+  wizard whose earlier step holds an empty required field now submits, so
+  check each step with its own next button.
+- **The first frame has no clock.** `today()` and `now()` are empty in the
+  built HTML and filled in once the page hydrates; a page that reads them is
+  resolved again every minute. Text that must read a date in the first frame
+  (for a reader without scripts) cannot come from them.
+- **A boolean prop that reads a source with no answer yet** is `false` (one
+  that locks, `disabled…`, `readOnly…`, `locked…`, `submitting…`, is `true`)
+  until the answer, as `visibleWhen` draws nothing: a form's
+  `showSubmit: "{{length(rows) > 0}}"` no longer shows its button during the
+  first load.
+- **No default span under a block.** A child of any block, a pack's or the
+  app's own container included, gets no default page span; write
+  `layout.span` where one is meant.
+- **A page change mounts the page's blocks fresh**; only the layout's blocks
+  live on. A block that kept something across pages because it had the same
+  id on both no longer does.
+- **Links.** A link to a file the server answers (`/feed.xml`) is written as
+  given, and a link whose page is an expression is resolved before it is
+  written ([Pages, routes and links](/self-host/envelope#pages-routes-and-links)).
+- **`pwf dev` signs in as `dev@example.test`** (it was `dev@localhost`): a rule
+  or a seed that names the old address needs the new one.
+- **The engine files are about 4% larger** (gzip) for this release's
+  additions, which [`pwf check --weight`](/cli#pwf-check) counts with each page.
+
+Then run `pwf validate` and `pwf build` again. A built app carries its own
+runner and renderer, so rebuild it to get the fixes.

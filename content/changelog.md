@@ -1,7 +1,7 @@
 ---
 title: Changelog
 description: Where PWFabric's release history is kept — the GitHub releases of pwfabric/pwfabric, the changelog of each package, and the list of stable releases published there.
-updated: 2026-12-21
+updated: 2026-12-23
 ---
 
 # Changelog
@@ -25,6 +25,109 @@ is on the [Quickstart](/quickstart). What to change when you move
 to a new major version is in the upgrade guides:
 [Upgrading to 5](/upgrading-to-5), [Upgrading to 4](/upgrading-to-4), [Upgrading to 3.5](/upgrading-to-3-5) and
 [Upgrading to 3.0](/upgrading-to-3).
+
+## 5.3.0
+
+Released 2026-12-23: the core packages as `v5.3.0` and `@pwfabric/cli` as
+`cli@5.3.0`, with `@pwpack/foundation` 4.4.0 inside. Some checks are new and
+some behaviour changed for 5.2 apps: what to look at is in
+[Upgrading to 5, §13](/upgrading-to-5#13-from-52-to-53).
+
+- **What data or the address can do is closed.** A `{{…}}` a visitor brought
+  in through the address or the session stays text. `map` evaluates only an
+  expression written in the page (`MAP_EXPRESSION_COMPUTED` otherwise). A
+  capability action's `capability` and `action` are never resolved, so data
+  cannot choose which one runs. A templated link cannot turn into another
+  site (`/{{x}}` with `x` = `/evil.com`). An expression reads a value's own
+  data only (`constructor`, `__proto__` never resolve). The content security
+  policy takes an origin only from a real address, not from a field's
+  `pattern`.
+- **`newId()`**, a new random, URL-safe id of 22 characters on every call,
+  for a key the page makes itself:
+  `{ "type": "setState", "key": "draftId", "value": "{{newId()}}" }`. A
+  `form` with **`submissionRef`** (`"submissionRef": "ref"`) sends one such
+  reference under that field per filled-in form: the same on a resend after
+  an error, a new one after a reset, so a server can tell a form sent twice.
+- **`print`, `copy` and `share`**, three page actions: `{ "type": "print" }`
+  opens the browser's print dialog; `{ "type": "copy", "text": "…" }` puts
+  text on the clipboard; `{ "type": "share", "url": "…", "title"?, "text"? }`
+  opens the device's share sheet and copies the address where there is none.
+  `resultKey` is set to `"copied"` or `"shared"`, and `errorKey` receives the
+  reason of a failure (closing the share sheet is none). Foundation's
+  `button` and `chip` take them. A built page prints dark ink on white, with
+  the navigation chrome left off.
+- **`now()` and `today()` stay current.** `now(minutes = 0)` is the
+  visitor's local date and time to the minute, `YYYY-MM-DDTHH:mm`, the form a
+  `datetime-local` field stores. A page that reads either is resolved again
+  every minute, midnight included; a page that reads neither has no tick. The
+  first frame the build writes has no clock (both empty), so hydration
+  matches, and the visitor's day comes in after it: a date limit
+  `max: "{{today()}}"` is the visitor's day, not the build's. `formatDate`
+  writes the time of day (`HH`, `H`, `hh`, `h`, `mm`, `ss`, `a`) and reads
+  `YYYY`, `YY`, `DD` and `D`.
+- **A `when:true` behaviour** (`"event": "when:true"`, `"when": "{{…}}"`)
+  runs its actions once each time the expression turns from false to true;
+  true when the page opens is no change. Its baseline is read once the page
+  has settled. Because nobody may have caused the change on purpose (a source
+  answering, an address seed), it runs page actions only: `setState`,
+  `addToState`, `removeFromState`, `refresh`, `refreshAll`, `showBlock`,
+  `hideBlock`, an in-app `navigate`, `print`, `copy` and `share`. A `write`, a
+  `capability`, a `download`, an `auth:*` action or a `navigate` off the app
+  is refused by `pwf validate` (`WHEN_TRUE_ACTION_REFUSED`) and dropped by the
+  runtime.
+- **One record by id.** A `rest` or `entity` source with `recordId`
+  (`"{{state.id}}"`) asks `GET <endpoint>/<id>` and binds the record object,
+  answered by the `view` grant. See
+  [One record by id](/self-host/data#one-record-by-id).
+- **Forms.** Every control that keeps a value in page state takes `value`:
+  `textarea` and `select` do now, as `input` did, and a control with only
+  `stateKey` shows what page state already holds (a select whose
+  `?status=open` was in the address showed nothing chosen). A `write` in a
+  form's `onSubmitAction` with no `values` sends the submitted fields. A
+  write's `onError` runs page actions once it has failed, and both
+  `onSuccess` and `onError` read its `statusKeys` as just set. A required
+  field hidden by `visibleWhen` no longer blocks the submit. A `POST` or a
+  `PATCH` is never sent twice by the HTTP connector, and an action list waits
+  for each `write` before the next action.
+- **Pages draw what they hold.** On a page change in a layout the page's own
+  blocks mount fresh and only the layout's live on; a block with the same id
+  and another type draws its own type. A child of a pack's or the app's own
+  container gets no default page span. `style.order`, `style.display: "none"`
+  and numbers in `style` work. A boolean prop that reads a source with no
+  answer yet is `false` until the answer. A refresh that answers the same
+  data draws nothing again.
+- **Navigation.** Back restores the scroll position. A query move that
+  changes what the page reads arrives like a page. A page that cannot be
+  loaded offline falls back to a document load. A link to a file the server
+  answers (`/feed.xml`) stays a file, and `pwf check --links` lists one the
+  build does not hold apart, as no failure. A record page's canonical address
+  keeps the query keys its record and title read, and a canonical or a
+  description the server wrote stays on the first load. See
+  [Pages, routes and links](/self-host/envelope#pages-routes-and-links).
+- **`pwf validate` and `pwf build` agree**: pages in subfolders are checked,
+  a redirect from an address the app serves is refused by `validate` too
+  (`PLAN_REDIRECT_INVALID`, PWF1306), a source the page only writes to is not
+  fetched and gets no limit note, an interrupted build no longer blocks the
+  next one, a font named with a digit (`Baloo 2`) is quoted, and a second
+  shipped family for another script is used.
+- **New findings**, each with its number: `SOURCE_RECORD_ID_INVALID` (3008),
+  `SOURCE_RECORD_ID_SUGGESTED` (3009), `STATIC_DATA_EXPRESSION` (3010),
+  `WRITE_VALUES_MISSING` (3011), `WHEN_TRUE_ACTION_REFUSED` (3012),
+  `ENTITY_FIELD_RULE` (3108), `ACCESS_CREATE_CANNOT_ASSIGN` (4106),
+  `ACCESS_VIEW_MISSING` (4107), `BLOCK_PROP_BINDING_SOURCE` (6108),
+  `FRAME_ORIGIN_UNKNOWN` (6109), `BLOCK_STYLE_EXPRESSION` (6110),
+  `BLOCK_KEY_UNKNOWN` (6111), `MAP_EXPRESSION_COMPUTED` (6113) and
+  `BLOCK_KEY_NOT_READ` (6114); see [`pwf validate`](/cli#pwf-validate).
+  `BLOCK_STYLE_USE_LAYOUT` (6112) is retired.
+- **`pwf_describe_block`** lists the words a block reads of the app and when
+  each is read. **`pwf dev`** signs in as `dev@example.test`.
+- **Foundation 4.4.0**: row actions, paging, filters and selection on
+  `table`; `fieldErrors`, `disabledWhen` and `submissionRef` on `form`; a
+  notification region on `toast`; a modal the page opens; HTML bodies on
+  `accordion`; and new words where they are used (see
+  [Foundation](/foundation)).
+- **The runtime contract** is `5.3`. A pack that declares an earlier `5.x`
+  runs as before.
 
 ## 5.2.0
 

@@ -1,7 +1,7 @@
 ---
 title: Foundation
-description: The foundation pack every PWFabric app stands on — what a foundation carries, the open foundation 4.3.0 (Apache-2.0) that ships with pwf, how an app pins it, and writing a foundation of your own.
-updated: 2026-12-21
+description: The foundation pack every PWFabric app stands on — what a foundation carries, the open foundation 4.4.0 (Apache-2.0) that ships with pwf, how an app pins it, and writing a foundation of your own.
+updated: 2026-12-23
 ---
 
 # Foundation
@@ -29,8 +29,8 @@ blocks it pairs with, and when not to use it.
 
 ## The open foundation
 
-`@pwpack/foundation` 4.3.0 is open source under the **Apache License 2.0**.
-It ships inside the PWFabric 5.0 command line, `@pwfabric/cli`, as
+`@pwpack/foundation` 4.4.0 is open source under the **Apache License 2.0**.
+It ships inside the PWFabric command line, `@pwfabric/cli`, as
 `foundation/foundation.pwpack`, so it needs no install, and its source is
 [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation) in the engine repository. It carries 57
 blocks, the theme `theme-base` with its dark mode, 98 icons and the REST
@@ -42,6 +42,18 @@ Foundation 4.1 is smaller than the foundations before it. The page frames
 `repeater` gave way to `repeat` on any block, `back-to-top` was removed, and
 the `navbar` became a plain navigation block whose call to action is a child.
 See [Upgrading to 5](/upgrading-to-5#7-foundation-41).
+
+Foundation 4.4.0, which ships with PWFabric 5.3.0, keeps the same 57 blocks
+and adds optional props an admin screen, a knowledge base or a booking flow
+needs: row actions, server-side paging, filters and a kept selection on
+`table`; `fieldErrors`, `disabledWhen` and `submissionRef` on `form`; a
+notification region on `toast`; a dialog the page opens itself on `modal`;
+HTML bodies on `accordion` and a contents list of a bound body on
+`table-of-contents`; the `print`, `copy` and `share` actions on `button` and
+`chip`; and `value` from page state on `textarea` and `select`, as on
+`input`. A page that sets none of them draws as before. Some of them read new
+words: `pwf validate` names the ones a page needs (`MESSAGES_MISSING`), and
+[Upgrading to 5](/upgrading-to-5#13-from-52-to-53) lists them.
 
 ## Using it
 
@@ -66,8 +78,8 @@ foundation it was written for, offline:
   "packs": [
     {
       "id": "@pwpack/foundation",
-      "version": "4.3.0",
-      "hash": "sha256:dbd64f85bb90b5545bb8b4302611e39c9253254a256b615fa035801a4d15e954"
+      "version": "4.4.0",
+      "hash": "sha256:caf718dfe7a5c1179e03d3125da6478e9629416cf63b12a37f7062f8989ec0f3"
     }
   ]
 }

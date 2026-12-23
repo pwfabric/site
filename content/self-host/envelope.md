@@ -1,7 +1,7 @@
 ---
 title: The envelope
 description: The pwapp envelope format — the JSON files a built PWFabric app is made of, how pages, routes and blocks are declared in them, and how the runner reads them.
-updated: 2026-12-18
+updated: 2026-12-23
 ---
 
 # The envelope
@@ -132,8 +132,44 @@ every internal string under a `href` prop or any prop ending in `Href`
 (`https:`, `mailto:`) and fragment links (`#…`) are left alone. An unknown key
 is still rewritten, so the click lands on the in-app not-found page.
 
+Since 5.3.0:
+
+- **A link to a file the server answers** is written as given. A
+  root-relative link whose last segment has a file extension and that names
+  no page (`/feed.xml`, `/files/terms.pdf`) gets the base in front and opens
+  with a document load; it became `/feed.xml/` (a 404) under path routing and
+  `#/feed.xml` under hash routing. A page whose name has a dot stays a page.
+  [`pwf check --links`](/cli#pwf-check) lists such a link apart when the build
+  does not hold the file: it must come from the server, and it is not counted
+  as broken.
+- **A link with an expression in it** (`/{{state.d ? concat('?day=', state.d) : ''}}`)
+  is resolved before it is rewritten, so a `?` inside the expression is not
+  taken for the start of the query. The result keeps the form the author
+  wrote: a run of leading slashes the data made is one slash, and a link
+  written without a scheme never gets one from data (`/{{state.x}}` with `x`
+  = `/evil.com` gave `//evil.com`, another site; it stays in the app).
+- **A page change in a layout mounts the page's own blocks fresh**; only the
+  layout's blocks (navbar, sidebar, footer) live on. A block with the same id
+  on two pages no longer carries its state from one to the other, and one
+  with the same id and another type draws its own type. A change of the
+  query alone keeps the page and its blocks, unless it changes what the page
+  reads (`/book?what=checkup`): then the page is drawn anew and arrives like
+  a page, with focus on its heading and its title said.
+- **Back puts a page where it was left**: the scroll position is kept in the
+  history entry and restored once the page is long enough. A page a link
+  asks for that cannot be loaded (offline, a module that failed) is gone to
+  by a document load.
+- **The canonical address** of a record page keeps the query keys its
+  `recordId` and its title read, sorted, and drops the others
+  (`/story/?s=a`, not `/story/`). On the first page of a load, a canonical
+  link or description the server wrote into the document stays; only an
+  in-app page change sets them.
+
 Source: `packages/runner/src/router.ts`,
-`packages/runner/src/helpers.ts` (`pageKeyOf`, `isHrefKey`, `rewriteHrefs`).
+`packages/runner/src/helpers.ts` (`pageKeyOf`, `isHrefKey`, `rewriteHrefs`,
+`fileLinkOf`, `withFileLinks`), `packages/runner/src/description.ts`
+(`canonicalOf`), `packages/contracts/src/fabric/app-layout.ts`
+(`assembleIntoLayout`, `pageKey`).
 
 ## `surfaces/<key>.receipt.json`
 

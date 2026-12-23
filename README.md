@@ -45,9 +45,9 @@ pnpm validate   # pwf validate: 0 errors expected
 
 ## Packs
 
-The site stands on one pack, the foundation (`@pwpack/foundation` 4.3.0,
+The site stands on one pack, the foundation (`@pwpack/foundation` 4.4.0,
 Apache-2.0), which is open and ships with pwf: the pinned `@pwfabric/cli`
-(PWFabric 5.2.0) carries it as
+(PWFabric 5.3.0) carries it as
 `foundation/foundation.pwpack`. `pnpm packs` takes that archive, checks it
 against the sha256 `packs.lock.json` pins and installs it with `pwf add` (no
 download, no token). The repository keeps no copy of the archive.
@@ -108,7 +108,7 @@ adds one, with no WebAssembly, no `eval` and no other origin:
   block `body` that `pnpm content` fills; not the navbar, sidebar, outline or
   footer) and cuts it at its `h2`/`h3` headings. Every section is
   `[page, anchor, heading, text]`, in one file per `<html lang>`:
-  `out/search/en.json`, about 190 KB, 65 KB gzipped, fetched on the first
+  `out/search/en.json`, about 320 KB, 110 KB gzipped, fetched on the first
   keystroke. The build prints its size.
 - **Script**: `scripts/search-client.js`, copied to `out/search.js` and loaded
   by every page document (`<script type="module" src="/search.js">` before

@@ -1,17 +1,17 @@
 ---
 title: CLI
-description: Every pwf command and option in PWFabric 5.2 — create, dev, build, validate, pack, add, font, run, migrate, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its market packs.
-updated: 2026-12-21
+description: Every pwf command and option in PWFabric 5.3 — create, dev, build, validate, pack, add, font, run, migrate, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its market packs.
+updated: 2026-12-23
 ---
 
 # The `pwf` command line
 
-This page describes `pwf` 5.2, the current release on npm. What changed
+This page describes `pwf` 5.3, the current release on npm. What changed
 from 4.x is in [Upgrading to 5.0](/upgrading-to-5).
 
 `pwf` creates, develops, checks, packs and serves PWFabric applications using
 only the engine's own packages. It carries the open foundation pack
-(`@pwpack/foundation` 4.3.0, Apache-2.0), so `pwf create` starts an app with
+(`@pwpack/foundation` 4.4.0, Apache-2.0), so `pwf create` starts an app with
 no account and no network, and so do the other commands. `pwf mcp` serves the
 same work to AI coding tools. A few commands talk to
 [PhiWebs](https://phiwebs.com), the platform PWFabric was built for, and need
@@ -26,7 +26,7 @@ the npm public registry, so installing needs no token and no `.npmrc` setting.
 (Versions 3.15.0 and 4.0.0 were published on GitHub Packages only; 4.1.0 and
 later are on npm.)
 
-Then `npm install -g @pwfabric/cli` installs the current release, 5.2.0, or
+Then `npm install -g @pwfabric/cli` installs the current release, 5.3.0, or
 run it once with `npx -p @pwfabric/cli pwf <command>`. `pwf --version` prints
 the installed version. The
 [quick start](/quickstart#track-c--build-a-pwfabric-app-from-scratch) walks
@@ -86,7 +86,7 @@ pwf create <name> [--dir <path>] [--foundation <folder|.pwpack|pack id>] [--auth
 | `--force` | Write into a folder that is not empty. |
 
 Without `--foundation`, `pwf create` stands the app on the foundation pack
-that ships with `pwf`: `@pwpack/foundation` 4.3.0, Apache-2.0, carried in
+that ships with `pwf`: `@pwpack/foundation` 4.4.0, Apache-2.0, carried in
 the `@pwfabric/cli` package as `foundation/foundation.pwpack` and built from
 the engine repository's [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation). No sign-in, no network.
 
@@ -102,9 +102,9 @@ foundation is copied into `.pwf/packs/<id>@<version>/` and pinned in
 ```console
 $ pwf create my-app
 Created @pwpack/local/my-app in …/my-app
-  foundation @pwpack/foundation@4.3.0 (sha256:dbd64f85…)
+  foundation @pwpack/foundation@4.4.0 (sha256:caf718df…)
   taken from the foundation shipped with pwf
-  cached in  .pwf/packs/@pwpack/foundation@4.3.0
+  cached in  .pwf/packs/@pwpack/foundation@4.4.0
   home page  heading, text, button; theme theme-base
 ```
 
@@ -152,7 +152,7 @@ pwf dev [dir] [--port <n>] [--host <name>] [--allow-host <name>]... [--router <h
 | `--base <path>` | The path the app is served under, for `path` and `auto`, as `pwf build --base`. The app is served at that path (`/docs` is sent on to `/docs/`). Default `/`. |
 | `--local-host` | Mount the local host for sign-in and data even when the app declares neither. |
 | `--no-host` | Do not mount the local host, even when the app declares sign-in or records. |
-| `--as <roles>` | Sign `dev@localhost` in with only these of the declared roles (comma-separated), or as `member` with none, to try what each role may do. Default: every declared role. |
+| `--as <roles>` | Sign `dev@example.test` in with only these of the declared roles (comma-separated), or as `member` with none, to try what each role may do. Default: every declared role. |
 | `--issuer declared` | For an app of topology `external`: sign in at the issuer `auth.json` names, so the app's connections get a real token, instead of at the local stand-in issuer ([below](#pwf-dev)). `pwf run` takes it too. |
 | `--cors <origin>` | Let pages on this exact origin read the app and the local host across origins ([below](#cross-origin-requests---cors)). Repeat for more. Default: none. |
 | `--debug` | Print an engine error with its stack trace. Without it, an engine error is one line. |
@@ -168,8 +168,13 @@ its Content-Security-Policy included. Caching is off: every answer is
 mounts a development host under `/_host` beside the pages: records live in
 memory, seeded from `app/content/` then `app/data/` (again whenever those or
 `entities.json` change); no password is checked; nothing survives a restart.
-The access rules of `auth.json` apply: `dev@localhost` signs in with every
-declared role (or the ones `--as` names), any other e-mail as a plain member. It answers the
+The access rules of `auth.json` apply: `dev@example.test` signs in with every
+declared role (or the ones `--as` names), any other e-mail as a plain member.
+(It was `dev@localhost` before 5.3.0, which an `email` field refused, so a rule
+that matches the caller's e-mail could not be tried.) An entity field's
+`minLength`, `maxLength` and `pattern` are kept since 5.3.0 (they were
+dropped when `entities.json` was read), so a write that breaks them is
+refused. It answers the
 [data](/self-host/data) and [session](/self-host/session) protocols, so the
 whole loop runs on your machine. Every provider the app declares
 (`providers` in `auth.json`, of kind `oidc` or `oauth2`) is played by a
@@ -287,7 +292,7 @@ that place its blocks are reported too.
 
 ```console
 $ PWF_TRUSTED_PACKS=sha256:0000…0000 pwf build
-error   pwpack.json  PACK_NOT_APPROVED  @pwpack/foundation@4.3.0 (sha256:dbd64f85…) is not on the operator's trust list (PWF_TRUSTED_PACKS) and has no view/1 rendering for every block: review it and add its digest to the list
+error   pwpack.json  PACK_NOT_APPROVED  @pwpack/foundation@4.4.0 (sha256:caf718df…) is not on the operator's trust list (PWF_TRUSTED_PACKS) and has no view/1 rendering for every block: review it and add its digest to the list
 error   app/surfaces/home.receipt.json  UNKNOWN_BLOCK_TYPE  page "home" places a block of type "button", which neither the app nor its pinned packs define
 …
 pwf build: 4 errors; nothing written
@@ -309,7 +314,9 @@ reads the page's words; the runner then adopts that HTML instead of drawing the
 page again. Its `<head>` is the page's own: its title, its description and,
 when `app/plan.json` declares the app's public `origin` (`"origin":
 "https://example.com"`), its canonical address and Open Graph tags
-(`og:image` from the plan's `image`). With an origin the build also writes
+(`og:image` from the plan's `image`). A record page's canonical address keeps
+the query keys its `recordId` and its title read (5.3.0; see
+[Pages, routes and links](/self-host/envelope#pages-routes-and-links)). With an origin the build also writes
 `sitemap.xml`, and `robots.txt` names it, plus [`llms.txt`](https://llmstxt.org)
 (every page with its title and description) and `llms-full.txt` (every page's
 words as text, the navbar and footer once at the end). A path-routed build runs as it is on
@@ -332,6 +339,19 @@ first frame never draws the signed-out state: the account control is left
 empty and the browser fills it in once the session is known. A branch that
 reads a source that has not answered yet (`visibleWhen`, `if`, `repeat`) is
 drawn as its wrapper only, so an empty-state text is not baked into the page.
+Since 5.3.0 the first frame is drawn with no clock: `today()` and `now()` are
+empty in it, and the visitor's day comes in with the update after hydration.
+A date field's `max: "{{today()}}"` stayed the build's day before, so from
+the next day the form refused today. The build stays the same bytes on every
+run.
+
+Since 5.3.0 every built app also prints dark ink on white, whatever its
+palette: `theme.css` carries `@media print` rules that hide the app's chrome
+(`[data-pw-print="hide"]`: the navbar, sidebar, bars and the session bar). An
+app whose one locale is right-to-left gets `dir="rtl"` on `<html>`. A build
+cut short no longer blocks the next one: an output folder without
+`publish.json` but with the engine's own files is taken for an interrupted
+build and replaced; a folder that is not a build is still left alone.
 
 Block styles that more than one page writes, or that one page writes more
 than once (a block placed ten times), are sent once, in a shared
@@ -469,7 +489,7 @@ app folder the way the local host reads it:
 | `ENTRY_NOT_A_PAGE` | error | The app's entry is not a page. It was the warning `APP_ENTRY_NOT_IN_ORDER` before 5.2.0. |
 | `HOST_SUBPATH_IMPORT` | error | A block or capability imports a part of a package the page carries, such as `react-dom/client`; the block never loaded in the browser (since 5.2.0; it was a warning of the build). Import from the package itself (`react-dom`). What the page provides (`react/jsx-runtime`, `@pwfabric/runtime/data`, …), an import of a type, and a pack's block the app does not use are not refused. |
 | `SOURCE_CYCLE` | error | Sources whose queries read each other in a circle, so that none can be asked (PWF3007, since 5.2.0). |
-| `ON_SUCCESS_NOT_RUN` | warning | An `onSuccess` that names a `write` or an `auth:*` action, or a `capability` action in a capability's own: it is not run there (PWF6303, since 5.2.0; it was skipped without a word). |
+| `ON_SUCCESS_NOT_RUN` | warning | An `onSuccess` that names a `write` or an `auth:*` action, or a `capability` action in a capability's own: it is not run there (PWF6303, since 5.2.0; it was skipped without a word). Since 5.3.0 it covers a write's `onError` too. |
 | `APP_UNREADABLE` | error | The app folder holds a link, so it cannot be read (since 5.2.0, also for `validate` and `pack`; `--json` answers with it). `UNSAFE_PATH` is a name no pack may hold. |
 | `PACK_UNREADABLE` | error | A cached pack cannot be read (a link inside it). The message gives the command that puts the build back. |
 | `REGISTRATION_UNSTATED` | warning | A password door does not state `registration`. The default is unchanged (`closed` when sign-in is required, else `open`); the message names the one the app gets, and with `open`, that every `member` rule is open to whoever registers. |
@@ -478,6 +498,29 @@ app folder the way the local host reads it:
 | `BLOCK_IMPORT_NOT_COMPANION` | error | A block's relative value import of another block's file, which the build refuses as `NOT_A_COMPANION`. |
 | `REQUIRES_EXCLUDES_PIN` | warning | A `requires` range that the pinned build of that pack does not satisfy. |
 | `ACCESS_RULE_MISSING` | error | A model `entities.json` declares is named by no `access` rule in `app/definitions/auth.json` (or there is no `access` block). A host that publishes the app serves such a model's records to nobody; add a rule, e.g. `{ "subject": "public", "model": "Product", "rule": "read" }` for public data. |
+
+New in 5.3.0, each with its number:
+
+| Code | Severity | Meaning |
+|---|---|---|
+| `SOURCE_RECORD_ID_INVALID` | error | PWF3008. `recordId` beside `query`, `aggregate` or `serverQuery`, or on a `static` or `state` source ([One record by id](/self-host/data#one-record-by-id)). |
+| `SOURCE_RECORD_ID_SUGGESTED` | note | PWF3009. A list that asks for one row by `id eq …`: `recordId` reads it with a `view` grant, where the list needs `list`. |
+| `STATIC_DATA_EXPRESSION` | warning | PWF3010. A `{{…}}` in a `static` source's `staticData`, which is bound as written and never resolved. |
+| `WRITE_VALUES_MISSING` | error | PWF3011. A `create` or `update` `write` with no `values` outside a form's `onSubmitAction`; inside one it sends the submitted fields. |
+| `WHEN_TRUE_ACTION_REFUSED` | error | PWF3012. A `when:true` behaviour names a `write`, a `capability`, a `download`, an `auth:*` action or a `navigate` off the app. |
+| `ENTITY_FIELD_RULE` | warning | PWF3108. A field rule the server cannot keep: a length or a `pattern` on a field that is not text or e-mail, a length that is not a whole number, a `pattern` that is not a regular expression, a minimum over its maximum, `min`/`max`/`integer` on a field that is not a number. |
+| `ACCESS_CREATE_CANNOT_ASSIGN` | warning | PWF4106. A role may create records of a model with a `match` rule but holds no `update` on it without `own` or `match`: every record it creates for someone else is refused (403). |
+| `ACCESS_VIEW_MISSING` | error | PWF4107. A `recordId` source reads a type the rules name but grant nobody `view`. |
+| `BLOCK_PROP_BINDING_SOURCE` | error | PWF6108. A prop that declares `bindableFrom` is bound to a root it does not name (a source's rows where only page state may go). |
+| `FRAME_ORIGIN_UNKNOWN` | warning | PWF6109. An `embed` or `iframe` block's `src` gives no host for `frame-src`, so the frame would stay empty. |
+| `BLOCK_STYLE_EXPRESSION` | error | PWF6110. A `{{…}}` in a block's `style`, at any depth: style values are never resolved, so the look the page meant did not show. |
+| `BLOCK_KEY_UNKNOWN` | warning | PWF6111. A block node carries a member nothing reads (`events` on a button, which did nothing), with the member it most likely meant. |
+| `MAP_EXPRESSION_COMPUTED` | error | PWF6113. `map` is called with a second argument that is not written in the page; the runtime does not use it. Write the expression as text and pass outer values as a third argument: `map(rows, 'item.x * rate', { rate: state.rate })`, or read a field with `pluck`. |
+| `BLOCK_KEY_NOT_READ` | note | PWF6114. `loadingWhen` or `errorWhen` on a block node, carried but not read; the block's own props say what it shows while loading. |
+
+PWF6112, `BLOCK_STYLE_USE_LAYOUT`, is retired before it shipped: `style.order`
+and `style.display: "none"` act on the block's wrapper in 5.3.0 (see
+[Where the block sits](/authoring/define-block#where-the-block-sits)).
 
 Since 5.2.0 every finding has a number, printed before its code
 (`PWF2232 PACK_NOT_CACHED`); the code stays the finding's name.
@@ -491,6 +534,13 @@ code at a fixed place must allow for the number.
 `PLAN_REDIRECT_INVALID`, `EDIT_POLICY_INVALID` and
 `CAPABILITY_NAMESPACE_DUPLICATE`), and `pwf build` prints every warning of
 `pwf validate`, each once. No app that builds before 5.2.0 is refused.
+Since 5.3.0 that holds in two more places: a redirect from an address the app
+serves (the entry `/`, a page's address, the engine's folders) is
+`PLAN_REDIRECT_INVALID` (PWF1306) in `validate` too, where only the build
+refused it; and a page in a subfolder (`app/surfaces/work/list.receipt.json`)
+is checked like any other, the words its blocks need, its props and its theme
+tokens included. A `{{…}}` in `plan.json`'s `titleTemplate` is
+`PLAN_TITLE_TEMPLATE_INVALID`: the template is text as it stands.
 
 ## `pwf pack`
 
@@ -661,7 +711,11 @@ and declares them in the theme's `fonts`: in the app's own theme atom (`atoms/ap
 that is not WOFF2 or is larger than 500 KB is refused (`FONT_FILE_INVALID`).
 Nothing is downloaded when the app builds: fonts are the app's own files.
 Running the command again changes nothing that is already there. Then name
-the family first in a font stack (`typography.fontFamily`).
+the family first in a font stack (`typography.fontFamily`). A family whose
+name is not a row of identifiers is quoted, in the stack `pwf font add`
+advises and in the theme the build writes (`'Baloo 2', sans-serif`; since
+5.3.0, `Baloo 2` was no font at all). A second shipped family for another
+script (`"Caveat Brush", "Aref Ruqaa"`) is used for that script.
 
 `pwf font remove <family>` takes the family out of the theme's `fonts` (the
 same theme `add` chooses), deletes its files under `media/fonts/` that no
@@ -782,7 +836,7 @@ no account and no network.
 | `pwf_add_block` | `pwf add block`: a new block of the folder's own |
 | `pwf_add_connection` | `pwf add connection`: declare a connection to an outside API and, with `page`, `source` and `path`, a page source that reads through it; never a secret |
 | `pwf_describe_project` | Read-only: the folder's pages, pinned packs, and the blocks (type, prop names, purpose) and themes they offer |
-| `pwf_describe_block` | Read-only: one block by `type` — the pack it comes from, every prop with its JSON schema, default and description, whether it takes children, and its full `knowledge`. An unknown type is `UNKNOWN_BLOCK_TYPE`, naming close matches |
+| `pwf_describe_block` | Read-only: one block by `type` — the pack it comes from, every prop with its JSON schema, default and description, whether it takes children, its full `knowledge`, and (since 5.3.0) the `ui.*` words it reads of the app and when, as `messages`. An unknown type is `UNKNOWN_BLOCK_TYPE`, naming close matches |
 | `pwf_validate` | `pwf validate`: every finding with its code and path |
 | `pwf_build` | `pwf build`: the static pwapp |
 | `pwf_pack` | `pwf pack`: the deterministic `.pwpack` |
@@ -798,7 +852,7 @@ organisation is licensed for them.
 
 Add it to your client. With `pwf` installed globally the command is `pwf`
 with the argument `mcp`; without it, use `npx` as below (it installs
-`@pwfabric/cli` from npm, so it runs the current release, 5.2.0).
+`@pwfabric/cli` from npm, so it runs the current release, 5.3.0).
 
 **Claude Code**
 
@@ -1103,7 +1157,10 @@ pwf check [out] [--links] [--weight] [--hydration] [--budget <KB>] [--app <dir>]
   --links        every internal href, src and srcset of every page document
                  names what the build serves: a file, a page's document, a
                  hash route or per-locale address of the app, or a _redirects
-                 rule landing on one; relative links resolve against <base href>
+                 rule landing on one; relative links resolve against <base href>.
+                 A link to a file the build does not hold (/feed.xml, no page
+                 of that name) is listed apart, "not in the build, must come
+                 from the server", with a count: no failure (since 5.3.0)
   --weight       each page document with the scripts, styles, preloads and
                  images it names, raw and gzipped, against --budget; a
                  video or audio file it does not autoplay or preload is

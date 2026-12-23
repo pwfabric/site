@@ -1,7 +1,7 @@
 ---
 title: Writing a block
 description: Write a block for PWFabric 5.0 — its manifest (props declared once as data, the events it emits, its knowledge) and its component, as a React default export or a framework-neutral mount module; check it with pwf validate. defineBlock() and @pwfabric/authoring are gone in 5.0.
-updated: 2026-12-18
+updated: 2026-12-23
 ---
 
 # Writing a block
@@ -141,7 +141,7 @@ no words of its own: every word a visitor reads (`title`, `chooseLabel`) is a
 | `definition.defaultProps` | The props a **new** instance starts with when an editor places the block. Not a second set of defaults: a prop missing from a placed block takes its declared `default` |
 | `definition.canHaveChildren` | Whether the block takes child blocks |
 | `definition.events` | The events the block emits: `{ name, description, payload? }`, each `name` `<namespace>:<name>` and unique (`BLOCK_EVENT_INVALID` otherwise) |
-| `definition.messages` | The app's `ui.*` words the block reads of its own, with the prop that replaces each; `pwf validate` reports one the app does not set (`MESSAGES_MISSING`) |
+| `definition.messages` | The app's `ui.*` words the block reads of its own, with the prop that replaces each, and `when` it reads one (a prop that is set, `is` one of some values, or, since 5.3.0, a list prop that `includes` one of them); `pwf validate` reports one the app does not set (`MESSAGES_MISSING`), and `pwf_describe_block` lists them |
 | `definition.traits`, `allowedChildTraits`, `allowedParents` | An open trait vocabulary (kebab-case) a container restricts its children by, such as `form-field` or `nav-action` |
 | `definition.icon`, `definition.tokens`, `definition.origins` | A glyph for pickers; the look tokens a theme may set for the block; the origins its own code reaches, by CSP directive |
 
@@ -160,6 +160,7 @@ Each entry of `definition.props` is a `BlockPropDescriptor`:
 | `required` | `boolean?` | `true`: a placed block must set it (there is no default to fall back on) |
 | `jsonSchema` | `PropShape?` | The prop's shape, in the JSON-Schema subset below. Absent: any value, unchecked |
 | `bindable` | `boolean?` | `false`: the prop takes a literal only, and a `{{…}}` in it renders as written. Absent means bindable |
+| `bindableFrom` | `string[]?` | Since 5.3.0. The roots a binding in the prop may read (`["state"]`; `[]` for helpers and literals only, such as `t('…')`). For a prop whose value the block acts on (a toast's posts, a table's row actions), so data read from a source cannot make the app run an action. A binding that reads another root is an error, `BLOCK_PROP_BINDING_SOURCE`, and resolves to nothing |
 | `copy` | `boolean?` | `true`: the prop is words a visitor reads, the app's to write in its own language |
 | `withChildren` | `boolean?` | `false`: the prop feeds a mode the block's children replace (a list's own rows); set on a block that has children it is ignored (`BLOCK_PROP_WITH_CHILDREN`) |
 | `description` | `string?` | For people and tools |
@@ -271,6 +272,19 @@ else in `style` goes to the component's root. Two consequences:
   cell: `alignSelf: "stretch"` on a card that does not fill its cell changes
   nothing; `height: "100%"` does.
 
+Since 5.3.0, `style.order` and `style.display: "none"` (flat, or at the
+breakpoints a map names) act on the wrapper too, so the parent reorders the
+block and a hidden block leaves no gap. A font-relative `maxWidth` (`20ch`) is
+measured in the block's own `fontSize`. A number in `style` (`order: 2`,
+`zIndex: 3`) is kept; it was dropped. A `{{…}}` in `style` is never resolved,
+and `pwf validate` refuses it (`BLOCK_STYLE_EXPRESSION`).
+
+Only a block at the top of the page takes the page's default column span.
+Since 5.3.0 a child of any block, a pack's or the app's own container
+included, gets no default `grid-column`, so a container that lays out its
+children in a CSS grid of its own is not broken by it; write `layout.span`
+on the child where a span is meant, and it is kept.
+
 ## A block without React: `mount`
 
 New in 5.0, a block module may export `mount` instead of a React component.
@@ -313,7 +327,7 @@ function escape(s: string): string {
 
 | Export | Meaning |
 |---|---|
-| `mount(el, props, ctx)` | Draws the block into `el` (whose own box is `display: contents`). Returns `{ update?(props, ctx), unmount?() }`; without `update` the engine unmounts and mounts again when the props change |
+| `mount(el, props, ctx)` | Draws the block into `el` (whose own box is `display: contents`). Returns `{ update?(props, ctx), unmount?() }`; without `update` the engine unmounts and mounts again when the props change. The props are compared by value first (since 5.3.0), so a poll that answers the same data calls neither |
 | `html(props, ctx)` | Optional: the first frame as HTML, drawn by the static first paint and kept until `mount` runs on the same element, which takes it over or replaces it |
 | `sizing` | Optional: as a React block's static |
 
@@ -322,6 +336,10 @@ inert page), `word(id, vars?)` (the app's word for a `ui.*` id), `emit(type,
 payload?, { part? })`, `signal` (aborted when the block leaves the page),
 `placeChildren(el, index?)` (where the engine draws the child blocks of a
 container), `children`, `style`, `icons` and `viewport`.
+
+On a page change in a layout, a page's own blocks are mounted fresh (since
+5.3.0): a block with the same id on the next page gets `mount` again, not
+`update`, and starts from that page's state. Only the layout's blocks live on.
 
 Source: `packages/contracts/src/fabric/block-module.ts` (`BlockMount`,
 `BlockMountContext`, `MountedBlock`, `BlockFirstFrame`),
