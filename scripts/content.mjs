@@ -138,6 +138,17 @@ function toc(md) {
   return items
 }
 
+/**
+ * A page's `{{` written so the engine shows it as text. Since 5.3.0 a page
+ * with an expression in its blocks is drawn by the data-bound renderer, which
+ * resolves every `{{…}}` in a bindable prop (the article's `content`, the
+ * "Copy page" `value`): `{{Product}}` in a sample drew as an empty string.
+ * Each `{{` becomes the expression `{{'{{'}}`, which resolves to `{{`; what
+ * follows it is text. (A prop declared `bindable: false` would keep it too,
+ * but `pwf validate` warns of every `{{` in one, BLOCK_PROP_NOT_BINDABLE.)
+ */
+const literal = (md) => md.replace(/\{\{/g, "{{'{{'}}")
+
 const longDate = (day) =>
   new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
 
@@ -192,8 +203,8 @@ for (const key of pwpack.app.surfaceOrder) {
   if ('title' in receipt) receipt.title = page.title // the home page has none: it is the app's title
   receipt.description = page.description
   const article = landing ? page.body.replace(/^# .*\n+/, '') : page.body
-  set('body', { content: quotes(article) })
-  set('copy-page', { value: page.body })
+  set('body', { content: literal(quotes(article)) })
+  set('copy-page', { value: literal(page.body) })
   set('toc', { items: toc(page.body) })
   set('updated', { content: `Last updated on ${longDate(page.updated)}` })
   set('edit', { href: `${SOURCE}/${rel}` })
