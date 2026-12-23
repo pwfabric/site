@@ -1,7 +1,7 @@
 ---
 title: Capabilities
 description: A capability in PWFabric 5.0 — an atom with no view that offers an app helpers, called in an expression, and actions, run by a behavior — its manifest (namespace, helpers, actions), its handler.ts, how an app calls it and how a build ships it.
-updated: 2026-12-18
+updated: 2026-12-23
 ---
 
 # Capabilities
@@ -113,14 +113,18 @@ An action is run by a behavior (or a block's `action` prop):
 
 | Member | Meaning |
 |---|---|
-| `capability`, `action` | The namespace and the action's name |
+| `capability`, `action` | The namespace and the action's name, written as text. Since 5.3.0 they are kept as written and never resolved, so a row or page state cannot choose which capability action runs |
 | `input` | A JSON object, resolved like the rest of the action |
 | `loadingKey` | A state key set to `true` while the action runs |
 | `resultKey` | A state key that receives the JSON result |
 | `errorKey` | A state key that receives the reason of a failure (cleared when it starts); the failure is also written to the console |
-| `onSuccess` | Actions run after it succeeded; a string in them may read `result` |
+| `onSuccess` | Page actions run after it succeeded; a string in them may read `result`, and reads `resultKey` as set. A `write`, a `capability` or an `auth:*` action there is not run (`ON_SUCCESS_NOT_RUN`) |
 
-An inert page (an editor, a preview) runs nothing.
+An inert page (an editor, a preview) runs nothing. A `when:true` behaviour,
+which runs when an expression turns true rather than when the visitor does
+something, never runs a capability action: `pwf validate` refuses it
+(`WHEN_TRUE_ACTION_REFUSED`) and the runtime drops it (see the
+[5.3.0 changelog](/changelog#530)).
 
 ## How a build ships it
 

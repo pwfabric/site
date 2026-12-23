@@ -1,7 +1,7 @@
 ---
 title: Data and receipts
 description: What a self-hosted pwapp puts on the wire when it has data — the source model the runtime expects, the exact endpoints it calls, the request and response shapes, and what your host must therefore serve or proxy.
-updated: 2026-12-18
+updated: 2026-12-23
 ---
 
 # Data and receipts
@@ -44,17 +44,59 @@ A data source is JSON with these fields (`dataSourceSchema`):
 | `authProviderRef` | a **name** the host answers with a live token; never a value |
 | `query` | `{ filter, sort, pagination }` — for a `rest` source, applied **client-side after** the fetch and never sent; a read through the entity connector sends it as list parameters (see the endpoint table) |
 | `entityType`, `connector` | `entity` only — which collection, and which declared connection serves it |
+| `recordId` | `rest` or `entity`: read **one record** by this id and bind that record, not a list ([below](#one-record-by-id); since 5.3.0) |
 | `fallback` | bound as the data when the source cannot be served; `__errors.<id>` stays set |
 
 The query language is `filter: { field, operator, value, and?, or? }` with
 operators `eq neq gt gte lt lte in contains startsWith`, `sort: [{ field,
 direction }]`, `pagination: { offset, limit }`. It is applied by
 `applyEntityQuery` on whatever rows came back — so a self-host API does not
-need to implement filtering at all; it only needs to return the rows.
+need to implement filtering at all; it only needs to return the rows. Since
+5.3.0 `eq null` keeps the rows whose field is `null`, absent or `""`, and
+`neq null` the others (it kept every row); an empty value (`""` or absent) is
+still no condition, so a select's "All" choice is kept as `""`.
 
 Source: `packages/contracts/src/fabric/surface-schema.ts` (`dataSourceSchema`),
 `packages/runtime/src/entity/types.ts`,
 `packages/runtime/src/entity/apply-query.ts`.
+
+## One record by id
+
+Since 5.3.0 a detail page, a confirmation or a shared link reads its record
+with `recordId` on the source:
+
+```json
+{ "id": "booking", "kind": "entity", "entityType": "Booking", "recordId": "{{state.id}}" }
+```
+
+- A `rest` source asks `GET <endpoint>/<id>`, and an own-records `entity`
+  source `GET <appApiBase>/records/<entityType>/<id>`. The id is sent as one
+  path segment, percent-encoded once, so `../x` never leaves the collection.
+  No list parameters are sent.
+- The source binds the record **object**: `{{booking.name}}`, not a list of
+  one.
+- An id that resolves to nothing (`""`, `null`, absent), or that is `.` or
+  `..`, leaves the source idle: no request, no error, and not "not found".
+- A `404` is the source's not-found state (`{{__notFound.booking}}`; under
+  `notFoundWhenEmpty` the page is not found). A `401` is "unauthenticated".
+- The server answers one record by the **`view`** grant, not `list`: a rule
+  `{ "subject": "public", "model": "Booking", "rule": "view" }` lets anyone
+  who holds an id read that record without listing the collection.
+- A `write` with no `id` to such a source updates or deletes the record the
+  source holds, once it has loaded and is still the one the address names;
+  while it loads, or after the address moved on, the write is refused.
+
+`pwf validate` reports `recordId` beside `query`, `aggregate` or
+`serverQuery`, or on a `static` or `state` source (`SOURCE_RECORD_ID_INVALID`,
+an error); rules that name the type but grant nobody `view`
+(`ACCESS_VIEW_MISSING`, an error); and a list that asks for one row by
+`id eq …`, which needs `list` where `recordId` needs `view`
+(`SOURCE_RECORD_ID_SUGGESTED`, a note). The rules are data-protocol §2.2.1 of
+the [specification](/specification).
+
+Source: `packages/contracts/src/fabric/surface-schema.schema.ts`
+(`recordId`), `packages/runtime/src/data/manager.ts`,
+`packages/runtime/src/entity/http-connector.ts`.
 
 ## What a receipt is
 
@@ -265,6 +307,19 @@ A page's `write` action (`{ "type": "write", "sourceId", "op", "id",
 "values" }`) writes through a source the same way. Over HTTP (an `entity` source writes
 through its store), two of its members change where the request goes.
 
+**`values`** are the fields a `create` or an `update` sends. Since 5.3.0 a
+`write` in a form's `onSubmitAction` that writes no `values` sends the fields
+the form submits (written `values` win); before, a create posted `{}` and an
+update sent `PATCH {}`. Anywhere else (a button's `action`, a behaviour) a
+`create` or `update` without `values` is an error, `WRITE_VALUES_MISSING`.
+
+**`onSuccess` and `onError`** list page actions run once the write has
+succeeded, or (since 5.3.0) once it has failed. Both read the write's
+`statusKeys` as just set: `{{state.reason}}` in `onError` is why this write
+failed. A `write` or an `auth:*` action in either is not run
+(`ON_SUCCESS_NOT_RUN`). In an action list, each `write` is awaited before the
+next action starts, and the list stops at the first write that fails.
+
 **`method`** (`POST`, `PUT`, `PATCH` or `DELETE`) replaces the verb the
 `op` implies, and **`path`** goes under the source's endpoint, as
 `<endpoint>[/<id>]/<path>`. The request never leaves the source's address: a
@@ -341,8 +396,10 @@ with **no** surface query parameters (the query is applied client-side);
 is the row. Creates `POST` the row (wrapped in `bodyWrap` if set); deletes
 `DELETE …/<id>`; `update` is refused unless the declaration states
 `write.update` (below). Auth `bearer` attaches the app's live
-token; `none` sends no header. Retries `408 429 500 502 503 504` three times
-with backoff; 30 s timeout. These requests go to the declared host, never to
+token; `none` sends no header. A `GET`, `HEAD`, `PUT` or `DELETE` is retried
+on `408 429 500 502 503 504` three times with backoff; a `POST` or a `PATCH`
+is sent once (since 5.3.0: a create that met a 5xx was sent up to four times
+and stored up to four records). 30 s timeout. These requests go to the declared host, never to
 the app's own record API. The facade is built only when the app has a live external-issuer (PKCE) sign-in **or** some
 engine declares `auth.type: 'none'`; otherwise those panels draw `fallback`.
 
@@ -408,7 +465,8 @@ the one for that resource ([Visitor sign-in](/self-host/session)). A `rest`
 source needs no `authProviderRef` under a declared base: the app's own
 `auth.json` `apiBase`, or a connection's `resource` that is an absolute
 address, carries the visitor's token for every request under it. Requests that
-meet a `429` or `503` honour `Retry-After` (at most 30 s, three tries).
+meet a `429` or `503` honour `Retry-After` (at most 30 s, three tries) when
+they are retried at all.
 A failed write dispatches `pw-write-failed` on the page, with a retry.
 
 ## Thin vs fat
