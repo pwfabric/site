@@ -9,8 +9,8 @@ importers:
   .:
     devDependencies:
       '@pwfabric/cli':
-        specifier: 5.3.0
-        version: 5.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 5.3.1
+        version: 5.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
 packages:
 
@@ -186,33 +186,33 @@ packages:
       '@cfworker/json-schema':
         optional: true
 
-  '@pwfabric/cli@5.3.0':
-    resolution: {integrity: sha512-7jUfUCb+ENy5Hn7h04JPfd3+alXMvpThYG4E71OUoSncgfDKJ3FCZYpuKTDdh+uJffvGxLcqnJVA3uvHLdInDQ==}
+  '@pwfabric/cli@5.3.1':
+    resolution: {integrity: sha512-8E6zsO/yyyLSyrBOuJy1RcbQEo+cU7tEdwYdC0anq3sUTEAm7AiMn5aZ8asar70jjkos0klnOSiGWkgdKB+vtA==}
     engines: {node: '>=22'}
     hasBin: true
 
-  '@pwfabric/compiler@5.3.0':
-    resolution: {integrity: sha512-54CHNBcXlRMqFkO4XdbUCGIGOTcQ0YAaPJwu2Y+oTa9veh6jKnHpcVzSyWK4qq+PzPpsmUIW857dof1+aWso0A==}
+  '@pwfabric/compiler@5.3.1':
+    resolution: {integrity: sha512-EFS+YULOsfJIjc2QF2Lm8mwwTMPy33R/s3llMD687LhSr5rTU62LwC2TpZrZkrh/HfM1d0wbe9C3Be7oW8pBEw==}
     engines: {node: '>=22'}
 
-  '@pwfabric/contracts@5.3.0':
-    resolution: {integrity: sha512-Dnt/tm6J4jF7AA2RLHFj61My+QRXShWg1bQ0PFz0j6M5+z0zHs47z1PHtLF0QJw6w8bPmuQKwjZwxVt1EgQ16A==}
-    engines: {node: '>=22'}
-    peerDependencies:
-      zod: ^4.6.6
-
-  '@pwfabric/core@5.3.0':
-    resolution: {integrity: sha512-ZtUbtd8SxrElSmpsUsh9H2NBQoY4GA/r0K7lPSa2P0ZCF3Hlw+A/eko4OWbmbYhRbmUp02IirATEOVeQFsNfLA==}
+  '@pwfabric/contracts@5.3.1':
+    resolution: {integrity: sha512-aeIggkDI5uusY/VyjcgvVht8bcIlo1fVv6XUqhPTQZUXokZu2Jl1vMD7303WhBkbT+lS8Y0pVDvrwIt8f0Q8eA==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^4.6.6
 
-  '@pwfabric/pack@5.3.0':
-    resolution: {integrity: sha512-MRFYtHPBIk+B4bKiugeQLME2SS9jgIWK+bVHclSJxa3A+zHZnYL9qbLlyNjc8WUN0784oV7JHb4LDYsR8Es6lA==}
+  '@pwfabric/core@5.3.1':
+    resolution: {integrity: sha512-xb2k/BbkOX9/rQRYZLsotz38X8XLYWrarzC825pHlWoQMs3JDidfiSJNitGYFxDLWXrL9txWo+4WD+kOrFGo6Q==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      zod: ^4.6.6
+
+  '@pwfabric/pack@5.3.1':
+    resolution: {integrity: sha512-DGt3aIIXjKn+GQ9MQb06KNJ9ICy0tUTuWwPpQ3Fhutp0vNUNV9z3GkE8pCpFGKCvwaD+jDUct1QIYbf4lCmZcw==}
     engines: {node: '>=22'}
 
-  '@pwfabric/runner@5.3.0':
-    resolution: {integrity: sha512-5nglWP3NTrqBtdW/3NIFEevK+e1kN+E6Q32oBoq/wYE6LcIvRjWN7CTPN/S9WfBbZxxyeEhz2GIkIxheVKMPfA==}
+  '@pwfabric/runner@5.3.1':
+    resolution: {integrity: sha512-91dLUxW6F/cCR+TmCPWACvNU2PAjSAZzRktOnirhVLINjJnknIxtBM5L0IxeA+MIE/KQ0PjqKjNyfjKx1pZbDA==}
     engines: {node: '>=22'}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
@@ -223,8 +223,8 @@ packages:
       react-dom:
         optional: true
 
-  '@pwfabric/runtime@5.3.0':
-    resolution: {integrity: sha512-aWCcFtMtEg+kkCF3CZ7eZ4riuJUlhVAM1EIxViIZSkBMC2V/xTma65EqhtoGG0biTL4VgZluesf+d5tpwEsZ+Q==}
+  '@pwfabric/runtime@5.3.1':
+    resolution: {integrity: sha512-6UVc0i8pncNEMnxngoocI1/QxU3dDdsLktWLewZB88sIe+y4/E7Ryb1BA2rdFAJYPqj7aQo6RgXW0yfGQalojA==}
     engines: {node: '>=22'}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
@@ -721,15 +721,15 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@pwfabric/cli@5.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@pwfabric/cli@5.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@modelcontextprotocol/sdk': 1.32.2(zod@4.6.7)
-      '@pwfabric/compiler': 5.3.0(zod@4.6.7)
-      '@pwfabric/contracts': 5.3.0(zod@4.6.7)
-      '@pwfabric/core': 5.3.0(zod@4.6.7)
-      '@pwfabric/pack': 5.3.0(zod@4.6.7)
-      '@pwfabric/runner': 5.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@pwfabric/runtime': 5.3.0(react@19.3.1)(zod@4.6.7)
+      '@pwfabric/compiler': 5.3.1(zod@4.6.7)
+      '@pwfabric/contracts': 5.3.1(zod@4.6.7)
+      '@pwfabric/core': 5.3.1(zod@4.6.7)
+      '@pwfabric/pack': 5.3.1(zod@4.6.7)
+      '@pwfabric/runner': 5.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@pwfabric/runtime': 5.3.1(react@19.3.1)(zod@4.6.7)
       esbuild: 0.28.2
       lit-html: 3.3.3
       zod: 4.6.7
@@ -741,43 +741,43 @@ snapshots:
       - react-dom
       - supports-color
 
-  '@pwfabric/compiler@5.3.0(zod@4.6.7)':
+  '@pwfabric/compiler@5.3.1(zod@4.6.7)':
     dependencies:
-      '@pwfabric/contracts': 5.3.0(zod@4.6.7)
-      '@pwfabric/core': 5.3.0(zod@4.6.7)
+      '@pwfabric/contracts': 5.3.1(zod@4.6.7)
+      '@pwfabric/core': 5.3.1(zod@4.6.7)
       esbuild: 0.28.2
     transitivePeerDependencies:
       - zod
 
-  '@pwfabric/contracts@5.3.0(zod@4.6.7)':
+  '@pwfabric/contracts@5.3.1(zod@4.6.7)':
     dependencies:
       zod: 4.6.7
 
-  '@pwfabric/core@5.3.0(zod@4.6.7)':
+  '@pwfabric/core@5.3.1(zod@4.6.7)':
     dependencies:
-      '@pwfabric/contracts': 5.3.0(zod@4.6.7)
+      '@pwfabric/contracts': 5.3.1(zod@4.6.7)
       zod: 4.6.7
 
-  '@pwfabric/pack@5.3.0(zod@4.6.7)':
+  '@pwfabric/pack@5.3.1(zod@4.6.7)':
     dependencies:
-      '@pwfabric/contracts': 5.3.0(zod@4.6.7)
+      '@pwfabric/contracts': 5.3.1(zod@4.6.7)
     transitivePeerDependencies:
       - zod
 
-  '@pwfabric/runner@5.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
+  '@pwfabric/runner@5.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
     dependencies:
-      '@pwfabric/contracts': 5.3.0(zod@4.6.7)
-      '@pwfabric/runtime': 5.3.0(react@19.3.1)(zod@4.6.7)
+      '@pwfabric/contracts': 5.3.1(zod@4.6.7)
+      '@pwfabric/runtime': 5.3.1(react@19.3.1)(zod@4.6.7)
     optionalDependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - zod
 
-  '@pwfabric/runtime@5.3.0(react@19.3.1)(zod@4.6.7)':
+  '@pwfabric/runtime@5.3.1(react@19.3.1)(zod@4.6.7)':
     dependencies:
-      '@pwfabric/contracts': 5.3.0(zod@4.6.7)
-      '@pwfabric/core': 5.3.0(zod@4.6.7)
+      '@pwfabric/contracts': 5.3.1(zod@4.6.7)
+      '@pwfabric/core': 5.3.1(zod@4.6.7)
       react: 19.3.1
       zod: 4.6.7
 

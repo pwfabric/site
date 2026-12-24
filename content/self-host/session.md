@@ -1,7 +1,7 @@
 ---
 title: Visitor sign-in
 description: The session protocol a self-hosted pwapp runs when its pages are gated — the PKCE flow, the endpoints, where the session lives, refresh, sign-out, and what a self-host must configure.
-updated: 2026-12-18
+updated: 2026-12-24
 ---
 
 # Visitor sign-in and sessions
@@ -124,8 +124,8 @@ optional; absent, the runner discovers them.
 
 For an app whose `app/definitions/auth.json` is `topology: "external"`, the
 build writes this envelope itself from the declaration (`issuer`, `clientId`,
-`scopes`, `audience`, `doorScope`, `resource`, `apiBase`, and the stated
-`authorizeUrl` and `tokenUrl`). `offline_access` is added to the scopes unless
+`scopes`, `audience`, `doorScope`, `resource`, `apiBase`, `endSession`, and the
+stated `authorizeUrl` and `tokenUrl`). `offline_access` is added to the scopes unless
 the issuer declares `refresh: false`. The sign-in button therefore works on a
 static host with no further file. A host's own `auth.json`, or a publisher's,
 replaces the written one.
@@ -221,8 +221,14 @@ that is an absolute address, carries the visitor's token for that resource on
 every request under it, with no `authProviderRef`. Nothing else is ever sent
 a token.
 
-**Sign-out.** `logout()` removes `pwapp_pkce_rt:<k>` and clears the session;
-no end-session request goes to the issuer. A callback with no matching
+**Sign-out.** `logout()` removes `pwapp_pkce_rt:<k>` and clears the session.
+Without `endSession` no end-session request goes to the issuer, which may let
+the next sign-in pass without a question. With `endSession` in the declared
+`issuer` (since 5.3.1; `true` for the `end_session_endpoint` of its discovery
+document, or an `https` address) the page then goes to the issuer's end-session
+endpoint and comes back to where the person was. Register the app's base there
+as a post-logout redirect address, the slash at its end included. A page inside
+a frame, and one whose host brokers the tokens, stays where it is. A callback with no matching
 `state`, or a failed exchange, sets `lastError`, shown under the button.
 
 **Server side.** A server whose record and session routes accept the issuer's
