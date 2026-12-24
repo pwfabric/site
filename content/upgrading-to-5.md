@@ -111,7 +111,7 @@ malformed list is `TRUST_POLICY_INVALID`. The list comes from outside the app
 tree: an app cannot trust itself.
 
 ```bash
-PWF_TRUSTED_PACKS=sha256:caf718dfe7a5c1179e03d3125da6478e9629416cf63b12a37f7062f8989ec0f3 pwf build
+PWF_TRUSTED_PACKS=sha256:2ad58d8f30983ca7c27543fd8eabfb6ac3226e0c6640f87b69217f6d0e1a7f42 pwf build
 ```
 
 ## 4. Events
