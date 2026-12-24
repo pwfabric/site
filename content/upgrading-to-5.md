@@ -1,7 +1,7 @@
 ---
 title: Upgrading to 5
 description: What changes for an app, a pack, a block and a host moving to PWFabric 5.0 — runtime "5" and format 1.3, pins and pack trust, namespaced events, repeat in place of the repeater, the open foundation 4.1 and its plain navbar, removed packages and APIs.
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Upgrading to 5
@@ -9,7 +9,7 @@ updated: 2026-12-23
 PWFabric 5.0.0 is released on npm (`npm install -g @pwfabric/cli`); the
 stable line before it was 4.4.0. This page says what changes when you move
 from 4.x to 5.0; [§13](#13-from-52-to-53) says what a 5.2 app meets when it
-moves to 5.3.0, the current release. It is written from the engine's own migration guide,
+moves to 5.3. The current release is 5.3.1, which asks for no change in a 5.3.0 app. It is written from the engine's own migration guide,
 [`MIGRATION-5.md`](https://github.com/pwfabric/pwfabric/blob/main/MIGRATION-5.md), and the 5.0 changelogs. The
 specification's 5.0 documents are in
 [`pwfabric/spec`](https://github.com/pwfabric/spec).
@@ -35,7 +35,7 @@ needs a hosted service or an account.
 | Events | `block.click`, `click`, `canonicalType` | `block:click` (`<namespace>:<name>`) only; a dotted behavior event is `BEHAVIOR_EVENT_INVALID` |
 | Lists | the `repeater` block | `repeat` on any block, an expression (`BLOCK_REPEAT_INVALID` otherwise), with `repeatEmpty` and `repeatLoading` |
 | Navbar | CTA, secondary CTA and social props | children, named in `drawerChildren` / `menuChildren` |
-| Foundation | proprietary, from the PhiWebs market | 4.4.0, Apache-2.0, ships inside `@pwfabric/cli` |
+| Foundation | proprietary, from the PhiWebs market | 4.4.1, Apache-2.0, ships inside `@pwfabric/cli` |
 | Packages | `@pwfabric/embed`, `@pwfabric/authoring` | removed; the renderer is `@pwfabric/runner/embed` |
 | Build | refused only some of what `validate` reports | refuses every `pwf validate` error and writes nothing |
 | First paint | in the build's own process (`node:vm`) | in an isolated sandbox (isolated-vm, optional) |
@@ -253,7 +253,7 @@ the app draws it as its own `app/icons/github.svg`, or `pwf validate` warns
 
 ## 7. Foundation 4.1
 
-Foundation is open: `@pwpack/foundation` 4.4.0 is under the Apache License
+Foundation is open: `@pwpack/foundation` 4.4.1 is under the Apache License
 2.0 and ships inside `@pwfabric/cli` as `foundation/foundation.pwpack`.
 `pwf create` stands a new app on it with no sign-in and no network. Its
 source is [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation) in the engine repository; it needs no

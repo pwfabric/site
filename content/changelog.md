@@ -1,7 +1,7 @@
 ---
 title: Changelog
 description: Where PWFabric's release history is kept — the GitHub releases of pwfabric/pwfabric, the changelog of each package, and the list of stable releases published there.
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Changelog
@@ -25,6 +25,31 @@ is on the [Quickstart](/quickstart). What to change when you move
 to a new major version is in the upgrade guides:
 [Upgrading to 5](/upgrading-to-5), [Upgrading to 4](/upgrading-to-4), [Upgrading to 3.5](/upgrading-to-3-5) and
 [Upgrading to 3.0](/upgrading-to-3).
+
+## 5.3.1
+
+Released 2026-12-24: the core packages as `v5.3.1` and `@pwfabric/cli` as
+`cli@5.3.1`, with `@pwpack/foundation` 4.4.1 inside. It carries security
+fixes, and a 5.3.0 app needs no change: install the new `pwf`, then build and
+deploy the app again, since a built app carries its own copy of the engine.
+
+- **Two apps in one page keep their own code.** Connector engines,
+  capabilities and block modules of the same name are no longer shared, so one
+  app's connection is never served by the other's engine.
+- **An open page shows nothing of the person who left.** When somebody signs
+  out, or somebody else signs in, their rows, state and typed text go at once.
+- **Value checks run in linear time**: the font stack of an
+  [edit policy](https://github.com/pwfabric/spec/blob/main/app-manifest.md#6-the-edit-policy)
+  or a block token, and an app icon's `transform`. The same values are
+  accepted and refused as before.
+- **A text box written with only `stateKey` keeps the focus** while the
+  visitor types. In 5.3.0 every letter replaced the field.
+- **A keyed write** retried with the same input in another member order
+  returns its first result, and a key stays unused until the write ran.
+- **`endSession`** in the `issuer` of `auth.json`: signing out can also end the
+  session at an external issuer
+  ([Visitor sign-in](/self-host/session)). Off unless the app asks for it.
+- `pwf <command> --help | head` no longer ends with an `EPIPE` stack trace.
 
 ## 5.3.0
 
@@ -269,6 +294,10 @@ GitHub shows for it (UTC). Prereleases are on the releases page only.
 
 | Release | Published |
 |---|---|
+| [`cli@5.3.1`](https://github.com/pwfabric/pwfabric/releases/tag/cli%405.3.1) | 2026-12-24 |
+| [`v5.3.1`](https://github.com/pwfabric/pwfabric/releases/tag/v5.3.1) | 2026-12-24 |
+| [`cli@5.3.0`](https://github.com/pwfabric/pwfabric/releases/tag/cli%405.3.0) | 2026-12-23 |
+| [`v5.3.0`](https://github.com/pwfabric/pwfabric/releases/tag/v5.3.0) | 2026-12-23 |
 | [`cli@5.2.0`](https://github.com/pwfabric/pwfabric/releases/tag/cli%405.2.0) | 2026-12-21 |
 | [`v5.2.0`](https://github.com/pwfabric/pwfabric/releases/tag/v5.2.0) | 2026-12-21 |
 | [`cli@5.1.0`](https://github.com/pwfabric/pwfabric/releases/tag/cli%405.1.0) | 2026-12-19 |
