@@ -1,7 +1,7 @@
 ---
 title: Contributing
 description: How to contribute to PWFabric — where issues and pull requests go, which packages accept outside code, the rules for contracts, commits and tests, the specification and this site, and how to report a security issue.
-updated: 2026-12-18
+updated: 2026-12-24
 ---
 
 # Contributing
@@ -12,8 +12,7 @@ welcome, within the rules below; the full text is
 
 | Repository | What goes there |
 |---|---|
-| [`pwfabric/pwfabric`](https://github.com/pwfabric/pwfabric) | The engine packages: bugs, questions about a change, pull requests |
-| [`pwfabric/spec`](https://github.com/pwfabric/spec) | The file formats and protocols, their JSON Schemas and conformance fixtures |
+| [`pwfabric/pwfabric`](https://github.com/pwfabric/pwfabric) | The engine packages: bugs, questions about a change, pull requests. The specification is its folder [`spec/`](https://github.com/pwfabric/pwfabric/tree/main/spec): the file formats and protocols, their JSON Schemas and conformance fixtures |
 | [`pwfabric/site`](https://github.com/pwfabric/site) | This site: fixes to the text |
 
 Questions and bugs go to the engine's
@@ -33,7 +32,7 @@ in, as its `LICENSE` file states.
 
 | Packages | Licence | Outside code |
 |---|---|---|
-| `contracts`, `pack`, `cli`, the foundation pack (`packs/foundation`) | Apache-2.0 | Pull requests are welcome. By opening one you confirm you have the right to contribute the code and that it ships under the Apache License 2.0. |
+| `contracts`, `pack`, `cli`, the foundation pack (`packs/foundation`), the specification (`spec/`) | Apache-2.0 | Pull requests are welcome. By opening one you confirm you have the right to contribute the code and that it ships under the Apache License 2.0. |
 | `core`, `runtime`, `runner`, `compiler` | BSL 1.1 | Not accepted until a contributor licence agreement is in place. Issues, bug reports with a reproduction, and discussion of a change are welcome; a maintainer writes the code. |
 
 ## The rules
@@ -65,9 +64,10 @@ pnpm typecheck
 pnpm lint
 ```
 
-Clone the specification into `spec/` to run the conformance checks
-(`pnpm spec:conformance`) and the CLI smoke (`pnpm smoke:cli`). In the
-specification repository, `pnpm test` runs the schema and fixture tests.
+The specification is in `spec/`: `pnpm --filter @pwfabric/spec test` runs its
+schema and fixture tests, `pnpm spec:conformance` the conformance checks and
+`pnpm smoke:cli` the CLI smoke, each after `pnpm build`. A change of a
+behaviour the specification describes changes `spec/` in the same pull request.
 
 ## This site
 

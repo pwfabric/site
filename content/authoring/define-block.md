@@ -1,7 +1,7 @@
 ---
 title: Writing a block
 description: Write a block for PWFabric 5.0 — its manifest (props declared once as data, the events it emits, its knowledge) and its component, as a React default export or a framework-neutral mount module; check it with pwf validate. defineBlock() and @pwfabric/authoring are gone in 5.0.
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Writing a block
@@ -262,7 +262,7 @@ The renderer draws each placed block inside a wrapper (`data-block-wrapper`),
 and the layout keys of the block's `style` (margins, `maxWidth`, the flex and
 grid item keys, `position`, `zIndex`, `alignSelf`) go to that wrapper, which
 is the item of the parent's grid or flex row (the
-[specification](https://github.com/pwfabric/spec), receipt §2). Everything
+[specification](https://github.com/pwfabric/pwfabric/blob/main/spec/receipt.md#2-block-node), receipt §2). Everything
 else in `style` goes to the component's root. Two consequences:
 
 - To make a block fill its cell (cards of equal height in a row), give it

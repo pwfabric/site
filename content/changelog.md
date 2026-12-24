@@ -39,7 +39,7 @@ deploy the app again, since a built app carries its own copy of the engine.
 - **An open page shows nothing of the person who left.** When somebody signs
   out, or somebody else signs in, their rows, state and typed text go at once.
 - **Value checks run in linear time**: the font stack of an
-  [edit policy](https://github.com/pwfabric/spec/blob/main/app-manifest.md#6-the-edit-policy)
+  [edit policy](https://github.com/pwfabric/pwfabric/blob/main/spec/app-manifest.md#6-the-edit-policy)
   or a block token, and an app icon's `transform`. The same values are
   accepted and refused as before.
 - **A text box written with only `stateKey` keeps the focus** while the

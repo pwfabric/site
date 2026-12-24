@@ -1,7 +1,7 @@
 ---
 title: Examples
 description: The complete PWFabric apps and documents you can read today — the specification's round-trip apps, its valid and invalid examples, and the worked examples in this documentation.
-updated: 2026-12-18
+updated: 2026-12-24
 ---
 
 # Examples
@@ -11,8 +11,8 @@ document, small enough to read in one sitting.
 
 ## Round-trip apps
 
-The [specification repository](https://github.com/pwfabric/spec) carries three
-small apps in `roundtrip/`, each a pwpack folder in `<app>/input/`, and the
+The [specification](https://github.com/pwfabric/pwfabric/tree/main/spec) carries three small apps in
+[`roundtrip/`](https://github.com/pwfabric/pwfabric/tree/main/spec/roundtrip), each a pwpack folder in `<app>/input/`, and the
 pack they stand on:
 
 | App | What it shows |
