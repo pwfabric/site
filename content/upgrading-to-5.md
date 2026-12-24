@@ -11,8 +11,8 @@ stable line before it was 4.4.0. This page says what changes when you move
 from 4.x to 5.0; [§13](#13-from-52-to-53) says what a 5.2 app meets when it
 moves to 5.3. The current release is 5.3.1, which asks for no change in a 5.3.0 app. It is written from the engine's own migration guide,
 [`MIGRATION-5.md`](https://github.com/pwfabric/pwfabric/blob/main/MIGRATION-5.md), and the 5.0 changelogs. The
-specification's 5.0 documents are in
-[`pwfabric/spec`](https://github.com/pwfabric/spec).
+specification's documents are in
+[`spec/`](https://github.com/pwfabric/pwfabric/tree/main/spec) of the engine repository.
 
 5.0 removes what 4.x kept for older folders and adds explicit trust. Rebuild
 from a separate copy of the source and keep a working 4.x delivery until the

@@ -1,7 +1,7 @@
 ---
 title: Specification
 description: The nineteen documents that specify PWFabric's file formats and wire protocols, independently of any implementation.
-updated: 2026-12-18
+updated: 2026-12-24
 ---
 
 # Specification
@@ -12,10 +12,11 @@ without reading its source. Each format has a document and, where the format
 is data, a JSON Schema (2020-12), with valid and invalid examples and
 conformance tests beside it.
 
-**Where they live:** in their own repository,
-[`pwfabric/spec`](https://github.com/pwfabric/spec), under
+**Where they live:** in the engine repository, in the folder
+[`spec/`](https://github.com/pwfabric/pwfabric/tree/main/spec) of `pwfabric/pwfabric`, under
 the Apache License 2.0. `<name>.md` is the document and
-`schemas/<name>.schema.json` its schema. Its `main` branch describes 5.0.
+`schemas/<name>.schema.json` its schema. They change in the same
+pull request as the code they describe.
 
 | Document | Status | What it covers |
 |---|---|---|
@@ -46,7 +47,7 @@ do today but part of it is still moving; each draft says which part and why.
 
 ## Conformance
 
-Beside the documents, the specification repository carries what an
+Beside the documents, the folder carries what an
 implementation needs to check itself:
 
 - `examples/<schema>/{valid,invalid}/`: documents each schema must accept or
@@ -57,7 +58,7 @@ implementation needs to check itself:
   sign-in) and the pack they pin, for the rule that an app survives export →
   import → export unchanged.
 
-In the specification repository, `pnpm test` runs the schema and fixture
-tests. In the engine repository, with the specification cloned into `spec/`,
-`node scripts/spec-conformance.mjs` checks the reference implementation
-against the fixtures.
+From the root of the engine repository, after `pnpm install` and `pnpm build`,
+`pnpm --filter @pwfabric/spec test` runs the schema and fixture tests, and
+`pnpm spec:conformance` checks the reference implementation against the
+fixtures.
