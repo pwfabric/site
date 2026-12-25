@@ -87,7 +87,7 @@
       "key": "foundation",
       "name": "Foundation",
       "isEntry": false,
-      "purpose": "The foundation pack every PWFabric app stands on — what a foundation carries, the open foundation 4.4.1 (Apache-2.0) that ships with pwf, how an app pins it, and writing a foundation of your own.",
+      "purpose": "The foundation pack every PWFabric app stands on — what a foundation carries, the open foundation 4.4.2 (Apache-2.0) that ships with pwf, how an app pins it, and writing a foundation of your own.",
       "keyContent": [
         "body"
       ],

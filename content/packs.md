@@ -1,7 +1,7 @@
 ---
 title: Packs
 description: The packs a PWFabric app is built from — the open foundation pack (Apache-2.0) that ships with pwf, what it carries and how an app pins it, the PhiWebs packs of the PhiWebs Market, and writing a pack of your own.
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Packs
@@ -13,9 +13,9 @@ foundation pack, and the open one is this:
 
 | Pack | Id | Version | Stands on | Licence |
 |---|---|---|---|---|
-| foundation | `@pwpack/foundation` | 4.4.1 | — | Apache-2.0 |
+| foundation | `@pwpack/foundation` | 4.4.2 | — | Apache-2.0 |
 
-Foundation 4.4.1 is open source under the Apache License 2.0 and ships inside
+Foundation 4.4.2 is open source under the Apache License 2.0 and ships inside
 the PWFabric 5.0 command line (`@pwfabric/cli`, as
 `foundation/foundation.pwpack`): there is nothing to install and nothing to
 sign in to. Its source is [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation) in the engine

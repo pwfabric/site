@@ -1,7 +1,7 @@
 ---
 title: Foundation
-description: The foundation pack every PWFabric app stands on — what a foundation carries, the open foundation 4.4.1 (Apache-2.0) that ships with pwf, how an app pins it, and writing a foundation of your own.
-updated: 2026-12-24
+description: The foundation pack every PWFabric app stands on — what a foundation carries, the open foundation 4.4.2 (Apache-2.0) that ships with pwf, how an app pins it, and writing a foundation of your own.
+updated: 2026-12-25
 ---
 
 # Foundation
@@ -29,7 +29,7 @@ blocks it pairs with, and when not to use it.
 
 ## The open foundation
 
-`@pwpack/foundation` 4.4.1 is open source under the **Apache License 2.0**.
+`@pwpack/foundation` 4.4.2 is open source under the **Apache License 2.0**.
 It ships inside the PWFabric command line, `@pwfabric/cli`, as
 `foundation/foundation.pwpack`, so it needs no install, and its source is
 [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation) in the engine repository. It carries 57
@@ -55,9 +55,10 @@ HTML bodies on `accordion` and a contents list of a bound body on
 words: `pwf validate` names the ones a page needs (`MESSAGES_MISSING`), and
 [Upgrading to 5](/upgrading-to-5#13-from-52-to-53) lists them.
 
-Foundation 4.4.1, which ships with 5.3.1, is two fixes: a text box written with
-only `stateKey` keeps the focus while the visitor types, and a long label in the
-bottom bar stays on one line in Georgia bold too.
+Foundation 4.4.2, which ships with 5.3.2, is a few fixes: an avatar's
+`fallbackColor` can come from data, a `fontSize` written as a number is pixels
+in every heading, and a page opened at `#section` stands below a tall sticky
+`navbar`.
 
 ## Using it
 
@@ -82,8 +83,8 @@ foundation it was written for, offline:
   "packs": [
     {
       "id": "@pwpack/foundation",
-      "version": "4.4.1",
-      "hash": "sha256:2ad58d8f30983ca7c27543fd8eabfb6ac3226e0c6640f87b69217f6d0e1a7f42"
+      "version": "4.4.2",
+      "hash": "sha256:3b644523f7ed2736ed882d0a5dec80803f3832b31d4bf4efa40a4fa5a52745d4"
     }
   ]
 }
