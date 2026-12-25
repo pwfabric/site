@@ -1,7 +1,7 @@
 ---
 title: Changelog
 description: Where PWFabric's release history is kept — the GitHub releases of pwfabric/pwfabric, the changelog of each package, and the list of stable releases published there.
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Changelog
@@ -25,6 +25,38 @@ is on the [Quickstart](/quickstart). What to change when you move
 to a new major version is in the upgrade guides:
 [Upgrading to 5](/upgrading-to-5), [Upgrading to 4](/upgrading-to-4), [Upgrading to 3.5](/upgrading-to-3-5) and
 [Upgrading to 3.0](/upgrading-to-3).
+
+## 5.3.2
+
+Released 2026-12-25: the core packages as `v5.3.2` and `@pwfabric/cli` as
+`cli@5.3.2`, with `@pwpack/foundation` 4.4.2 inside. It carries many security
+fixes, so we recommend that everyone updates: install the new `pwf`, then build
+and deploy the app again, since a built app carries its own copy of the engine.
+
+- **The visitor's token stays where it belongs.** A link cannot choose the host
+  of a request through page state, an address a server may read with a `..` in
+  it is not under the declared base, and a session without a data service sends
+  the token only to `GET` sources under `apiBaseUrl`, never over plain `http`.
+- **One person's data ends with their session.** Nothing read for the first
+  person in a tab reaches the next. A sign-out the gateway did not hear is not
+  undone by the next page load, and signing out revokes the refresh token where
+  the issuer offers it.
+- **A link cannot fake how an action ended.** `statusKeys`, `loadingKey`,
+  `errorKey` and `resultKey` are read from the address only when the page lists
+  them in `urlState`.
+- **A value cannot end its own style rule.** What could is left out, and
+  `pwf validate` names a theme value it leaves out (`THEME_VALUE_UNSAFE`).
+- **A pack from somebody else is read within limits**, and script in its public
+  HTML, XML and SVG files is found by reading the tags.
+- **`pwf pack` and `pwf add` leave a credential-like key of a connection out of
+  the archive.** Before, it was reported as dropped and still packed. If you
+  shared such a pack, replace the credential and pack again.
+- **A new warning**: a `{{…}}` that reads a name nothing on the page provides
+  (`EXPRESSION_NAME_UNKNOWN`).
+- **A number in a state style is pixels**, as in `style`:
+  `"hover": { "borderRadius": 8 }`. So is one in a responsive `style` value. An
+  app that wrote such numbers is now drawn with them.
+- An avatar's `fallbackColor` can come from data.
 
 ## 5.3.1
 
@@ -294,6 +326,8 @@ GitHub shows for it (UTC). Prereleases are on the releases page only.
 
 | Release | Published |
 |---|---|
+| [`cli@5.3.2`](https://github.com/pwfabric/pwfabric/releases/tag/cli%405.3.2) | 2026-12-25 |
+| [`v5.3.2`](https://github.com/pwfabric/pwfabric/releases/tag/v5.3.2) | 2026-12-25 |
 | [`cli@5.3.1`](https://github.com/pwfabric/pwfabric/releases/tag/cli%405.3.1) | 2026-12-24 |
 | [`v5.3.1`](https://github.com/pwfabric/pwfabric/releases/tag/v5.3.1) | 2026-12-24 |
 | [`cli@5.3.0`](https://github.com/pwfabric/pwfabric/releases/tag/cli%405.3.0) | 2026-12-23 |

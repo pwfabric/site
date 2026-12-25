@@ -2,8 +2,8 @@
   "$comment": "The packs site/pwpack.json may pin, each with the sha256 of its archive. Only open packs: the foundation (Apache-2.0) ships with the pinned @pwfabric/cli as foundation/foundation.pwpack; scripts/packs.mjs checks it against the sha256 here and installs it. No download, no token. A new @pwfabric/cli with another foundation build fails that check until this file names it.",
   "packs": {
     "@pwpack/foundation": {
-      "version": "4.4.1",
-      "sha256": "d0bde2f88557153f1d9fe3a8f16be90af30da7cdd786c27986efda6cc53353b7"
+      "version": "4.4.2",
+      "sha256": "69feedd66ec30f12501a08381b4b5b6dc5729b1e334e0e9f9385cee52545e7ce"
     }
   }
 }

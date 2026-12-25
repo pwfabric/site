@@ -1,7 +1,7 @@
 ---
 title: PWFabric
 description: The engine that renders an app — blocks, bindings, capabilities, appearance. Public source, an open-source interface, and yours to run.
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # PWFabric
@@ -25,7 +25,7 @@ pwf build           # writes the static app to .pwf/out/
 ```
 
 `pwf` is the PWFabric command line: `npm install -g @pwfabric/cli` installs
-the current release, 5.3.1. The `@pwfabric/*` packages are released on the
+the current release, 5.3.2. The `@pwfabric/*` packages are released on the
 npm public registry and need no token; the [quick start](/quickstart) shows
 the setup. This site describes **PWFabric 5.3**. Coming from 4.x? See
 [Upgrading to 5](/upgrading-to-5).
@@ -48,7 +48,7 @@ version line of its own. 5.0 removes two older packages: `@pwfabric/embed`
 (its code is `@pwfabric/runner/embed`, and `embed.js`, `static.js` live in
 the runner) and `@pwfabric/authoring` (`defineBlock`, `defineFactory`; a
 block declares its props in `manifest.json`). The foundation pack,
-`@pwpack/foundation` 4.4.1, is open source (Apache-2.0) and ships inside
+`@pwpack/foundation` 4.4.2, is open source (Apache-2.0) and ships inside
 `@pwfabric/cli`. See [Upgrading to 5](/upgrading-to-5).
 
 Source: [github.com/pwfabric/pwfabric](https://github.com/pwfabric/pwfabric).
