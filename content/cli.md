@@ -1,17 +1,17 @@
 ---
 title: CLI
-description: Every pwf command and option in PWFabric 5.3 — create, dev, build, validate, pack, add, font, run, migrate, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its market packs.
-updated: 2026-12-25
+description: Every pwf command and option in PWFabric 5.4 — create, dev, build, validate, pack, add, font, run, migrate, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its market packs.
+updated: 2026-12-27
 ---
 
 # The `pwf` command line
 
-This page describes `pwf` 5.3, the current release on npm. What changed
+This page describes `pwf` 5.4, the current release on npm. What changed
 from 4.x is in [Upgrading to 5.0](/upgrading-to-5).
 
 `pwf` creates, develops, checks, packs and serves PWFabric applications using
 only the engine's own packages. It carries the open foundation pack
-(`@pwpack/foundation` 4.4.2, Apache-2.0), so `pwf create` starts an app with
+(`@pwpack/foundation` 4.4.3, Apache-2.0), so `pwf create` starts an app with
 no account and no network, and so do the other commands. `pwf mcp` serves the
 same work to AI coding tools. A few commands talk to
 [PhiWebs](https://phiwebs.com), the platform PWFabric was built for, and need
@@ -26,7 +26,7 @@ the npm public registry, so installing needs no token and no `.npmrc` setting.
 (Versions 3.15.0 and 4.0.0 were published on GitHub Packages only; 4.1.0 and
 later are on npm.)
 
-Then `npm install -g @pwfabric/cli` installs the current release, 5.3.2, or
+Then `npm install -g @pwfabric/cli` installs the current release, 5.4.0, or
 run it once with `npx -p @pwfabric/cli pwf <command>`. `pwf --version` prints
 the installed version. The
 [quick start](/quickstart#track-c--build-a-pwfabric-app-from-scratch) walks
@@ -86,7 +86,7 @@ pwf create <name> [--dir <path>] [--foundation <folder|.pwpack|pack id>] [--auth
 | `--force` | Write into a folder that is not empty. |
 
 Without `--foundation`, `pwf create` stands the app on the foundation pack
-that ships with `pwf`: `@pwpack/foundation` 4.4.2, Apache-2.0, carried in
+that ships with `pwf`: `@pwpack/foundation` 4.4.3, Apache-2.0, carried in
 the `@pwfabric/cli` package as `foundation/foundation.pwpack` and built from
 the engine repository's [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation). No sign-in, no network.
 
@@ -102,9 +102,9 @@ foundation is copied into `.pwf/packs/<id>@<version>/` and pinned in
 ```console
 $ pwf create my-app
 Created @pwpack/local/my-app in …/my-app
-  foundation @pwpack/foundation@4.4.2 (sha256:3b644523…)
+  foundation @pwpack/foundation@4.4.3 (sha256:e2ab3c5a…)
   taken from the foundation shipped with pwf
-  cached in  .pwf/packs/@pwpack/foundation@4.4.2
+  cached in  .pwf/packs/@pwpack/foundation@4.4.3
   home page  heading, text, button; theme theme-base
 ```
 
@@ -292,7 +292,7 @@ that place its blocks are reported too.
 
 ```console
 $ PWF_TRUSTED_PACKS=sha256:0000…0000 pwf build
-error   pwpack.json  PACK_NOT_APPROVED  @pwpack/foundation@4.4.2 (sha256:3b644523…) is not on the operator's trust list (PWF_TRUSTED_PACKS) and has no view/1 rendering for every block: review it and add its digest to the list
+error   pwpack.json  PACK_NOT_APPROVED  @pwpack/foundation@4.4.3 (sha256:e2ab3c5a…) is not on the operator's trust list (PWF_TRUSTED_PACKS) and has no view/1 rendering for every block: review it and add its digest to the list
 error   app/surfaces/home.receipt.json  UNKNOWN_BLOCK_TYPE  page "home" places a block of type "button", which neither the app nor its pinned packs define
 …
 pwf build: 4 errors; nothing written
@@ -403,6 +403,24 @@ in the response header **and** in the page's `<meta>` (a browser enforces
 both). What a host must add is in the `hosting-security` document of the
 [specification](/specification).
 
+### Sites that may frame the app
+
+No site may show a built app in a frame: its policy says
+`frame-ancestors 'none'`. An app meant for another site's page, such as an
+intranet, lists the sites in `app/plan.json` (since 5.4.0):
+
+```json
+{ "frameAncestors": ["https://hub.example.com"] }
+```
+
+Each entry is an exact `https` origin: a lower-case host and, when it is not
+443, a port. A wildcard, a keyword, `http`, a path or a repeated entry is an
+error (`PLAN_FRAME_ANCESTORS_INVALID`), and the app then opens to no site. A
+browser checks every page above the frame, so list each of them. The list is
+only in the response header, so the host must send the build's headers.
+
+### What else the build writes
+
 It also writes `pwpack/theme.resolved.json`: the app's theme resolved to a few
 colours and its font, for a host to brand pages it draws itself (a sign-in or
 error page) without running the app's code. The runtime does not read it; the
@@ -498,6 +516,12 @@ app folder the way the local host reads it:
 | `BLOCK_IMPORT_NOT_COMPANION` | error | A block's relative value import of another block's file, which the build refuses as `NOT_A_COMPANION`. |
 | `REQUIRES_EXCLUDES_PIN` | warning | A `requires` range that the pinned build of that pack does not satisfy. |
 | `ACCESS_RULE_MISSING` | error | A model `entities.json` declares is named by no `access` rule in `app/definitions/auth.json` (or there is no `access` block). A host that publishes the app serves such a model's records to nobody; add a rule, e.g. `{ "subject": "public", "model": "Product", "rule": "read" }` for public data. |
+
+New in 5.4.0:
+
+| Code | Severity | Meaning |
+|---|---|---|
+| `PLAN_FRAME_ANCESTORS_INVALID` | error | PWF1307. An entry of `frameAncestors` in `app/plan.json` is not an exact `https` origin, or is repeated ([Sites that may frame the app](#sites-that-may-frame-the-app)). |
 
 New in 5.3.0, each with its number:
 
@@ -852,7 +876,7 @@ organisation is licensed for them.
 
 Add it to your client. With `pwf` installed globally the command is `pwf`
 with the argument `mcp`; without it, use `npx` as below (it installs
-`@pwfabric/cli` from npm, so it runs the current release, 5.3.2).
+`@pwfabric/cli` from npm, so it runs the current release, 5.4.0).
 
 **Claude Code**
 

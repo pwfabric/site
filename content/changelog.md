@@ -1,7 +1,7 @@
 ---
 title: Changelog
 description: Where PWFabric's release history is kept — the GitHub releases of pwfabric/pwfabric, the changelog of each package, and the list of stable releases published there.
-updated: 2026-12-25
+updated: 2026-12-27
 ---
 
 # Changelog
@@ -25,6 +25,28 @@ is on the [Quickstart](/quickstart). What to change when you move
 to a new major version is in the upgrade guides:
 [Upgrading to 5](/upgrading-to-5), [Upgrading to 4](/upgrading-to-4), [Upgrading to 3.5](/upgrading-to-3-5) and
 [Upgrading to 3.0](/upgrading-to-3).
+
+## 5.4.0
+
+Released 2026-12-27: the core packages as `v5.4.0` and `@pwfabric/cli` as
+`cli@5.4.0`, with `@pwpack/foundation` 4.4.3 inside. A 5.3 app needs no
+change: install the new `pwf`, then build and deploy the app again, since a
+built app carries its own copy of the engine.
+
+- **An app can name the sites that may show it in a frame**: `frameAncestors`
+  in `app/plan.json`, a list of exact `https` origins
+  ([the build's policy](/cli#sites-that-may-frame-the-app)). Without it nothing
+  changes: no site may.
+- **A visitor who scrolls before the app has started stays where they are.** On
+  a slow connection the page went back to its `#section`, or to its top.
+- **A `maxWidth` in `ch` or `em` counts the block's own characters.** It was
+  measured in the font around the block unless the block's `style` set a
+  `fontSize`, so a heading in the theme's size was narrower than asked. If you
+  corrected such a number by hand, look at it again: the block is now as wide
+  as it says.
+- **The whole of a linked card is a link**: a click on a positioned, animated
+  or transformed child of a `card` with `href` opens it. A control in the card
+  keeps its own click.
 
 ## 5.3.2
 

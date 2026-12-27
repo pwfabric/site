@@ -275,7 +275,8 @@ else in `style` goes to the component's root. Two consequences:
 Since 5.3.0, `style.order` and `style.display: "none"` (flat, or at the
 breakpoints a map names) act on the wrapper too, so the parent reorders the
 block and a hidden block leaves no gap. A font-relative `maxWidth` (`20ch`) is
-measured in the block's own `fontSize`. A number in `style` (`order: 2`,
+measured in the block's own font (since 5.4.0 also when the block or the theme
+sets it; before, only the `fontSize` of its `style` counted). A number in `style` (`order: 2`,
 `zIndex: 3`) is kept; it was dropped. A `{{…}}` in `style` is never resolved,
 and `pwf validate` refuses it (`BLOCK_STYLE_EXPRESSION`).
 
