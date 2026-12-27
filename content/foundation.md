@@ -1,7 +1,7 @@
 ---
 title: Foundation
-description: The foundation pack every PWFabric app stands on — what a foundation carries, the open foundation 4.4.2 (Apache-2.0) that ships with pwf, how an app pins it, and writing a foundation of your own.
-updated: 2026-12-25
+description: The foundation pack every PWFabric app stands on — what a foundation carries, the open foundation 4.4.3 (Apache-2.0) that ships with pwf, how an app pins it, and writing a foundation of your own.
+updated: 2026-12-27
 ---
 
 # Foundation
@@ -29,7 +29,7 @@ blocks it pairs with, and when not to use it.
 
 ## The open foundation
 
-`@pwpack/foundation` 4.4.2 is open source under the **Apache License 2.0**.
+`@pwpack/foundation` 4.4.3 is open source under the **Apache License 2.0**.
 It ships inside the PWFabric command line, `@pwfabric/cli`, as
 `foundation/foundation.pwpack`, so it needs no install, and its source is
 [`packs/foundation`](https://github.com/pwfabric/pwfabric/tree/main/packs/foundation) in the engine repository. It carries 57
@@ -55,10 +55,13 @@ HTML bodies on `accordion` and a contents list of a bound body on
 words: `pwf validate` names the ones a page needs (`MESSAGES_MISSING`), and
 [Upgrading to 5](/upgrading-to-5#13-from-52-to-53) lists them.
 
-Foundation 4.4.2, which ships with 5.3.2, is a few fixes: an avatar's
+Foundation 4.4.2, which shipped with 5.3.2, was a few fixes: an avatar's
 `fallbackColor` can come from data, a `fontSize` written as a number is pixels
 in every heading, and a page opened at `#section` stands below a tall sticky
-`navbar`.
+`navbar`. 4.4.3, which ships with 5.4.0, is two more: a click on a positioned,
+animated or transformed child of a `card` with `href` opens the card's link,
+and a `heading` with `accentBar` counts a `maxWidth` in `ch` by its own
+characters.
 
 ## Using it
 
@@ -83,8 +86,8 @@ foundation it was written for, offline:
   "packs": [
     {
       "id": "@pwpack/foundation",
-      "version": "4.4.2",
-      "hash": "sha256:3b644523f7ed2736ed882d0a5dec80803f3832b31d4bf4efa40a4fa5a52745d4"
+      "version": "4.4.3",
+      "hash": "sha256:e2ab3c5ac98e6155baefab76fcb2b9ff648269585ecea4342f2cc04f0d4d07cb"
     }
   ]
 }
