@@ -1,10 +1,13 @@
 /**
  * out/llms.txt and out/llms-full.txt exist, list every page of the sitemap,
- * and name no PWFabric site but https://pwfabric.com.
+ * and name no PWFabric site but https://pwfabric.com. llms.txt links off the
+ * site only to the PhiWebs sites it names (scripts/llms.mjs ECOSYSTEM), and
+ * every file it offers an agent (FIRST_APP) is in out/.
  */
 
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { ECOSYSTEM, FIRST_APP, ORIGIN } from './llms.mjs'
 
 const out = fileURLToPath(new URL('../out/', import.meta.url))
 const problems = []
@@ -21,7 +24,12 @@ const pages = [...readFileSync(out + 'sitemap.xml', 'utf8').matchAll(/<loc>([^<]
 
 if (!index.startsWith('# PWFabric\n')) problems.push('llms.txt does not start with "# PWFabric"')
 const listed = [...index.matchAll(/^- \[[^\]]+\]\(([^)]+)\)/gm)].map((m) => m[1])
-for (const url of listed) if (!url.startsWith('https://pwfabric.com/')) problems.push(`llms.txt links ${url}, not on https://pwfabric.com`)
+const offSite = new Set(ECOSYSTEM.map((e) => e.url))
+for (const url of listed) if (!url.startsWith('https://pwfabric.com/') && !offSite.has(url)) problems.push(`llms.txt links ${url}, not on https://pwfabric.com`)
+for (const { url } of FIRST_APP) {
+  if (!listed.includes(url)) problems.push(`llms.txt does not list ${url}`)
+  if (!existsSync(out + url.slice(ORIGIN.length + 1))) problems.push(`${url} has no file in out/ (public/)`)
+}
 for (const page of pages) {
   if (!listed.includes(page)) problems.push(`llms.txt does not list ${page}`)
   if (!full.includes(`\n# ${page}\n`)) problems.push(`llms-full.txt has no section for ${page}`)

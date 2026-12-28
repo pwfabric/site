@@ -3,8 +3,10 @@
  * files a language model reads are the Markdown people edit, code blocks and
  * tables as written.
  *
- *   llms.txt       the llmstxt.org format: a title, a summary, then a link to
- *                  every page with its description
+ *   llms.txt       the llmstxt.org format: a title, a summary, the files an
+ *                  agent starts from (public/AGENTS.md, public/ai/), then a
+ *                  link to every page with its description, then the PhiWebs
+ *                  sites
  *   llms-full.txt  every page's Markdown in site order, each under its URL
  *
  * Site order is the app's page order (site/pwpack.json app.surfaceOrder);
@@ -53,7 +55,27 @@ function absolutise(markdown) {
   return markdown.replace(/\]\((\/[^)\s]*)\)/g, (_, path) => `](${ORIGIN}${path === '/' ? '/' : path})`)
 }
 
-const SUMMARY = `PWFabric is an engine for web apps. An app is a folder of JSON documents — pages that place blocks, a plan, definitions — standing on packs of blocks, themes and capabilities; the engine validates it, renders it, builds it into a static site and packs it into a deterministic .pwpack archive. The engine ships as the @pwfabric/* packages; the pwf command line is @pwfabric/cli, with a local MCP server for AI coding tools (pwf mcp). This site documents PWFabric 5.4, the current release (5.4.0): a pwpack.json declares "formatVersion": "1.3" and "runtime": "5" (no engines field), events are named <namespace>:<name> (block:click), repeat on any block replaces the repeater block, @pwfabric/embed and @pwfabric/authoring are removed, and a pinned pack builds only when it matches its pin (a build operator narrows trust with PWF_TRUSTED_PACKS); see https://pwfabric.com/upgrading-to-5/. Releases are published on the npm public registry and install with no token: npm install -g @pwfabric/cli installs 5.3.0; the stable line before it was 4.4.0. Licensing: the interface and tools (@pwfabric/contracts, pack, cli) and the foundation pack (@pwpack/foundation 4.4.0) are open source under Apache-2.0; the engine packages (core, runtime, runner, compiler) are source-available under the Business Source License 1.1: from 3.15.0 on, production use is permitted to an individual for their own non-commercial purposes, any other production use needs a commercial licence (licensing@phimajor.com), and offering PWFabric itself as a hosted service is not permitted; releases up to 3.14.3 keep their broader grant (see https://pwfabric.com/licence/). The foundation pack ships inside @pwfabric/cli: pwf create stands a new app on it with no sign-in and no network. PWFabric was built for PhiWebs (https://phiwebs.com), which hosts and publishes PWFabric apps and sells proprietary packs (@pwpack/phiwebs/...) in its Market; nothing in the engine needs it.`
+const SUMMARY = `PWFabric is an engine for web apps. An app is a folder of JSON documents — pages that place blocks, a plan, definitions — standing on packs of blocks, themes and capabilities; the engine validates it, renders it, builds it into a static site and packs it into a deterministic .pwpack archive. The engine ships as the @pwfabric/* packages; the pwf command line is @pwfabric/cli, with a local MCP server for AI coding tools (pwf mcp). This site documents PWFabric 5.4, the current release (5.4.0): a pwpack.json declares "formatVersion": "1.3" and "runtime": "5" (no engines field), events are named <namespace>:<name> (block:click), repeat on any block replaces the repeater block, @pwfabric/embed and @pwfabric/authoring are removed, and a pinned pack builds only when it matches its pin (a build operator narrows trust with PWF_TRUSTED_PACKS); see https://pwfabric.com/upgrading-to-5/. Releases are published on the npm public registry and install with no token: npm install -g @pwfabric/cli installs 5.4.0; the stable line before it was 4.4.0. Licensing: the interface and tools (@pwfabric/contracts, pack, cli) and the foundation pack (@pwpack/foundation 4.4.3) are open source under Apache-2.0; the engine packages (core, runtime, runner, compiler) are source-available under the Business Source License 1.1: from 3.15.0 on, production use is permitted to an individual for their own non-commercial purposes, any other production use needs a commercial licence (licensing@phimajor.com), and offering PWFabric itself as a hosted service is not permitted; releases up to 3.14.3 keep their broader grant (see https://pwfabric.com/licence/). The foundation pack ships inside @pwfabric/cli: pwf create stands a new app on it with no sign-in and no network. PWFabric was built for PhiWebs (https://phiwebs.com), which hosts and publishes PWFabric apps and sells proprietary packs (@pwpack/phiwebs/...) in its Market; nothing in the engine needs it.`
+
+/**
+ * What an agent reads first to build an app with no account: files of
+ * public/, written for agents, not pages of the site.
+ */
+export const FIRST_APP = [
+  { title: 'Agent instructions', url: `${ORIGIN}/AGENTS.md`, description: 'the workflow from create to delivery; start here' },
+  { title: 'pwf for agents', url: `${ORIGIN}/ai/cli.md`, description: 'the commands to create, validate, build, package and run, on one short page' },
+  { title: 'Trip guide example', url: `${ORIGIN}/ai/examples/trip-guide.md`, description: 'a list with search and a filter, its data in the page; personal use' },
+  { title: 'Team directory example', url: `${ORIGIN}/ai/examples/team-directory.md`, description: 'the same pattern for use at work' },
+]
+
+/** The other PhiWebs sites: the only links of llms.txt that leave pwfabric.com. */
+export const ECOSYSTEM = [
+  { title: 'PhiWebs', url: 'https://phiwebs.com/', description: 'Studio, Guide and enterprise options' },
+  { title: 'PhiWebs Market', url: 'https://market.phiwebs.com/', description: 'apps and packs' },
+  { title: 'Plans and licensing', url: 'https://market.phiwebs.com/plans/', description: 'current membership and commercial terms' },
+]
+
+const links = (items) => items.map((i) => `- [${i.title}](${i.url}): ${i.description}`)
 
 export function llmsTxt(list) {
   const groups = new Map()
@@ -64,6 +86,7 @@ export function llmsTxt(list) {
     groups.get(name).push(p)
   }
   const lines = ['# PWFabric', '', `> ${SUMMARY}`, '']
+  lines.push('## Build a first app', '', 'No account, key or sign-up is needed for these.', '', ...links(FIRST_APP), '')
   for (const [name, items] of groups) {
     lines.push(`## ${name || 'Docs'}`, '')
     for (const p of items) {
@@ -75,6 +98,7 @@ export function llmsTxt(list) {
     }
     lines.push('')
   }
+  lines.push('## PhiWebs ecosystem', '', ...links(ECOSYSTEM), '')
   lines.push('## Optional', '', `- [Full text](${ORIGIN}/llms-full.txt): every page above in one file, in this order`, '')
   return lines.join('\n')
 }
