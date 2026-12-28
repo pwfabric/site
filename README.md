@@ -8,7 +8,7 @@ engine it documents builds it into a static site.
 |---|---|
 | `content/` | Each page's Markdown — the text you edit. Frontmatter: `title`, `description`, `updated` (the date "Last updated on" shows). |
 | `site/` | The PWFabric app: `pwpack.json` (page order, pinned packs), `app/` (layout, page receipts, plan, definitions), `atoms/` (the site's theme `theme-pwfabric` and its own blocks under `blocks/site/`: `navbar-style`, `landing-style`, `hero-heading`, `terminal`, `doc-nav` and `copy-page`), `app/icons/` (the GitHub mark), `media/` (fonts, favicon, the PhiWebs symbol). |
-| `public/` | Files copied into the build as they are: `CNAME` (the custom domain), `robots.txt`. |
+| `public/` | Files copied into the build as they are: `CNAME` (the custom domain), `robots.txt`, and what an agent reads to build a first app: `AGENTS.md`, `ai/cli.md` and the worked examples in `ai/examples/` (llms.txt links them; `pnpm check:llms` checks they are in the build). |
 | `scripts/` | Small dependency-free Node scripts; each says what it does at its top. |
 | `test/` | Tests of the search scripts (`pnpm test`, Node's own test runner). |
 
