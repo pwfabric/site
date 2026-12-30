@@ -1,7 +1,7 @@
 ---
 title: Changelog
 description: Where PWFabric's release history is kept — the GitHub releases of pwfabric/pwfabric, the changelog of each package, and the list of stable releases published there.
-updated: 2026-12-27
+updated: 2026-12-30
 ---
 
 # Changelog
@@ -25,6 +25,28 @@ is on the [Quickstart](/quickstart). What to change when you move
 to a new major version is in the upgrade guides:
 [Upgrading to 5](/upgrading-to-5), [Upgrading to 4](/upgrading-to-4), [Upgrading to 3.5](/upgrading-to-3-5) and
 [Upgrading to 3.0](/upgrading-to-3).
+
+## 5.5.0
+
+Released 2026-12-30: the core packages as `v5.5.0` and `@pwfabric/cli` as
+`cli@5.5.0`, with `@pwpack/foundation` 4.4.3 inside. An app that runs on its
+own needs no change: install the new `pwf`, then build and deploy it again.
+
+- **Security, for a host that opens apps with `createAppLibrary`:** a token of
+  its session goes only to the web address of the resource it is for, and no
+  engine module of an app's folder is loaded. Update the host. Some hosts must
+  add a setting: [the app library](/self-host).
+- **Security: an app's own icons are sanitised when it is mounted**, not only by
+  the build.
+- **`pwf archive` writes a built app as one `.pwapp` file**, with no `tar`
+  program and the same bytes on every operating system
+  ([`pwf archive`](/cli#pwf-archive)).
+- **An upload can be followed and stopped** when a declared connector stores the
+  files: `statusKeys.progress` counts them, and the action `cancelWrite` stops
+  the write ([files](/self-host/data)).
+- **A file that is no picture keeps its own address** in a declared connector:
+  `media.fileAddress`. `write.upload.maxBytesByType` lets one entity type take
+  larger files than the rest.
 
 ## 5.4.0
 

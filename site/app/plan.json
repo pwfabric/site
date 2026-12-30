@@ -115,7 +115,7 @@
       "key": "cli",
       "name": "CLI",
       "isEntry": false,
-      "purpose": "Every pwf command and option in PWFabric 5.4 — create, dev, build, validate, pack, add, font, run, migrate, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its market packs.",
+      "purpose": "Every pwf command and option in PWFabric 5.5 — create, dev, build, validate, pack, archive, add, font, run, migrate, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its market packs.",
       "keyContent": [
         "body"
       ],

@@ -9,8 +9,8 @@ updated: 2026-12-27
 PWFabric 5.0.0 is released on npm (`npm install -g @pwfabric/cli`); the
 stable line before it was 4.4.0. This page says what changes when you move
 from 4.x to 5.0; [§13](#13-from-52-to-53) says what a 5.2 app meets when it
-moves to 5.3. The current release is 5.4.0; what a 5.3 app may notice is in the
-changelog entries of [5.3.2](/changelog#532) and [5.4.0](/changelog#540). This page is written from the engine's own migration guide,
+moves to 5.3. The current release is 5.5.0; what a 5.3 app may notice is in the
+changelog entries of [5.3.2](/changelog#532), [5.4.0](/changelog#540) and [5.5.0](/changelog#550). This page is written from the engine's own migration guide,
 [`MIGRATION-5.md`](https://github.com/pwfabric/pwfabric/blob/main/MIGRATION-5.md), and the 5.0 changelogs. The
 specification's documents are in
 [`spec/`](https://github.com/pwfabric/pwfabric/tree/main/spec) of the engine repository.

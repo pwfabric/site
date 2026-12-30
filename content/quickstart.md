@@ -18,14 +18,14 @@ Tracks A and C use `pwf`, the PWFabric command line. It needs Node 22.
 The `@pwfabric/*` packages are on the npm public registry: installing them
 needs no token and no `.npmrc` setting.
 
-The current release is 5.4.0:
+The current release is 5.5.0:
 
 ```bash
 npm install -g @pwfabric/cli   # puts `pwf` on your PATH
 pwf --version
 ```
 
-This site describes **PWFabric 5.4**; coming from 4.x,
+This site describes **PWFabric 5.5**; coming from 4.x,
 [Upgrading to 5](/upgrading-to-5) lists what differs. Releases are published
 on npm. (Versions 3.15.0 and 4.0.0 were
 published on GitHub Packages only; if you
