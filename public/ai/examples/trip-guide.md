@@ -2,11 +2,11 @@
 
 A one-page app for personal use: the places of one trip, filtered by kind
 and searched by name or area. The data is in the page, so the app works as a `.pwapp` file with no
-host and no account. Tested with `@pwfabric/cli` 5.4.0 and Foundation 4.4.3.
+host and no account. Tested with `@pwfabric/cli` 5.5.0 and Foundation 4.4.3.
 
 ## Make it
 
-1. `npx -y @pwfabric/cli@5.4.0 create trip-guide`
+1. `npx -y @pwfabric/cli@5.5.0 create trip-guide`
 2. Replace `app/surfaces/home.receipt.json` with the file below.
 3. Set `title` in `app/plan.json` and the link label in
    `app/definitions/navigation.json`.

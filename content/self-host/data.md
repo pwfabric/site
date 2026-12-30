@@ -334,8 +334,16 @@ is:
 as `multipart/form-data`: each file under its field's name (a list repeats
 the name), the other values as text. `statusKeys.progress` (of the write
 action, or of the form binding) follows the upload from 0 to 100 and returns
-to 0 when the write fails. A source that names an `entityType` or sets
+to 0 when the write fails. Since 5.5.0 it also follows the files a declared
+connector stores, over all of them. A source that names an `entityType` or sets
 `serverQuery` is a record store and refuses a file, naming the field.
+
+**Stopping an upload** (since 5.5.0). The page action
+`{ "type": "cancelWrite", "sourceId": "…" }` stops a `write` action to that
+source while its files are still being sent. The record is not written, and the
+write is neither a success nor a failure: its `reason` is `cancelled`, and
+neither `onSuccess` nor `onError` runs. It does nothing to a write without
+files, or to one sent as `multipart/form-data`.
 
 **Files straight to storage** (since 5.0.1). With `upload` on the source, a
 file does not pass through your server:
@@ -441,9 +449,12 @@ in `engineDeclarationSchema`.
   optional smaller `thumbnail` rendition (`size`, `via`, `path`) that falls back
   to the whole file. A derived address stays under the connection's origin and
   the template's fixed prefix. `media.hosts` join the page's `connect-src`.
+  With `fileAddress` (since 5.5.0) each entry of a `jsonFields` list also carries
+  `address`, the file's own address, and a `thumbnail` when it is no picture.
 - **`write.upload`** stores files per entity type (`paths`), with an address
   `query`, the `response` keys that say what was stored, and `pictureValue`, the
-  JSON a picture column receives.
+  JSON a picture column receives. `maxBytesByType` (since 5.5.0) lets one entity
+  type take larger files than `maxBytes`.
 - **`transforms`** change a value as it is read; `json-url` builds an address
   from a JSON value: `{ "field": "Icon", "use": "json-url", "parts": ["serverUrl", "serverRelativeUrl"] }`,
   where `parts` names the origin member and the path member.

@@ -58,7 +58,7 @@ words: `pwf validate` names the ones a page needs (`MESSAGES_MISSING`), and
 Foundation 4.4.2, which shipped with 5.3.2, was a few fixes: an avatar's
 `fallbackColor` can come from data, a `fontSize` written as a number is pixels
 in every heading, and a page opened at `#section` stands below a tall sticky
-`navbar`. 4.4.3, which ships with 5.4.0, is two more: a click on a positioned,
+`navbar`. 4.4.3, which ships with 5.4.0 and 5.5.0, is two more: a click on a positioned,
 animated or transformed child of a `card` with `href` opens the card's link,
 and a `heading` with `accentBar` counts a `maxWidth` in `ch` by its own
 characters.

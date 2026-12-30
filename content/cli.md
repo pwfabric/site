@@ -1,12 +1,12 @@
 ---
 title: CLI
-description: Every pwf command and option in PWFabric 5.4 — create, dev, build, validate, pack, add, font, run, migrate, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its market packs.
+description: Every pwf command and option in PWFabric 5.5 — create, dev, build, validate, pack, archive, add, font, run, migrate, media, locale, page, records, upgrade, check, compare, shoot, doctor, the MCP server for AI coding tools, and signing in to PhiWebs for its market packs.
 updated: 2026-12-27
 ---
 
 # The `pwf` command line
 
-This page describes `pwf` 5.4, the current release on npm. What changed
+This page describes `pwf` 5.5, the current release on npm. What changed
 from 4.x is in [Upgrading to 5.0](/upgrading-to-5).
 
 `pwf` creates, develops, checks, packs and serves PWFabric applications using
@@ -26,7 +26,7 @@ the npm public registry, so installing needs no token and no `.npmrc` setting.
 (Versions 3.15.0 and 4.0.0 were published on GitHub Packages only; 4.1.0 and
 later are on npm.)
 
-Then `npm install -g @pwfabric/cli` installs the current release, 5.4.0, or
+Then `npm install -g @pwfabric/cli` installs the current release, 5.5.0, or
 run it once with `npx -p @pwfabric/cli pwf <command>`. `pwf --version` prints
 the installed version. The
 [quick start](/quickstart#track-c--build-a-pwfabric-app-from-scratch) walks
@@ -50,6 +50,7 @@ pack, a missing file, a refused write), `2` wrong usage.
 | [`build`](#pwf-build) | Assemble the app into a static pwapp folder |
 | [`validate`](#pwf-validate) | Check a pwpack folder and the packs it pins |
 | [`pack`](#pwf-pack) | Write the deterministic `.pwpack` archive of a folder |
+| [`archive`](#pwf-archive) | Write a built app as one `.pwapp` file |
 | [`add`](#pwf-add) | Install a pack (`.pwpack`, folder or PhiWebs pack id) into the project and pin it, add a block, or declare a connection |
 | [`font`](#pwf-font) | Add a font family's woff2 files to the app and declare them in its theme, or remove one |
 | [`run`](#pwf-run) | Serve a built pwapp (folder or `.pwapp`) on a local port |
@@ -592,6 +593,32 @@ Packed @pwpack/local/my-app@0.1.0
   hash  sha256:fc74e456…
 ```
 
+## `pwf archive`
+
+```text
+pwf archive [dir] [--out <file|folder>]
+```
+
+| Argument / option | Meaning |
+|---|---|
+| `dir` | An app folder (its `.pwf/out` is packed) or a folder built with `--out`. Default: the current folder. |
+| `--out <file\|folder>` | Where to write. Default `<name>-<version>.pwapp`, in the app folder, or in the current folder when `dir` is a built folder. A folder that exists gets that file inside it. |
+
+Since 5.5.0. Writes the built app as one file to deliver, which `pwf run`,
+`pwf check`, `pwf compare` and `pwf shoot` open. It packs what
+[`pwf build`](#pwf-build) wrote and builds nothing itself, and it needs no
+`tar` program. The command prints the path, the size and the SHA-256.
+
+It writes nothing when there is no build (`OUTPUT_MISSING`), when the build
+lacks a file or holds a compiled module that is not the one the build wrote
+(`OUTPUT_INCOMPLETE`, with the files named), or when the archive would be too
+large to open: more than 5,000 files and folders, 20 MiB in one file or 50 MiB
+in all.
+
+The same build gives the same bytes on Windows, macOS and Linux with the same
+Node.js release. Two builds of the same app differ by the time in
+`publish.json`, unless `SOURCE_DATE_EPOCH` is set for `pwf build`.
+
 ## `pwf add`
 
 ```text
@@ -757,7 +784,7 @@ pwf run <dir|file.pwapp> [--port <n>] [--host <name>] [--issuer <stand-in|declar
 | Argument / option | Meaning |
 |---|---|
 | `<dir>` | A built pwapp folder with an `index.html` (see `pwf build`, or an app exported by any other host). |
-| `<file.pwapp>` | A packaged pwapp (a gzipped tar, read like a `.pwpack`), served from memory. |
+| `<file.pwapp>` | A built app as one file, from [`pwf archive`](#pwf-archive), served from memory. A gzipped tar of a build folder made by another program opens too. |
 | `--port <n>` | Port to listen on. Default `4700`; `0` picks a free one. |
 | `--host <name>` | Interface to bind. Default `127.0.0.1`. |
 | `--issuer <mode>` | An app of topology `external` signs in at the local stand-in (`stand-in`, default) or at the issuer `auth.json` names (`declared`), as [`pwf dev --issuer`](#pwf-dev). |
@@ -876,7 +903,7 @@ organisation is licensed for them.
 
 Add it to your client. With `pwf` installed globally the command is `pwf`
 with the argument `mcp`; without it, use `npx` as below (it installs
-`@pwfabric/cli` from npm, so it runs the current release, 5.4.0).
+`@pwfabric/cli` from npm, so it runs the current release, 5.5.0).
 
 **Claude Code**
 

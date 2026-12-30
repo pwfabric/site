@@ -194,6 +194,22 @@ sets `host.followTheme` and `host.followLanguage` (and `followColorScheme`);
 embedded services let the host's own bell and account menu replace the app's.
 An app id must be a plain folder name before the library opens it.
 
+Since 5.5.0 the library's defaults are closed. A token of the host's session
+goes only to the web address of the resource it is for, and an engine module
+named in an app's folder is not loaded. The host allows more itself:
+
+- `tokenAddresses: ['https://api.example.com/v1']` lists the addresses its
+  tokens may be sent to. The list replaces the default, so name every address
+  the library's apps use. It is needed when a resource is no web address
+  (`api://…`) or an API answers at another address than its resource. A host
+  whose session answers every resource with the same token should set it in any
+  case.
+- `authorizeEngine: (entry, appId) => …` decides which engine modules run.
+
+A refused connection answers an error, and the console names the address or the
+module and the setting to add. `mountApp` takes `authorizeTokenAddress`;
+without it, `mountApp` and `runApp` are as before.
+
 **Links between apps.** `app:<appId>/<page>` links to a sibling app: the host
 resolves it (`toHref.app`, `AppLinks`), or `navigation.json` `apps` does; an
 unknown app leaves the link as written.

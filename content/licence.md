@@ -126,7 +126,8 @@ written into each package's `LICENSE` file: 2030-12-09 for 3.15.0,
 2030-12-23 for 5.3.0,
 2030-12-25 for 5.3.1,
 2030-12-26 for 5.3.2,
-2030-12-28 for 5.4.0. The date does not move.
+2030-12-28 for 5.4.0,
+2030-12-31 for 5.5.0. The date does not move.
 
 ### Releases up to 3.14.3
 

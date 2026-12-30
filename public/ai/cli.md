@@ -1,7 +1,7 @@
-# pwf for agents (release 5.4.0)
+# pwf for agents (release 5.5.0)
 
 Needs Node.js 22 or newer. No install and no account. Wherever this page says
-`pwf`, write `npx -y @pwfabric/cli@5.4.0`.
+`pwf`, write `npx -y @pwfabric/cli@5.5.0`.
 
 ## The commands, in order
 
@@ -11,13 +11,13 @@ Needs Node.js 22 or newer. No install and no account. Wherever this page says
 | Validate | `pwf validate` | Findings with a code and a path. Aim for 0 errors |
 | Build | `pwf build` | The runnable app in `.pwf/out` |
 | Check | `pwf check .pwf/out` | Broken links and page weight |
-| Package | `tar -czf my-app.pwapp -C .pwf/out .` | One file to deliver |
+| Package | `pwf archive --out my-app.pwapp` | One file to deliver |
 | Run | `pwf run my-app.pwapp --port 4700` | The app at `http://127.0.0.1:4700/` |
 | Screenshot | `pwf shoot my-app.pwapp --widths 390,1440 --out shots` | One PNG per page and width. Needs Playwright |
 | Live preview | `pwf dev` | The app, rebuilt on every change |
 
 Run every command but `create` inside the app folder. A `.pwapp` file is the
-build folder as a gzipped tar; `pwf run`, `pwf check` and `pwf shoot` read it.
+built app as one file; `pwf run`, `pwf check` and `pwf shoot` read it.
 
 ## The files you edit
 
