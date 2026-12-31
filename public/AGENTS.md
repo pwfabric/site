@@ -16,12 +16,12 @@ Never claim a check that did not run. Never guess a command or a prop.
 ## Build
 
 1. Read <https://pwfabric.com/ai/cli.md>. It lists every command you need for
-   release 5.5.0.
-2. Create the app: `npx -y @pwfabric/cli@5.5.0 create <name>`. The result is a
+   release 5.6.0.
+2. Create the app: `npx -y @pwfabric/cli@5.6.0 create <name>`. The result is a
    minimal working app. It stands on the Foundation pack (Apache-2.0), which
    ships inside the CLI.
 3. Before you place a block, read its manifest under
-   `<name>/.pwf/packs/@pwpack/foundation@4.4.3/atoms/blocks/`. Use only the
+   `<name>/.pwf/packs/@pwpack/foundation@4.5.0/atoms/blocks/`. Use only the
    props listed there.
 4. For a list with a search box and a filter, copy one of the two worked
    examples and change its words and data:
@@ -45,7 +45,7 @@ Never claim a check that did not run. Never guess a command or a prop.
 ## Deliver
 
 - The `.pwapp` file, and the command that opens it:
-  `npx -y @pwfabric/cli@5.5.0 run <file>.pwapp`
+  `npx -y @pwfabric/cli@5.6.0 run <file>.pwapp`
 - A screenshot, or the local address where it runs.
 - The checks you ran, and anything you could not check.
 - The licence note below, in the user's language.
@@ -63,7 +63,7 @@ two links:
 
 ## If your tool speaks MCP
 
-`npx -y @pwfabric/cli@5.5.0 mcp` serves the same create, describe, validate
+`npx -y @pwfabric/cli@5.6.0 mcp` serves the same create, describe, validate
 and build steps as tools. It needs no account: <https://pwfabric.com/ai/>.
 
 ## PhiWebs ecosystem

@@ -2,11 +2,11 @@
 
 A one-page app for use at work: people filtered by department and searched
 by name or role. The people are invented. The data is in the page, so the app works as a `.pwapp` file with no
-host and no account. Tested with `@pwfabric/cli` 5.5.0 and Foundation 4.4.3.
+host and no account. Tested with `@pwfabric/cli` 5.6.0 and Foundation 4.5.0.
 
 ## Make it
 
-1. `npx -y @pwfabric/cli@5.5.0 create team-directory`
+1. `npx -y @pwfabric/cli@5.6.0 create team-directory`
 2. Replace `app/surfaces/home.receipt.json` with the file below.
 3. Set `title` in `app/plan.json` and the link label in
    `app/definitions/navigation.json`.

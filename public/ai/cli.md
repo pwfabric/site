@@ -1,7 +1,7 @@
-# pwf for agents (release 5.5.0)
+# pwf for agents (release 5.6.0)
 
 Needs Node.js 22 or newer. No install and no account. Wherever this page says
-`pwf`, write `npx -y @pwfabric/cli@5.5.0`.
+`pwf`, write `npx -y @pwfabric/cli@5.6.0`.
 
 ## The commands, in order
 
@@ -38,7 +38,7 @@ folder name: `heading`, `text`, `input`, `container`. The props of every
 block are in its manifest:
 
 ```
-.pwf/packs/@pwpack/foundation@4.4.3/atoms/blocks/<group>/<name>/manifest.json
+.pwf/packs/@pwpack/foundation@4.5.0/atoms/blocks/<group>/<name>/manifest.json
 ```
 
 Its `knowledge` part says what the block is for and what not to use it for.
