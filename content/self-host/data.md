@@ -1,7 +1,7 @@
 ---
 title: Data and receipts
 description: What a self-hosted pwapp puts on the wire when it has data — the source model the runtime expects, the exact endpoints it calls, the request and response shapes, and what your host must therefore serve or proxy.
-updated: 2026-12-23
+updated: 2026-12-31
 ---
 
 # Data and receipts
@@ -447,7 +447,12 @@ in `engineDeclarationSchema`.
   `maxBytes`, `jsonFields` and `lazy` are declared. `media.downloadUrl` reads a
   signed, CORS-enabled address looked up at `via` and read at `path`, with an
   optional smaller `thumbnail` rendition (`size`, `via`, `path`) that falls back
-  to the whole file. A derived address stays under the connection's origin and
+  to the whole file. An address the API answers under its own base path is
+  fetched with the token (since 5.6.0), and a picture whose signed address is
+  refused is read with the token instead: at `thumbnail.content`, a path with
+  `{size}` that answers the smaller picture itself, else at `media.via`. Microsoft
+  stops signing the addresses of SharePoint and OneDrive files on 1 April 2027;
+  a connector for them should name `thumbnail.content` before that day. A derived address stays under the connection's origin and
   the template's fixed prefix. `media.hosts` join the page's `connect-src`.
   With `fileAddress` (since 5.5.0) each entry of a `jsonFields` list also carries
   `address`, the file's own address, and a `thumbnail` when it is no picture.

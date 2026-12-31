@@ -1,7 +1,7 @@
 ---
 title: Changelog
 description: Where PWFabric's release history is kept — the GitHub releases of pwfabric/pwfabric, the changelog of each package, and the list of stable releases published there.
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Changelog
@@ -25,6 +25,22 @@ is on the [Quickstart](/quickstart). What to change when you move
 to a new major version is in the upgrade guides:
 [Upgrading to 5](/upgrading-to-5), [Upgrading to 4](/upgrading-to-4), [Upgrading to 3.5](/upgrading-to-3-5) and
 [Upgrading to 3.0](/upgrading-to-3).
+
+## 5.6.0
+
+Released 2026-12-31: the core packages as `v5.6.0` and `@pwfabric/cli` as
+`cli@5.6.0`, with `@pwpack/foundation` 4.5.0 inside. No app needs a change:
+install the new `pwf`, then build and deploy it again.
+
+- **Pictures of an API that stops signing its addresses** are read with the
+  visitor's token. Microsoft does this to SharePoint and OneDrive files on
+  1 April 2027. A connector that shows small pictures from there should declare
+  `thumbnail.content` before that day ([files](/self-host/data)).
+- **`npx @pwfabric/cli@5.6.0` installs the same dependencies every time**, on
+  every system: the package carries a lockfile that npm reads.
+- **Foundation 4.5.0:** the `color` of a `text` can come from data.
+- Fixed: `pwf validate` no longer reports `FIELD_UNKNOWN` for a prop that names a
+  page state key or a storage key.
 
 ## 5.5.0
 
